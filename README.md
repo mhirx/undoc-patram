@@ -4,7 +4,7 @@
 
 Patram 1.5 reads the circular. Undoc then checks every answer with plain rules (no AI) and marks it:
 
-- **Accept:** safe to use.
+- **Accept:** it passed every check.
 - **Review:** a person should look at it.
 - **Abstain:** the circular does not say.
 
@@ -49,15 +49,56 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 ## Results
 
-**Practice: 9 circulars, 71 answers.** The checks were built with these, so this is not the real test.
+**Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, and no check was changed because of it.
+
+| | Patram alone | Patram + Undoc |
+|---|---|---|
+| Right | 186 | 191 |
+| Wrong, no warning | 33 | 5 |
+| Sent to review | 0 | 23 |
+
+**Rule changes in the same 28 circulars: 21.**
+
+| | Patram alone | Patram + Undoc |
+|---|---|---|
+| Right | 16 | 17 |
+| Wrong, no warning | 7 | 4 |
+| Sent to review | 0 | 4 |
+
+Undoc cut the wrong answers without a warning from 40 to 9. The goal was 0, so we missed it: **Accept is a strong sign, not a guarantee.** 89.5% of the 219 answers needed no person, and 97.4% of those were right.
+
+To repeat it: `python evaluate.py results/test.jsonl`
+
+### The 9 that got through
+
+| Circular | Undoc accepted | Correct answer | Why it got through |
+|---|---|---|---|
+| RBI/2025-26/99 | It changes the KYC Direction, 2016 | It changes four other Master Directions | The title is about KYC, and Undoc trusts a document that the title names |
+| RBI/2026-27/02 | It changes the Master Direction on reporting under FEMA, 1999 | It changes nothing. It only mentions that document | Same reason |
+| RBI/DOR/2025-26/121 | It changes the Branch Authorisation Directions, 2025 | It changes nothing. It repeals that document | Same reason. Undoc saw the conflict, but sent only the "replaces" answer to review |
+| RBI/2026-27/07 | It is for Authorised Dealer Category-I banks | It is for all Authorised Persons | Undoc only checks that the answer is a kind of bank or company |
+| RBI/2026-27/77 | It replaces the 2018 Directions on relief measures (RRBs), with their reference number | The same document | The answer is right. The scorer does not allow the extra reference number |
+| RBI/2026-2027/231 | Paragraph 15 is replaced | Paragraph 170 is replaced | Undoc's own mistake. It read "sub-section A.15" as paragraph 15 |
+| RBI/DOR/2025-26/119 | 19(4) is inserted | 19(5) is inserted (Undoc listed this too) | The sentence says "inserted after paragraph 19 (4)", and Undoc accepted the wrong one of the two numbers |
+| RBI/DOR/2025-26/119 | 21(9) is inserted | 21(10) is inserted | Same reason |
+| RBI/DOR/2026-27/207 | 10(2)(ii) is deleted | 10(2)(ii) and 10(2)(iii) are deleted | Right, but only half of the change. The other half went to review |
+
+The scorer is strict with both sides. 2 of these 9 (RBI/2026-27/77 and RBI/DOR/2026-27/207) and 7 of Patram's 40 are right answers that are written differently from the answer key. The scorer was locked too, so they stay in the count.
+
+### About the lock
+
+- The checks were locked at 15:00 and, after a bug fix, again at 16:08. Both versions let the same 9 through. The second one accepts one more correct rule change.
+- Patram read these 28 circulars with a copy of the code from before the lock. Its questions were the same, but it had an older rule for when to ask for the start date again. For one circular it asked again where the locked version would not. Without those 3 extra answers, the score is the same.
+
+### Practice
+
+**9 circulars, 71 answers.** The checks were built with these, so this is not the real test.
 
 | | Patram alone | Patram + Undoc |
 |---|---|---|
 | Right | 63 | 68 |
 | Wrong, no warning | 8 | 0 |
 | Sent to review | 0 | 3 |
-
-**Test: 28 other circulars.** The checks were locked before the test (see `LOCKED.md`). Results will be added here.
 
 ## Tests
 

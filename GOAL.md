@@ -8,8 +8,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 | # | Target | How we check it | Now |
 |---|---|---|---|
-| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | Running |
-| 2 | At least 90% of answers need no person | Same file | 95.8% on practice |
+| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md` |
+| 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice) |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | To do |
 | 4 | A score on a public benchmark | 100 CORD receipts: subtotal, tax, total | To do |
 | 5 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | Page is built (`timeline.py`). Patram still has to read the 13 PDFs |
