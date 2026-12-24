@@ -8,7 +8,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 | # | Target | How we check it | Now |
 |---|---|---|---|
-| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md` |
+| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks is locked. Its fair test is the 12 new circulars of target 5 |
 | 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice) |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | To do |
 | 4 | A score on a public benchmark | 100 CORD receipts: subtotal, tax, total | To do |
@@ -27,8 +27,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 1. Patram does the reading. Never read the text inside the PDF, and never use another AI model.
 2. The checks are plain rules in `undoc_check.py`. No AI there.
-3. Do not change the locked files before the 28 are scored: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv` and both answer keys. Their fingerprints are in `LOCKED.md`.
-4. Never adjust a check to fix a mistake seen in the 28 test circulars. Use the 9 practice circulars for that.
+3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv` and both answer keys. Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes. Version 2 (`undoc_check.py`) must not change before the 12 new circulars are scored.
+4. Never adjust a check to fix a mistake seen in the 28 test circulars or the 12 new ones. Use the 9 practice circulars and the 459 other circulars for that.
 5. When in doubt, send the answer to review. A review costs a minute. A silent error costs trust.
 6. Report every number as it is, including failures.
 7. This folder will be public. No code from the private Undoc project, no tokens, and no real personal or bank data.
@@ -37,6 +37,6 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 - `app.py`, `page.html`: the page where you drop circulars
 - `read_circular.py`, `prompts.py`, `patram.py`: reading with Patram (on Kaggle)
-- `undoc_check.py`: the checks
+- `undoc_check.py`: the checks (version 2). `undoc_check_v1.py`: version 1
 - `timeline.py`: which version of a rule applies on a given day
-- `evaluate.py`: the scores. Try `python evaluate.py results/practice.jsonl`
+- `evaluate.py`: the scores. Try `python evaluate.py results/practice.jsonl`. The first result: `python evaluate_v1.py results/test.jsonl`

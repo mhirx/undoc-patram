@@ -18,8 +18,9 @@ RBI number, reference number, issue date, title, who must follow it, which docum
 
 1. **Does it fit the other circulars?** RBI numbers its circulars in order, so the number and the date must fit between 459 other circulars.
 2. **Do two readings agree?** The number, the reference and the date are read twice, from two different pictures of the page.
-3. **Is there a sentence that proves it?** A start date, a replaced document or a rule change is only accepted when the quoted sentence really says so.
-4. **Is the changed document named?** It must appear in the title or in a rule change that has proof.
+3. **Is there a sentence that proves it?** A start date, a replaced document or a rule change is only accepted when the quoted sentence really says so. For a rule change, the sentence also decides the place: "A new paragraph 12(10) shall be inserted after paragraph 12(9)" is about 12(10), even if Patram says 12(9).
+4. **Is the changed document really changed?** It must be named in a title that says "Amendment", or in a rule change that has proof. A document that is only mentioned goes to review.
+5. **Does it fit the title?** "Who must follow it" may not name another kind of bank than the title does.
 
 ## Which version of a rule applies today?
 
@@ -49,7 +50,7 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 ## Results
 
-**Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, and no check was changed because of it.
+**Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, with version 1 of the checks. It stays here as it was.
 
 | | Patram alone | Patram + Undoc |
 |---|---|---|
@@ -67,7 +68,7 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 Undoc cut the wrong answers without a warning from 40 to 9. The goal was 0, so we missed it: **Accept is a strong sign, not a guarantee.** 89.5% of the 219 answers needed no person, and 97.4% of those were right.
 
-To repeat it: `python evaluate.py results/test.jsonl`
+To repeat it: `python evaluate_v1.py results/test.jsonl`
 
 ### The 9 that got through
 
@@ -85,9 +86,26 @@ To repeat it: `python evaluate.py results/test.jsonl`
 
 The scorer is strict with both sides. 2 of these 9 (RBI/2026-27/77 and RBI/DOR/2026-27/207) and 7 of Patram's 40 are right answers that are written differently from the answer key. The scorer was locked too, so they stay in the count.
 
+### Version 2 of the checks
+
+After this result we looked for the same kinds of mistakes in 459 other RBI circulars. We found them there too, and wrote version 2 from those. We gave both versions the same answers, most of them wrong on purpose:
+
+| On the 459 other circulars | Tried | Version 1 accepts | Version 2 accepts |
+|---|---|---|---|
+| Wrong: another place in the rule (6 kinds of mistakes) | 133 | 133 | 0 |
+| Wrong: "it changes this document", but it only mentions, repeals or replaces it | 530 | 30 | 0 |
+| Wrong: another kind of bank must follow it | 3,907 | 3,907 | 228 |
+| Right answers | 942 | 895 | 889 |
+
+This shows which mistakes are caught now, not how often Patram makes them.
+
+On the 28 test circulars, version 2 lets 3 through instead of 9, and 88.1% of the answers need no person. All 3 are right answers that are written differently from the answer key. **But this is not a fair test:** the 28 told us where to look. Version 2 is locked too, and its fair test is still to come: 12 circulars that Patram has not read yet.
+
+To repeat it: `python evaluate.py results/test.jsonl`
+
 ### About the lock
 
-- The checks were locked at 15:00 and, after a bug fix, again at 16:08. Both versions let the same 9 through. The second one accepts one more correct rule change.
+- Version 1 was locked at 15:00 and, after a bug fix, again at 16:08. Both times it lets the same 9 through. The second lock accepts one more correct rule change.
 - Patram read these 28 circulars with a copy of the code from before the lock. Its questions were the same, but it had an older rule for when to ask for the start date again. For one circular it asked again where the locked version would not. Without those 3 extra answers, the score is the same.
 
 ### Practice
@@ -106,9 +124,10 @@ The scorer is strict with both sides. 2 of these 9 (RBI/2026-27/77 and RBI/DOR/2
 python tests/test_checks.py                                  # the checks, the scores and the timeline
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
+python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
 ```
 
-The last test uses the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+The last two use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
 
 ## Files
 
@@ -117,7 +136,8 @@ The last test uses the circulars in [beat-the-giant](https://github.com/BiplawSi
 | `prompts.py` | The questions for Patram |
 | `patram.py` | Loads Patram and asks one question about one page |
 | `read_circular.py` | Reads one circular, and asks again only when it is needed |
-| `undoc_check.py` | The checks |
+| `undoc_check.py` | The checks, version 2 |
+| `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result |
 | `evaluate.py` | Judges and scores saved answers |
 | `timeline.py` | Which version of a rule applies on a given day |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |

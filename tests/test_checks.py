@@ -1,11 +1,11 @@
 """Quick tests, no GPU needed. Run: python tests/test_checks.py   (or: pytest tests/test_checks.py)"""
-import os, sys
+import re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
 from collections import defaultdict
 from evaluate import Judge, evaluation, read_raw, table
 from timeline import timelines
-from undoc_check import ACCEPT, REVIEW, check_changes, read_json, start_from
+from undoc_check import ABSTAIN, ACCEPT, REVIEW, Archive, check, check_changes, read_json, start_from
 
 def test_practice_scores():
     """The saved practice answers must always give the same scores."""
@@ -15,9 +15,14 @@ def test_practice_scores():
     assert e["total"] == dict(alone_right=63, alone_wrong=8, right=68, wrong=0, review=3), e["total"]
     assert (e["changes"]["right"], e["changes"]["wrong"], e["changes"]["review"]) == (14, 0, 3), e["changes"]
 
+def test_first_result():
+    """Version 1 of the checks must always give the first result on the 28 test circulars again."""
+    out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "evaluate_v1.py"), str(ROOT / "results/test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    assert re.search(r"TOTAL +186 +33 +191 +5 +23\b", out) and re.search(r"rule changes +16 +7 +17 +4 +4 +\(21 in the key\)", out), out[:900]
+
 def test_locked_files():
-    """The files in LOCKED.md must not change before the 28 test circulars are scored."""
-    import hashlib, re
+    """The files in LOCKED.md must be exactly as they were when they were locked."""
+    import hashlib
     for name, want in re.findall(r"\| (\S+\.(?:py|csv)) \| ([0-9a-f]{64}) \|", (ROOT / "LOCKED.md").read_text(encoding="utf-8")):
         assert hashlib.sha256((ROOT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == want or hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == want, name + " was changed"
 
@@ -36,6 +41,45 @@ def test_rule_changes():
     assert one(where="14B", action="inserted", order_line="Paragraph 13B shall be inserted as below:") == REVIEW      # wrong place
     assert one(where="13B", action="deleted", order_line="Paragraph 13B shall be inserted as below:") == REVIEW       # wrong action
     assert one(where="140N", action="deleted", order_line="not stated") == REVIEW                                      # no proof
+
+def test_places():
+    """Which place does an ordering sentence change? The sentences are from the 459 other circulars, never from the 28 test circulars."""
+    def one(where, action, line, readings=1):
+        page = {"changes": [dict(where=where, action=action, order_line=line)]}; r = check_changes([page], [page] * (readings - 1))[0]; return r[1] if r[0] == ACCEPT else None
+    right = [("12(9)", "inserted", "A new paragraph 12(10) shall be inserted after paragraph 12(9) of the said Directions as follows", "Paragraph 12(10)"),
+             ("21(9)", "inserted", "a new sub-paragraph (9A) shall be inserted after sub-paragraph 21(9), as given below:", "Paragraph 21(9A)"),
+             ("62", "inserted", "In paragraph 62, the following is being inserted after sub-paragraph (9):", "After paragraph 62(9)"),
+             ("60A", "inserted", "After paragraph 60 of the Master Direction, the following shall be inserted:", "60A"),
+             ("16", "inserted", "new paragraphs 16 A through 16Q shall be inserted after paragraph 16, as given below", "Paragraphs 16A to 16Q"),
+             ("Chapter VIII", "inserted", "(2) After Chapter VIII of the Directions, a new Chapter shall be added as under:", "After Chapter VIII"),
+             ("Section B.2", "deleted", "(iii) Section B.2 and paragraphs 16, 17, 18 and 19 shall be deleted.", "Paragraphs 16, 17, 18, 19"),
+             ("Chapter II", "replaced", "(2) The paragraphs 86 to 92 shall be substituted with", "Paragraphs 86 to 92"),
+             ("7", "deleted", "(ii) Sub-paras (1) and (2) under paragraph 7 of the Master Direction shall be omitted.", "Paragraphs 7(1), 7(2)"),
+             ("2", "deleted", "Sub-clause (g) of clause (i) of paragraph 2 shall be omitted.", "Paragraph 2(i)(g)"),
+             ("Chapter II", "replaced", "(ii) For paragraphs 11 to 13 of the Master Direction, the following shall be substituted and new paragraphs 13A and 13B shall be added, namely:-", "Paragraphs 11 to 13"),
+             ("Chapter II", "inserted", "(ii) For paragraphs 11 to 13 of the Master Direction, the following shall be substituted and new paragraphs 13A and 13B shall be added, namely:-", "Paragraphs 13A, 13B"),
+             ("10(5)(iii)", "replaced", "(11) The table specified under paragraph 10(5)(iii), shall be modified as below:", "10(5)(iii)")]
+    for where, action, line, want in right: assert one(where, action, line) == want, (line, one(where, action, line))
+    wrong = [("9", "inserted", "In paragraph 62, the following is being inserted after sub-paragraph (9):"),                       # the paragraph is 62
+             ("14", "inserted", "c) after sub-para (14), the following sub-para shall be inserted, namely: -"),                   # of which paragraph?
+             ("3(2)", "inserted", "3(2) The following new paragraphs shall be inserted, namely:"),                               # the number of the order itself
+             ("197", "deleted", "(i) All Sections and Paragraphs – except Section M and Section O, and Paragraphs 197, 198 and 200 - shall be deleted."),
+             ("Chapter IV", "deleted", "Part B of the Chapter IV – Special Cases of Restructuring shall be deleted."),            # only a part of the chapter
+             ("28", "deleted", "(v) In paragraph 28, the words ‘final’ and 'within 20 days' shall be deleted."),                 # only a few words
+             ("11", "deleted", "3(1) Paragraph 15 of Chapter II shall be deleted and reinserted after paragraph 11 as under:"),
+             ("9", "replaced", "(5) The Paragraph 6(2)(i) under Accounting Standard 9 – Revenue Recognition, shall be modified as below:")]
+    for where, action, line in wrong: assert one(where, action, line, readings=2) is None, (line, one(where, action, line, readings=2))     # not even when two readings agree
+    assert one("5", "inserted", "paragraph" + " " * 100000 + "5 shall be inserted") is None                                           # Patram can repeat itself without end
+
+def test_document_and_reader():
+    archive = Archive(ROOT / "archive.csv"); ask = lambda field, **page: check({"fields": [page]}, archive)[field][0]; bank = "Reserve Bank of India (Urban Co-operative Banks – Branch Authorisation) "
+    assert ask("amends", subject=bank + "Amendment Directions, 2025", amends=bank + "Directions, 2025") == ACCEPT
+    assert ask("amends", subject=bank + "Repeal Directions, 2025", amends=bank + "Directions, 2025") == ABSTAIN                      # it repeals that document
+    assert ask("amends", subject="Compliance with Know Your Customer (KYC) norms", amends="Master Direction – Know Your Customer (KYC) Direction, 2016") == REVIEW     # it only mentions that document
+    assert ask("applies_to", subject=bank + "Directions, 2025", applies_to="All Primary (Urban) Co-operative Banks") == ACCEPT
+    assert ask("applies_to", subject=bank + "Directions, 2025", applies_to="Small Finance Banks") == REVIEW
+    dealers = dict(reference_number="A.P. (DIR Series) Circular No. 12", subject="Export and Import of Indian Currency")
+    assert ask("applies_to", applies_to="All Authorised Persons", **dealers) == ACCEPT and ask("applies_to", applies_to="Authorised Persons", **dealers) == REVIEW
 
 def test_untidy_answers():
     assert read_json("```json\nnull\n```") == {} and read_json("I cannot read this page.") is None
