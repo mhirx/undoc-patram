@@ -62,6 +62,7 @@ progress::-webkit-progress-bar { background: #c6d6c3; } progress::-webkit-progre
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: .42rem .7rem; border-bottom: 1px solid var(--line); font-weight: 400; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { color: var(--soft); vertical-align: bottom; } thead .top th { border-bottom: 0; padding-bottom: 0; color: var(--ink); font-weight: 600; text-align: center; } tfoot td, tbody th { font-weight: 600; } td.bad { color: var(--bad-ink); font-weight: 700; }
 td.start, th.start { padding-left: 2rem; }
+table.left th, table.left td { text-align: left; vertical-align: top; }
 
 .tools { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; } .filter { display: flex; flex-wrap: wrap; gap: .25rem; }
 .filter button { border-color: transparent; padding: .4rem .7rem; } .filter button[aria-pressed=true] { background: var(--ink); color: #fff; }
@@ -72,6 +73,12 @@ td.start, th.start { padding-left: 2rem; }
 .tally { display: flex; flex-wrap: wrap; gap: 0 .8rem; justify-content: flex-end; font-weight: 600; font-variant-numeric: tabular-nums; }
 .item > .m { padding-block: .7rem; } .item > .c { padding-block: .7rem; background: var(--paper); padding-right: 1.25rem; } .item + .item > .c { border-top: 1px solid var(--line); }
 .item .value { font-weight: 600; overflow-wrap: anywhere; } .item .quote, .item .why { margin-top: .2rem; max-width: 62ch; overflow-wrap: anywhere; }
+.tl { margin-top: 1.5rem; } .tl > summary { list-style: none; cursor: pointer; } .tl > summary::-webkit-details-marker { display: none; } .tl > summary .c { padding-bottom: .9rem; } .tl > summary .m { padding-top: .2rem; }
+.tl .item .head { display: flex; flex-wrap: wrap; gap: 0 1rem; justify-content: space-between; align-items: baseline; }
+.today > .m { padding-block: .45rem; font-weight: 700; } .today > .c { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding-block: .4rem; font-weight: 600; margin-left: 5px; }
+.v.later { color: var(--stamp); } .v.replaced, .v.not_issued { color: var(--none-ink); } .gone .value { text-decoration: line-through; text-decoration-thickness: 1px; }
+.problem { color: var(--ask-ink); font-weight: 600; margin-top: .3rem; }
+input[type=date] { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; padding: .45rem .6rem; }
 .sub > .c { background: var(--paper); padding-top: 1.4rem; padding-bottom: .4rem; border-top: 1px solid var(--line); }
 .v { font-weight: 600; white-space: nowrap; } .v svg { width: .95em; height: .95em; vertical-align: -.1em; margin-right: .3em; }
 .v.accept { color: var(--good-ink); } .v.review { color: var(--ask-ink); } .v.abstain { color: var(--none-ink); } .v.wrong { color: var(--bad-ink); }
@@ -105,6 +112,7 @@ td.start, th.start { padding-left: 2rem; }
   </div></section>
 
   <section id="evaluation" hidden></section>
+  <section id="timeline" hidden></section>
   <section id="circulars" hidden></section>
 </div>
 <div id="tip" hidden></div>
@@ -121,7 +129,7 @@ const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
 
 /* ---------- verdicts ---------- */
 const WORD = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Wrong' };
-const ICON = { accept: 'M3 8.5l3.2 3.2L13 5', review: 'M5.4 6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2', abstain: 'M3.5 8h9', wrong: 'M4 4l8 8M12 4l-8 8' };
+const ICON = { accept: 'M3 8.5l3.2 3.2L13 5', review: 'M5.4 6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2', abstain: 'M3.5 8h9', later: 'M8 2.2a5.8 5.8 0 1 0 .01 0M8 5v3.2l2 1.4', replaced: 'M3 8h9M9 5l3 3-3 3', not_issued: 'M3.5 8h9', wrong: 'M4 4l8 8M12 4l-8 8' };
 const mark = (kind, label) => { const s = h('span', { class: 'v ' + kind }); s.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[kind]}"/></svg>`; s.append(h('span', {}, label ?? WORD[kind])); if (label === undefined) s.title = WORD[kind]; return s; };
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const nice = v => /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTH[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}` : v;
@@ -154,7 +162,7 @@ function draw() {
   $('doing').textContent = !open ? '' : S.now ? `${now && now.variant !== 'clean' ? S.conditions[now.variant] + ', ' : ''}${S.now.file}: ${S.now.step || 'starting'}.${S.left ? ` About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left.` : ''}`
     : S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting, but Patram is not running.${S.note ? ' ' + S.note : ''}`;
   const sign = JSON.stringify([S.evaluation, all.map(d => [d.id, d.status]), filter, S.can_repeat]); if (sign === drawn) return; drawn = sign;
-  drawEvaluation(all, done); drawCirculars(all);
+  drawEvaluation(all, done); drawCirculars(all); drawTimeline();
 }
 const bar = (parts, name) => h('div', { class: 'bar', role: 'img', 'aria-label': name + ': ' + parts.map(p => `${p[1]} ${p[2]}`).join(', ') }, parts.filter(p => p[1]).map(([cls, n, label]) => { const all = parts.reduce((s, p) => s + p[1], 0), text = `${label}: ${n} of ${all} (${Math.round(100 * n / all)}%)`; return h('i', { class: cls, style: `flex:${n} 1 0`, tabindex: 0, 'data-tip': text }, n / all > .045 ? String(n) : ''); }));
 function drawEvaluation(all, done) {
@@ -186,6 +194,25 @@ function details(d) {
     c.reason ? h('p', { class: 'why' }, cap(c.reason) + '.') : null, slipped(c) ? h('p', { class: 'why note' }, 'This is not in the answer key.') : null])));
   if (r.change_score && r.change_score.missed.length) out.push(row(mark('wrong', 'Missed'), [h('p', { class: 'soft' }, 'Changes Patram did not find'), h('p', { class: 'value' }, r.change_score.missed.join(', '))], 'item'));
   return out;
+}
+/* Which version applies on a given day */
+const pad = n => String(n).padStart(2, '0'), local = new Date(), TODAY = `${local.getFullYear()}-${pad(local.getMonth() + 1)}-${pad(local.getDate())}`; let day = TODAY, folded = new Set();
+const LABEL = { in_force: ['accept', 'In force'], later: ['later', 'Later'], replaced: ['replaced', 'Replaced'], check: ['review', 'Review'], not_issued: ['not_issued', 'Not issued'] };
+const said = (n, one, more) => n ? `${n} ${n === 1 ? one : more}` : null, list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+async function drawTimeline() {
+  const box = $('timeline'); let T; try { const r = await fetch(`timeline?day=${day}`, { cache: 'no-store' }); if (!r.ok) return; T = await r.json(); } catch { return; }
+  box.hidden = !T.length && day === TODAY; if (box.hidden) return;
+  const pick = h('input', { type: 'date', value: day, 'aria-label': 'Day', onchange: e => { if (e.target.value) { day = e.target.value; drawTimeline(); } } }), shown = day === TODAY ? 'Today' : nice(day);
+  const entry = e => row(mark(...LABEL[e.status]), [h('div', { class: 'head' }, h('span', { class: 'value' }, e.name), h('span', { class: 'soft' }, `${e.number}, issued ${nice(e.issued)}`)), h('p', {}, e.start ? `Starts on ${nice(e.start)}` : 'No start date'), e.proof ? h('p', { class: 'quote' }, `“${e.proof}”`) : null, e.note ? h('p', { class: 'why' }, e.note.replace(/\d{4}-\d\d-\d\d/g, nice) + '.') : null,
+    e.changes.some(c => c.status === 'accept') ? h('p', { class: 'why soft' }, 'Changes: ' + e.changes.filter(c => c.status === 'accept').map(c => c.where.replace(/^(the )?para(graph)?s?\.? /i, '') + ' ' + c.action).join('; ') + '.') : null], 'item' + (e.status === 'replaced' ? ' gone' : ''));
+  const version = (v, none) => v ? [`${v.name}`, h('br'), h('span', { class: 'soft' }, `${v.action}, from ${nice(v.start)}`)] : h('span', { class: 'soft' }, none);
+  box.replaceChildren(row('', h('div', { class: 'tools' }, h('div', {}, h('h2', {}, 'Which version applies?'), h('p', { class: 'soft' }, 'Undoc only knows the circulars on this page. RBI may have issued others.')), h('label', {}, 'On ', pick))),
+    ...(T.length ? T.map((t, i) => {
+      const c = t.counts, parts = [said(c.in_force, 'change is in force', 'changes are in force'), said(c.later, 'starts later', 'start later'), said(c.replaced, 'was replaced', 'were replaced'), said(c.check, 'needs a person', 'need a person')].filter(Boolean), items = []; let line = false;
+      for (const e of t.circulars) { if (!line && (e.status === 'later' || e.status === 'not_issued' || e.status === 'check' && !e.start)) { items.push(row(shown, day === TODAY ? nice(day) : 'Chosen day', 'today')); line = true; } items.push(entry(e)); } if (!line) items.push(row(shown, day === TODAY ? nice(day) : 'Chosen day', 'today'));
+      const d = h('details', { class: 'tl', ontoggle: () => d.open ? folded.delete(t.document) : folded.add(t.document) }, h('summary', {}, row(mark(t.trusted ? 'accept' : 'review', t.trusted ? 'Accept' : 'Review'), [h('h3', {}, t.document.replace(/^Reserve Bank of India /, '')), h('p', {}, `On ${nice(day)}, ${list(parts) || 'no change was issued yet'}.`), t.problems.map(p => h('p', { class: 'problem' }, p + (/missing/.test(p) ? '. Drop it in to complete this answer.' : '.')))])), items,
+        t.paragraphs.length ? row('', [h('h3', {}, 'By paragraph'), h('div', { class: 'scroll', style: 'margin-top:.4rem' }, h('table', { class: 'left' }, h('thead', {}, h('tr', {}, h('th', {}, 'Place'), h('th', {}, `Applies on ${nice(day)}`), h('th', {}, 'Next change'))), h('tbody', {}, t.paragraphs.map(p => h('tr', {}, h('td', {}, p.place), h('td', {}, version(p.now, 'The original text'), p.check ? h('div', { class: 'problem' }, 'A person must check first') : null), h('td', {}, version(p.next, 'None'))))))) ], 'sub') : null);
+      d.open = !folded.has(t.document) && (i < 2 || !t.trusted); return d; }) : [row('', h('p', { class: 'soft', style: 'margin-top:1rem' }, 'No change had been issued by this day.'))]));
 }
 function drawCirculars(all) {
   const box = $('circulars'); box.hidden = !all.length; if (!all.length) return;

@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
 from read_circular import page_count, pdf_pages, read_circular
+from timeline import timelines
 from undoc_check import FIELDS
 
 def ident(name): return stem(name) if name.lower().endswith(".pdf") else re.sub(r"[^a-z0-9]", "", name.lower())   # old results have the RBI number, not a file name
@@ -106,6 +107,9 @@ class Desk:
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]))
+    def timeline(self, day):
+        with self.lock: done = [dict(d["result"], id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
+        return timelines(done, day)
     def export(self):
         """Everything in one ZIP: raw answers, every verdict, every rule change and the scores."""
         def sheet(head, rows): f = io.StringIO(); w = csv.writer(f); w.writerow(head); w.writerows(rows); return "\ufeff" + f.getvalue()
@@ -127,6 +131,8 @@ def make_app(desk):
     def page(): return FileResponse(HERE / "page.html", media_type="text/html", headers={"Cache-Control": "no-store"})
     @app.get("/state")
     def state(since: int = 0, boot: str = ""): return JSONResponse(desk.state(since, boot), headers={"Cache-Control": "no-store"})
+    @app.get("/timeline")
+    def timeline(day: str): return JSONResponse(desk.timeline(day) if re.fullmatch(r"\d{4}-\d\d-\d\d", day) else [], headers={"Cache-Control": "no-store"})
     @app.post("/upload")
     async def upload(request: Request, name: str):
         data = await request.body()

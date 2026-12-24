@@ -12,7 +12,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 | 2 | At least 90% of answers need no person | Same file | 95.8% on practice |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | To do |
 | 4 | A score on a public benchmark | 100 CORD receipts: subtotal, tax, total | To do |
-| 5 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | To do |
+| 5 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | Page is built (`timeline.py`). Patram still has to read the 13 PDFs |
 | 6 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | To do |
 
 ## Plan
@@ -38,4 +38,5 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 - `app.py`, `page.html`: the page where you drop circulars
 - `read_circular.py`, `prompts.py`, `patram.py`: reading with Patram (on Kaggle)
 - `undoc_check.py`: the checks
+- `timeline.py`: which version of a rule applies on a given day
 - `evaluate.py`: the scores. Try `python evaluate.py results/practice.jsonl`

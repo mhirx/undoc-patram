@@ -1,0 +1,97 @@
+"""Which version of a rule applies on a given day, and can that answer be trusted?
+
+Built only from answers that Undoc accepted. Anything unproven, and any circular that seems to be missing, is sent to a person.
+"""
+import re
+from collections import defaultdict
+from undoc_check import ACCEPT, ORDINALS, core, places, text
+
+IN_FORCE, LATER, REPLACED, CHECK, NOT_ISSUED = "in_force", "later", "replaced", "check", "not_issued"
+
+def year_of(title): y = re.findall(r"\b20\d\d\b", title); return y[-1] if y else ""
+def amendment_no(title):
+    """'Third Amendment Directions' -> 3, 'Amendment Directions' -> 1, anything else -> None."""
+    t = title.lower()
+    if "amendment" not in t: return None
+    return next((i for i, w in enumerate(ORDINALS, 1) if re.search(rf"\b{w}\b", t)), 1)
+def short_name(title):
+    n = amendment_no(title)
+    if not n: return title
+    word = "First" if n == 1 else ORDINALS[n - 1].capitalize()
+    return f"{word} Amendment, {year_of(title)}".rstrip(", ") + (" (Revised)" if "revised" in title.lower() else "")
+def same_document(name, entry):
+    """Is this the name of that circular?"""
+    return core(name) == core(entry["title"]) and amendment_no(name) == entry["no"] and (not year_of(name) or year_of(name) == year_of(entry["title"])) and ("revised" in name.lower()) == ("revised" in entry["title"].lower())
+
+def entry_of(d):
+    f = {x["field"]: x for x in d["fields"]}; got = lambda k: f[k]["value"] if f[k]["status"] == ACCEPT else ""
+    start = got("start_date"); start = d["date"] if start == "immediate" else start
+    e = dict(id=d.get("id", ""), number=d["number"], title=d["title"], name=short_name(d["title"]), no=amendment_no(d["title"]), issued=d["date"], start=start, proof=f["start_date"]["quote"] if start else "",
+             early=bool(start and re.search(r"(?i)\bearlier\b", f["start_date"]["quote"])), why="" if start else f["start_date"]["reason"] or "not stated",
+             replaces=[r.strip() for r in got("replaces").split(";") if r.strip()], changes=[dict(where=c["where"], action=c["action"], status=c["status"]) for c in d["changes"] if c["where"] or c["action"]])
+    sure = all(f[k]["status"] == ACCEPT for k in ("rbi_number", "issue_date", "subject"))
+    return e, [a.strip() for a in got("amends").split(";") if a.strip()], sure
+
+def timelines(results, day):
+    """results: judged circulars (clean pages). day: '2026-12-24'. One timeline for every document that two or more circulars change."""
+    groups, names, seen, loose = defaultdict(list), {}, set(), []
+    for d in results:
+        if not d["number"] or d["number"] in seen: continue
+        seen.add(d["number"]); e, amends, sure = entry_of(d); e["sure"] = sure
+        for a in amends or [None]:
+            if a is None: loose.append(e); continue
+            k = core(a); groups[k].append(dict(e)); names[k] = max(names.get(k, ""), a, key=len)
+    for e in loose:                                                          # the title is about a document on a timeline, but nothing proves that it changes it
+        if core(e["title"]) in groups: groups[core(e["title"])].append(dict(e, unplaced=True))
+    out = []
+    for k, items in groups.items():
+        if len(items) < 2: continue
+        problems = []
+        for e in items:
+            by = next((o for o in items if o is not e and o["issued"] <= day and any(same_document(r, e) for r in o["replaces"])), None)
+            twin = next((o for o in items if o is not e and o["no"] and o["no"] == e["no"] and year_of(o["title"]) == year_of(e["title"]) and "revised" in o["title"].lower() and "revised" not in e["title"].lower() and o["issued"] <= day), None)
+            e["note"] = ""
+            if e["issued"] and e["issued"] > day: e["status"] = NOT_ISSUED
+            elif by: e["status"] = REPLACED; e["note"] = f"Replaced by {by['number']}, issued {by['issued']}"
+            elif twin: e["status"] = CHECK; e["note"] = f"{twin['number']} is a revised version, but no sentence proves that it replaces this one"
+            elif e.get("unplaced"): e["status"] = CHECK; e["note"] = "No proof that it changes this document"
+            elif not e["start"]: e["status"] = CHECK; e["note"] = "Start date: " + e["why"]
+            elif not e["sure"]: e["status"] = CHECK; e["note"] = "Its number, date or title needs review first"
+            else: e["status"] = IN_FORCE if e["start"] <= day else LATER; e["note"] = "A bank can choose to start earlier" if e["early"] else ""
+        live = [e for e in items if e["status"] != NOT_ISSUED]
+        if not live: continue
+        years = defaultdict(set)
+        for e in live:
+            if e["no"]: years[year_of(e["title"])].add(e["no"])
+        for y, have in sorted(years.items()):                                # amendments are numbered, so a gap means a circular is missing
+            gone = [n for n in range(1, max(have) + 1) if n not in have]
+            if gone: problems.append(("The " if len(gone) == 1 else "These are missing: ") + ", ".join(("First" if n == 1 else ORDINALS[n - 1].capitalize()) for n in gone) + f" Amendment of {y}" + (" is missing" if len(gone) == 1 else ""))
+        open_ = [e for e in live if e["status"] == CHECK]
+        if open_: problems.append(f"{len(open_)} circular{'s need' if len(open_) > 1 else ' needs'} a person first")
+        items.sort(key=lambda e: (e["status"] == NOT_ISSUED, e["start"] or "9999", e["issued"]))
+        out.append(dict(document=names[k], day=day, trusted=not problems, problems=problems, counts={s: sum(e["status"] == s for e in items) for s in (IN_FORCE, LATER, REPLACED, CHECK, NOT_ISSUED)}, circulars=items, paragraphs=paragraphs(items)))
+    return sorted(out, key=lambda t: -len(t["circulars"]))
+
+def spot_name(where):
+    """('243 to 249', 'Paragraphs 243 to 249'), ('85(2)', 'Paragraph 85(2)'), ('part iii', 'Annex III') or None."""
+    m = re.search(r"\b(\d+[A-Z]?)\s*(to|and|-|–)\s*(\d+[A-Z]?)\b", where)
+    if m: k = f"{m.group(1)} {'and' if m.group(2) == 'and' else 'to'} {m.group(3)}"; return k, "Paragraphs " + k
+    at = places(where)
+    if not at: return None
+    k = max(at, key=lambda x: (x[0].isdigit(), "(" in x, len(x)))
+    if k[0].isdigit(): return k, "Paragraph " + re.sub(r"^\d+[a-z]?", lambda n: n.group(0).upper(), k)
+    m = re.search(r"(?i)\b(chapter|annex(?:ure)?|part)[\s-]*" + re.escape(k[5:]) + r"\b", where); return k, (m.group(1).capitalize() if m else "Part") + " " + k[5:].upper()
+
+def paragraphs(items):
+    """For every paragraph that was changed: the version that applies on that day, and the next one."""
+    rows = {}
+    for e in items:
+        if e["status"] not in (IN_FORCE, LATER, CHECK): continue
+        for c in e["changes"]:
+            spot = spot_name(c["where"]) if c["status"] == ACCEPT else None
+            if not spot: continue
+            r = rows.setdefault(spot[0], dict(place=spot[1], now=None, next=None, check=False)); v = dict(number=e["number"], name=e["name"], action=c["action"], start=e["start"])
+            if e["status"] == CHECK: r["check"] = True
+            elif e["status"] == IN_FORCE: r["now"] = v                         # items are in order of start date, so the last one wins
+            elif not r["next"]: r["next"] = v
+    return [r for _, r in sorted(rows.items(), key=lambda x: (0, int(re.match(r"\d+", x[0]).group()), x[0]) if x[0][0].isdigit() else (1, 0, x[0]))]

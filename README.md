@@ -21,6 +21,12 @@ RBI number, reference number, issue date, title, who must follow it, which docum
 3. **Is there a sentence that proves it?** A start date, a replaced document or a rule change is only accepted when the quoted sentence really says so.
 4. **Is the changed document named?** It must appear in the title or in a rule change that has proof.
 
+## Which version of a rule applies today?
+
+RBI often changes one Direction many times in a year, and some changes start months later. Drop in all the circulars, choose a day, and Undoc shows which changes are in force, which start later and which were replaced, each with the sentence that proves it.
+
+RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc also notices when one is missing. Then the timeline is marked **Review** instead of **Accept**.
+
 ## See it without a GPU
 
 ```
@@ -62,6 +68,7 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 | `read_circular.py` | Reads one circular, and asks again only when it is needed |
 | `undoc_check.py` | The checks |
 | `evaluate.py` | Judges and scores saved answers |
+| `timeline.py` | Which version of a rule applies on a given day |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
 | `app.py`, `page.html`, `link.py` | The page |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
