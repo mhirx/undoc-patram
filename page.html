@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undoc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
+<style>
+/* An Indian office note sheet: green ledger paper, a red margin rule, verdicts written in the margin.
+   Our words are in Anek Latin. The circular's own words are always in Tiro. */
+:root {
+  color-scheme: light;
+  --sheet: #dfe9dc; --paper: #f5f9f2; --line: #b9cbb6; --rule: #c67a72;
+  --ink: #16243f; --soft: #46556d; --stamp: #4636a0;
+  --good: #1c8145; --ask: #e5a01a; --bad: #c22f38; --none: #7c8aa0;
+  --good-ink: #14602f; --ask-ink: #7a4800; --bad-ink: #a01f28; --none-ink: #46556d;
+  --margin: 10rem; --gap: 1.5rem;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 1rem/1.5 "Anek Latin", "Segoe UI", system-ui, sans-serif; }
+.sheet { max-width: 72rem; margin: 0 auto; min-height: 100vh; padding: 0 1.25rem 5rem 0;
+  background: linear-gradient(var(--rule), var(--rule)) var(--margin) 0 / 1px 100% no-repeat, linear-gradient(var(--rule), var(--rule)) calc(var(--margin) + 4px) 0 / 1px 100% no-repeat; }
+.row { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); }
+.row > .m { padding: 0 1rem 0 1.25rem; text-align: right; min-width: 0; }
+.row > .c { margin-left: 5px; padding-left: var(--gap); min-width: 0; }
+section { margin-top: 2.75rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 2.6rem; line-height: 1; font-weight: 700; font-stretch: 82%; letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; font-stretch: 90%; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+.soft { color: var(--soft); }
+.quote { font: 400 1rem/1.5 "Tiro Devanagari Hindi", Georgia, serif; }
+button, .button { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--stamp); background: transparent; border: 1.5px solid var(--stamp); border-radius: 3px; padding: .55rem .9rem; cursor: pointer; }
+button:hover { background: color-mix(in srgb, var(--stamp) 9%, transparent); }
+button.main { background: var(--stamp); color: #fff; } button.main:hover { background: #382a86; }
+button.plain { border-color: transparent; padding-inline: .4rem; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
+
+header { padding-top: 2rem; }
+header .c { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: end; justify-content: space-between; }
+#patram { font-weight: 600; } #patram::before { content: ""; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .5rem; background: var(--none); }
+#patram.ready::before { background: var(--good); } #patram.loading::before { background: var(--ask); } #patram.failed::before { background: var(--bad); }
+
+#tray { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; padding: 2rem; display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; justify-content: space-between; }
+#tray h2 { font-size: 2rem; } #tray p { max-width: 34rem; margin-top: .35rem; }
+body.over #tray { outline: 4px solid var(--stamp); outline-offset: 3px; }
+#messages:not(:empty) { margin-top: .9rem; } #messages p { padding: .15rem 0; }
+#lost { background: var(--paper); border: 1.5px solid var(--bad); border-radius: 3px; padding: .8rem 1rem; margin-top: 1rem; }
+
+.figure { font-size: 4.2rem; line-height: .85; font-weight: 700; font-stretch: 78%; font-variant-numeric: tabular-nums; } .count { font-size: 1.5rem; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; margin-top: .7rem; display: block; background: #c6d6c3; border-radius: 4px; overflow: hidden; }
+progress::-webkit-progress-bar { background: #c6d6c3; } progress::-webkit-progress-value { background: var(--stamp); } progress::-moz-progress-bar { background: var(--stamp); }
+
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5rem 1rem; align-items: center; margin-top: 1.2rem; }
+.bar { display: flex; gap: 2px; height: 28px; } .bar i { display: block; min-width: 4px; border-radius: 4px; font: 600 .95rem/28px "Anek Latin", system-ui, sans-serif; padding-left: .5rem; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar .right { background: var(--good); } .bar .review { background: var(--ask); color: var(--ink); } .bar .wrong { background: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; grid-column: 2; } .legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem; }
+.legend .right::before { background: var(--good); } .legend .review::before { background: var(--ask); } .legend .wrong::before { background: var(--bad); }
+.scroll { overflow-x: auto; margin-top: 1.5rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: .42rem .7rem; border-bottom: 1px solid var(--line); font-weight: 400; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { color: var(--soft); vertical-align: bottom; } thead .top th { border-bottom: 0; padding-bottom: 0; color: var(--ink); font-weight: 600; text-align: center; } tfoot td, tbody th { font-weight: 600; } td.bad { color: var(--bad-ink); font-weight: 700; }
+td.start, th.start { padding-left: 2rem; }
+
+.tools { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; } .filter { display: flex; flex-wrap: wrap; gap: .25rem; }
+.filter button { border-color: transparent; padding: .4rem .7rem; } .filter button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.doc { border-top: 1px solid var(--line); } .doc:last-child { border-bottom: 1px solid var(--line); }
+.doc > summary { list-style: none; cursor: pointer; } .doc > summary::-webkit-details-marker { display: none; }
+.doc > summary .m, .doc > summary .c { padding-block: .8rem; } .doc > summary:hover .c, .doc[open] > summary .c { background: color-mix(in srgb, var(--paper) 65%, transparent); }
+.doc > .row > .m { padding-block: .8rem; } .doc .name { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; justify-content: space-between; padding-right: 1rem; } .doc .title { padding-right: 1rem; }
+.tally { display: flex; flex-wrap: wrap; gap: 0 .8rem; justify-content: flex-end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.item > .m { padding-block: .7rem; } .item > .c { padding-block: .7rem; background: var(--paper); padding-right: 1.25rem; } .item + .item > .c { border-top: 1px solid var(--line); }
+.item .value { font-weight: 600; overflow-wrap: anywhere; } .item .quote, .item .why { margin-top: .2rem; max-width: 62ch; overflow-wrap: anywhere; }
+.sub > .c { background: var(--paper); padding-top: 1.4rem; padding-bottom: .4rem; border-top: 1px solid var(--line); }
+.v { font-weight: 600; white-space: nowrap; } .v svg { width: .95em; height: .95em; vertical-align: -.1em; margin-right: .3em; }
+.v.accept { color: var(--good-ink); } .v.review { color: var(--ask-ink); } .v.abstain { color: var(--none-ink); } .v.wrong { color: var(--bad-ink); }
+.note { color: var(--bad-ink); font-weight: 600; }
+.fix { color: var(--good-ink); font-weight: 600; }
+[hidden] { display: none !important; }
+#tip { position: fixed; background: var(--ink); color: #fff; padding: .35rem .6rem; border-radius: 3px; pointer-events: none; z-index: 5; max-width: 18rem; }
+@media (max-width: 44rem) {
+  :root { --margin: 4.2rem; --gap: .8rem; } .sheet { padding-right: .8rem; } .row > .m { padding-inline: .5rem .55rem; } h1 { font-size: 2.1rem; } #tray { padding: 1.25rem; } #tray h2 { font-size: 1.6rem; }
+  .figure { font-size: 2.6rem; } .count { font-size: 1.1rem; } .item .v span { display: none; } .item .v svg { width: 1.3em; height: 1.3em; margin: 0; } .bars { grid-template-columns: 1fr; gap: .25rem; } .legend { grid-column: 1; } .small { font-size: .85rem; line-height: 1.25; } td.start, th.start { padding-left: .7rem; }
+}
+@media (prefers-reduced-motion: no-preference) { progress::-webkit-progress-value { transition: inline-size .6s; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="row"><div class="m"></div><div class="c">
+    <div><h1>Undoc</h1><p class="soft">Patram reads the circular. Undoc tells you which answers to trust.</p></div>
+    <p id="patram" role="status">Connecting</p>
+  </div></header>
+
+  <section class="row"><div class="m"><p class="count" id="files"></p></div><div class="c">
+    <div id="tray"><div><h2>Drop your circulars here</h2><p class="soft">PDFs or one ZIP, as many as you want. Reading starts by itself.</p></div>
+      <button class="main" id="choose">Choose files</button><input type="file" id="picker" multiple accept=".pdf,.zip,.jsonl" hidden></div>
+    <div id="messages" role="status"></div>
+    <div id="lost" hidden><b>The connection to Kaggle is lost.</b> Check that the Kaggle tab is still open and running. Everything read so far is kept in this page: <button class="plain" id="rescue">Download results</button></div>
+  </div></section>
+
+  <section class="row" id="progress" hidden><div class="m"><p class="count" id="done"></p></div><div class="c">
+    <div class="tools"><p id="doing" role="status"></p><button class="plain" id="stop">Stop after this one</button></div><progress id="bar" max="1" value="0" aria-label="Circulars read"></progress>
+  </div></section>
+
+  <section id="evaluation" hidden></section>
+  <section id="circulars" hidden></section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== false && v !== null) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'class' ? e.className = v : e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false)); return e;
+};
+const row = (m, c, cls = '') => h('div', { class: 'row ' + cls }, h('div', { class: 'm' }, m), h('div', { class: 'c' }, c));
+const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
+
+/* ---------- verdicts ---------- */
+const WORD = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Wrong' };
+const ICON = { accept: 'M3 8.5l3.2 3.2L13 5', review: 'M5.4 6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2', abstain: 'M3.5 8h9', wrong: 'M4 4l8 8M12 4l-8 8' };
+const mark = (kind, label) => { const s = h('span', { class: 'v ' + kind }); s.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[kind]}"/></svg>`; s.append(h('span', {}, label ?? WORD[kind])); if (label === undefined) s.title = WORD[kind]; return s; };
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const nice = v => /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTH[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}` : v;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const slipped = x => x.ok === false && x.status !== 'review';
+
+/* ---------- state ---------- */
+let S = null, docs = new Map(), rev = 0, boot = '', filter = 'all', zip = null, busy = false, drawn = '', uploads = 0;
+async function poll() {
+  try {
+    const r = await fetch(`state?since=${rev}&boot=${boot}`, { cache: 'no-store' }); if (!r.ok) throw 0; const s = await r.json();
+    if (s.boot !== boot) { if (docs.size && !s.docs.length) { $('lost').hidden = false; return setTimeout(poll, 4000); } docs = new Map(); }
+    $('lost').hidden = true; S = s; boot = s.boot; rev = s.rev; for (const d of s.docs) docs.set(d.id, d); for (const id of [...docs.keys()]) if (!s.ids.includes(id)) docs.delete(id);
+    const finished = s.docs.some(d => d.status === 'done'), working = !!(s.now || s.waiting && s.patram === 'ready');
+    draw(); if (finished) await keep(); if (busy && !working && !uploads && zip) save(); busy = working;
+  } catch { if (S) $('lost').hidden = false; }
+  setTimeout(poll, busy || uploads ? 1500 : 3000);
+}
+async function keep() { try { const r = await fetch('undoc-results.zip', { cache: 'no-store' }); if (r.ok) zip = await r.blob(); } catch {} }
+function save() { if (!zip) return; const a = h('a', { href: URL.createObjectURL(zip), download: 'undoc-results.zip' }); document.body.append(a); a.click(); a.remove(); }
+
+/* ---------- drawing ---------- */
+function draw() {
+  const all = [...docs.values()].sort((a, b) => a.order - b.order), done = all.filter(d => d.status === 'done'), total = all.length;
+  const P = { ready: 'Patram is ready', loading: 'Patram is loading, about 8 minutes', failed: 'Patram did not load', absent: 'Patram is not running here' };
+  $('patram').textContent = P[S.patram]; $('patram').className = S.patram; $('patram').title = S.note || '';
+  $('files').textContent = total ? many(new Set(all.map(d => d.file)).size, 'file') : '';
+  const open = S.waiting + (S.now ? 1 : 0); $('progress').hidden = !open; $('done').textContent = `${total - open}/${total}`; $('bar').max = total || 1; $('bar').value = total - open; $('stop').hidden = !S.waiting; $('stop').textContent = S.now ? 'Stop after this one' : 'Clear the list';
+  const now = S.now && docs.get(S.now.id);
+  $('doing').textContent = !open ? '' : S.now ? `${now && now.variant !== 'clean' ? S.conditions[now.variant] + ', ' : ''}${S.now.file}: ${S.now.step || 'starting'}.${S.left ? ` About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left.` : ''}`
+    : S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting, but Patram is not running.${S.note ? ' ' + S.note : ''}`;
+  const sign = JSON.stringify([S.evaluation, all.map(d => [d.id, d.status]), filter, S.can_repeat]); if (sign === drawn) return; drawn = sign;
+  drawEvaluation(all, done); drawCirculars(all);
+}
+const bar = (parts, name) => h('div', { class: 'bar', role: 'img', 'aria-label': name + ': ' + parts.map(p => `${p[1]} ${p[2]}`).join(', ') }, parts.filter(p => p[1]).map(([cls, n, label]) => { const all = parts.reduce((s, p) => s + p[1], 0), text = `${label}: ${n} of ${all} (${Math.round(100 * n / all)}%)`; return h('i', { class: cls, style: `flex:${n} 1 0`, tabindex: 0, 'data-tip': text }, n / all > .045 ? String(n) : ''); }));
+function drawEvaluation(all, done) {
+  const box = $('evaluation'), E = S.evaluation, names = Object.keys(S.conditions).filter(v => E[v]); box.hidden = !done.length; if (!done.length) return;
+  const extra = S.can_repeat ? Object.keys(S.conditions).filter(v => v !== 'clean' && !all.some(d => d.variant === v)) : [];
+  const again = extra.length ? h('div', { style: names.length > 1 ? 'margin-top:1rem' : 'margin-top:1.75rem' }, names.length > 1 ? null : h('h3', {}, 'Stress test'), h('p', { class: 'soft' }, names.length > 1 ? 'Read the same circulars again as:' : 'Read the same circulars again as a bad copy, to see if errors get through.'), h('div', { class: 'filter', style: 'margin-top:.7rem;gap:.6rem' }, extra.map(v => h('button', { style: 'border-color:var(--stamp)', onclick: async () => { await fetch(`again?variant=${v}`, { method: 'POST' }); } }, S.conditions[v])))) : null;
+  if (!names.length) return box.replaceChildren(row('', [h('h2', {}, 'Evaluation'), h('p', { class: 'soft' }, 'These circulars are not in the answer key, so there is no score. The verdicts below still show which answers to trust.'), again]));
+  const first = E[names[0]], t = first.total, n = t.alone_right + t.alone_wrong, c = first.changes;
+  const line = `${many(first.circulars, 'circular')} and ${n} answers checked against the answer key${names[0] === 'clean' ? '' : ' (' + S.conditions[names[0]].toLowerCase() + ')'}. ${t.right + t.wrong} needed no person, ${t.review} went to review.`;
+  const cells = x => [h('td', { class: 'start' }, String(x.alone_right)), h('td', { class: x.alone_wrong ? 'bad' : '' }, String(x.alone_wrong)), h('td', { class: 'start' }, String(x.right)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong)), h('td', {}, String(x.review))];
+  const head = first => h('thead', {}, h('tr', { class: 'top' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc')), h('tr', {}, h('th', {}, first), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', {}, 'Review')));
+  box.replaceChildren(row([h('p', { class: 'figure' }, String(t.wrong)), h('p', { class: 'small' }, t.wrong === 1 ? 'silent error with Undoc' : 'silent errors with Undoc'), h('p', { class: 'soft small' }, `Patram alone: ${t.alone_wrong}`)],
+    [h('h2', {}, 'Evaluation'), h('p', { class: 'soft' }, line),
+     h('div', { class: 'bars' }, h('b', {}, 'Patram alone'), bar([['right', t.alone_right, 'Right'], ['wrong', t.alone_wrong, 'Wrong, no warning']], 'Patram alone'), h('b', {}, 'With Undoc'), bar([['right', t.right, 'Right'], ['review', t.review, 'Sent to review'], ['wrong', t.wrong, 'Wrong, no warning']], 'With Undoc'),
+       h('div', { class: 'legend' }, h('span', { class: 'right' }, 'Right'), h('span', { class: 'review' }, 'Sent to review'), h('span', { class: 'wrong' }, 'Wrong, no warning'))),
+     h('div', { class: 'scroll' }, h('table', {}, head('Question'), h('tbody', {}, Object.entries(first.fields).map(([f, x]) => h('tr', {}, h('td', {}, S.labels[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All questions'), cells(t)), c.total || c.alone_wrong ? h('tr', {}, h('td', {}, `Rule changes (${c.total} in the key)`), cells(c)) : null))),
+     names.length > 1 ? [h('h3', { style: 'margin-top:1.75rem' }, 'Stress test'), h('div', { class: 'scroll', style: 'margin-top:.4rem' }, h('table', {}, head('How the page looked'), h('tbody', {}, names.map(v => h('tr', {}, h('td', {}, `${S.conditions[v]} (${many(E[v].circulars, 'circular')})`), cells(E[v].total))))))] : null, again]));
+}
+function item(status, label, value, quote, notes) { return row(mark(status), [h('p', { class: 'soft' }, label), value ? h('p', { class: 'value' }, value) : null, quote ? h('p', { class: 'quote' }, `“${quote}”`) : null, notes], 'item'); }
+function details(d) {
+  const r = d.result, out = r.fields.map(x => {
+    const same = x.alone.trim() && (x.alone.trim() === x.value.trim() || x.status === 'review');
+    return item(x.status, S.labels[x.field], x.status === 'abstain' ? 'Not stated' : x.value === 'immediate' ? 'Immediately' : nice(x.value) || 'Nothing found', x.quote, [
+      x.status === 'review' && x.reason ? h('p', { class: 'why' }, cap(x.reason) + '.') : x.status === 'abstain' && x.field === 'start_date' ? h('p', { class: 'why' }, 'No sentence says when it starts.') : null,
+      x.alone_ok === false && !same ? h('p', { class: 'why fix' }, `Patram alone said “${x.alone || 'not stated'}”. That is wrong, and Undoc caught it.`) : x.alone_ok === false && x.status === 'review' ? h('p', { class: 'why fix' }, 'Patram got this wrong, and Undoc caught it.') : null,
+      slipped(x) ? h('p', { class: 'why note' }, 'This is wrong and nobody was warned.') : null]);
+  });
+  if (r.changes.length) out.push(row('', h('h3', {}, many(r.changes.length, 'rule change')), 'sub'), ...r.changes.map(c => item(c.status, cap(c.action) || 'Change', c.where && !/^not stated$/i.test(c.where) ? c.where : 'No paragraph given', c.quote && !/^not stated$/i.test(c.quote) ? c.quote : '', [
+    c.reason ? h('p', { class: 'why' }, cap(c.reason) + '.') : null, slipped(c) ? h('p', { class: 'why note' }, 'This is not in the answer key.') : null])));
+  if (r.change_score && r.change_score.missed.length) out.push(row(mark('wrong', 'Missed'), [h('p', { class: 'soft' }, 'Changes Patram did not find'), h('p', { class: 'value' }, r.change_score.missed.join(', '))], 'item'));
+  return out;
+}
+function drawCirculars(all) {
+  const box = $('circulars'); box.hidden = !all.length; if (!all.length) return;
+  const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], needs = d => d.status === 'failed' || items(d).some(x => x.status === 'review'), wrong = d => items(d).some(slipped);
+  const F = { all: ['All', all], review: ['Needs review', all.filter(needs)], wrong: ['Wrong', all.filter(wrong)] }, opened = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id));
+  const list = F[filter][1].map(d => {
+    const r = d.result, n = k => items(d).filter(x => x.status === k).length, label = (r && r.number) || d.file, variant = d.variant === 'clean' ? '' : S.conditions[d.variant];
+    if (!r) return h('div', { class: 'doc' }, row(d.status === 'failed' ? mark('wrong', 'Failed') : h('span', { class: 'soft small' }, d.status === 'reading' ? 'Reading' : 'Waiting'), h('div', { style: 'padding-block:.8rem' }, h('b', {}, d.file), ' ', h('span', { class: 'soft' }, [variant, many(d.pages, 'page')].filter(Boolean).join(', ')), d.error ? h('p', { class: 'note' }, d.error, ' Drop the file again to retry.') : null)));
+    const e = h('details', { class: 'doc', 'data-id': d.id, ontoggle: () => { if (e.open && !e.dataset.full) { e.dataset.full = 1; e.append(...details(d)); } } }, h('summary', {}, row(h('span', { class: 'tally' }, n('accept') ? mark('accept', String(n('accept'))) : null, n('review') ? mark('review', String(n('review'))) : null, n('abstain') ? mark('abstain', String(n('abstain'))) : null, wrong(d) ? mark('wrong', String(items(d).filter(slipped).length)) : null),
+      [h('div', { class: 'name' }, h('b', {}, label), h('span', { class: 'soft' }, [variant, nice(r.date), many(d.pages, 'page')].filter(Boolean).join(', '))), h('p', { class: 'title' }, r.title)]))); if (opened.has(d.id)) e.open = true; return e;
+  });
+  box.replaceChildren(row('', h('div', { class: 'tools', style: 'margin-bottom:1rem' }, h('h2', {}, 'Circulars'), h('div', { class: 'filter', role: 'group', 'aria-label': 'Show' }, Object.entries(F).map(([k, [name, l]]) => h('button', { 'aria-pressed': String(filter === k), onclick: () => { filter = k; draw(); } }, `${name} ${l.length}`))), h('button', { onclick: async () => { await keep(); save(); }, disabled: !all.some(d => d.result) }, 'Download results'))),
+    ...(list.length ? list : [row('', h('p', { class: 'soft' }, filter === 'wrong' ? 'No wrong answer got through.' : 'Nothing needs review.'))]));
+}
+
+/* ---------- files ---------- */
+async function send(files) {
+  files = [...files]; if (!files.length) return; const box = $('messages'), say = m => box.append(h('p', {}, m)); box.replaceChildren(); uploads++; $('choose').disabled = true; let good = 0;
+  for (const [i, f] of files.entries()) {
+    $('choose').textContent = `Uploading ${i + 1} of ${files.length}`;
+    try { const r = await fetch('upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' } }); if (!r.ok) throw 0; const a = await r.json(); a.messages.forEach(say); good += a.added; }
+    catch { say(`${f.name} did not upload. Check the connection and drop it again.`); }
+  }
+  if (good) box.prepend(h('p', {}, `${many(good, 'circular')} added.`)); uploads--; $('choose').disabled = false; $('choose').textContent = 'Choose files'; $('picker').value = '';
+}
+$('choose').onclick = () => $('picker').click(); $('picker').onchange = e => send(e.target.files); $('stop').onclick = () => fetch('stop', { method: 'POST' }); $('rescue').onclick = save;
+let depth = 0; addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('over'); }); addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('over'); } });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.classList.remove('over'); send(e.dataTransfer.files); });
+const tip = $('tip'), showTip = e => { const t = e.target.closest?.('[data-tip]'); if (!t) return tip.hidden = true; const b = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.hidden = false; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, b.left)) + 'px'; tip.style.top = b.top - tip.offsetHeight - 6 + 'px'; };
+addEventListener('mouseover', showTip); addEventListener('focusin', showTip); addEventListener('scroll', () => tip.hidden = true, { passive: true });
+poll();
+</script>
+</body>
+</html>

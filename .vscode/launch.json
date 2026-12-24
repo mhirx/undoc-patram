@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Open the Undoc page", "type": "debugpy", "request": "launch", "program": "app.py", "args": ["results/practice.jsonl"], "console": "integratedTerminal" },
+    { "name": "Score saved answers", "type": "debugpy", "request": "launch", "program": "evaluate.py", "args": ["results/practice.jsonl"], "console": "integratedTerminal" }
+  ]
+}

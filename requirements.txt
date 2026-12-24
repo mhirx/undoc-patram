@@ -1,0 +1,8 @@
+# The page, the checks and the scorer. No GPU needed.
+fastapi
+uvicorn
+pypdfium2
+pillow
+numpy
+opencv-python-headless
+requests
