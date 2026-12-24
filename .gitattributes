@@ -1,0 +1,2 @@
+# Keep every file byte for byte, so the fingerprints in LOCKED.md stay valid on Windows too
+* -text

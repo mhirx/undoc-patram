@@ -9,7 +9,7 @@ FILES = "app.py link.py page.html prompts.py patram.py read_circular.py undoc_ch
 
 buffer = io.BytesIO()
 with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for f in FILES: z.writestr(zipfile.ZipInfo(f, (2026, 12, 24, 0, 0, 0)), (ROOT / f).read_bytes().replace(b"\r\n", b"\n"), zipfile.ZIP_DEFLATED)
+    for f in FILES: z.writestr(zipfile.ZipInfo(f, (2026, 12, 24, 0, 0, 0)), (ROOT / f).read_bytes(), zipfile.ZIP_DEFLATED)
 packed = "\n".join(textwrap.wrap(base64.b64encode(buffer.getvalue()).decode(), 160)); nb = json.loads(NOTEBOOK.read_text(encoding="utf-8")); done = 0
 for cell in nb["cells"]:
     source = "".join(cell["source"])
