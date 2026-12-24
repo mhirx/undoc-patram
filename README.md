@@ -59,6 +59,16 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 **Test: 28 other circulars.** The checks were locked before the test (see `LOCKED.md`). Results will be added here.
 
+## Tests
+
+```
+python tests/test_checks.py                                  # the checks, the scores and the timeline
+python tests/standin.py                                      # try the page without a GPU
+python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
+```
+
+The last test uses the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+
 ## Files
 
 | File | What it does |
@@ -71,6 +81,7 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 | `timeline.py` | Which version of a rule applies on a given day |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
 | `app.py`, `page.html`, `link.py` | The page |
+| `tests/` | Tests that need no GPU |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
 
 ## Data and credits

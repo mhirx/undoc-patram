@@ -1,11 +1,13 @@
 # Locked before the test
 
-Locked at: 24 Dec 2026, 15:00 IST, before any answer from the 28 test circulars was seen.
+Locked at: 24 Dec 2026, 15:00 IST. Locked again at: 24 Dec 2026, 16:08 IST. Both times, no answer from the 28 test circulars had been seen.
 Built with: 9 practice circulars and the text of 459 other RBI circulars. Nothing from the 28 test circulars was used to write or adjust the checks.
+
+Why it was locked again: our own unit test found a bug in `undoc_check.py`. A change to a paragraph number with a letter, such as 13B, was only accepted after two readings. This sent too much to review, and let nothing wrong through.
 
 | File | SHA-256 |
 |---|---|
-| undoc_check.py | 01df25485a01d8d9854005a05460ceb7c35b6405f45faad42a373bbb3b4d3f59 |
+| undoc_check.py | d80898d7a4f1edde460e77cf3570a22c3a6292743e473ff72fb100fe42a08fa0 |
 | evaluate.py | c5e37dbc1a7c35c4beaffdc9846120a8341b2b2901cd0e0de6575717ce53960f |
 | prompts.py | 0e46daa1bb4dfee1efb818bd6a81b00c8160c18e7ac3316dc01d2fc04399c39d |
 | read_circular.py | 40a08ee47944666bb55b563dab0fd102981cd9d1e5f6f95263a2238284b632fc |

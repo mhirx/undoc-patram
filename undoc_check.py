@@ -232,7 +232,7 @@ def check_changes(pages, across=()):
     out = []
     for g in groups:
         act, best = g["act"], None; exact = lambda at: (max(map(len, at), default=0), -len(at))
-        named = [x for x in g["seen"] if orders_it(x[2], act) and x[3] and ordered(" ".join("paragraph " + y if y[0].isdigit() else y.replace("part", "chapter") for y in x[3]), x[2], act)]
+        named = [x for x in g["seen"] if orders_it(x[2], act) and x[3] and ordered(" ".join("paragraph " + y.upper() if y[0].isdigit() else y.replace("part", "chapter") for y in x[3]), x[2], act)]
         words = [x for x in g["seen"] if orders_it(x[2], act)]; views = {x[0] for x in g["seen"] if x[3]}
         reason = "no paragraph given" if not g["at"] else "" if named or (words and len(views) > 1) else "no sentence orders this change" if not words else "only one reading gives this place"
         best = max(named or words or g["seen"], key=lambda x: exact(x[3])); where = max(g["seen"], key=lambda x: (bool({y for y in places(x[1]) if y[0].isdigit()}) or not any(y[0].isdigit() for y in g["at"]), exact(places(x[1]))))[1]
