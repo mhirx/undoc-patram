@@ -51,12 +51,12 @@ def timelines(results, day):
             by = next((o for o in items if o is not e and o["issued"] <= day and any(same_document(r, e) for r in o["replaces"])), None)
             twin = next((o for o in items if o is not e and o["no"] and o["no"] == e["no"] and year_of(o["title"]) == year_of(e["title"]) and "revised" in o["title"].lower() and "revised" not in e["title"].lower() and o["issued"] <= day), None)
             e["note"] = ""
-            if e["issued"] and e["issued"] > day: e["status"] = NOT_ISSUED
+            if not e["sure"]: e["status"] = CHECK; e["note"] = "Its number, date or title needs review first"          # never place a circular that is not identified
+            elif e["issued"] > day: e["status"] = NOT_ISSUED
             elif by: e["status"] = REPLACED; e["note"] = f"Replaced by {by['number']}, issued {by['issued']}"
             elif twin: e["status"] = CHECK; e["note"] = f"{twin['number']} is a revised version, but no sentence proves that it replaces this one"
             elif e.get("unplaced"): e["status"] = CHECK; e["note"] = "No proof that it changes this document"
             elif not e["start"]: e["status"] = CHECK; e["note"] = "Start date: " + e["why"]
-            elif not e["sure"]: e["status"] = CHECK; e["note"] = "Its number, date or title needs review first"
             else: e["status"] = IN_FORCE if e["start"] <= day else LATER; e["note"] = "A bank can choose to start earlier" if e["early"] else ""
         live = [e for e in items if e["status"] != NOT_ISSUED]
         if not live: continue
