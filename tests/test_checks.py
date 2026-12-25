@@ -131,5 +131,14 @@ def test_review():
     ok = settled(merge(e, [dict(item="start_date", shown=shown(x), answer=x["value"])])); t = timelines([ok if c is e else c for c in circulars], "2026-12-24")[0]
     assert t["trusted"] and t["counts"]["check"] == 0 and any(c["person"] for c in t["circulars"]), t["problems"]
 
+def test_benchmark_titles():
+    """Our titles, written the way the public benchmark writes them: without the date and the reference number."""
+    from benchmark import documents
+    one = lambda v: [(x.instrument_title, x.year) for x in documents(v)]
+    assert one("Urban Banks Directions, 2025 (DoR.LIC.REC.No.190/07-01-000/2025-26)") == [("Urban Banks Directions, 2025", 2025)]
+    assert one("A.P. (DIR Series) Circular No. 01 dated April 03, 2025") == [("A.P. (DIR Series) Circular No. 01", 2025)]
+    assert one("Master Direction - Overseas Investment dated July 24, 2024; Cards Directions, 2025 dated November 28, 2025") == [("Master Direction - Overseas Investment", None), ("Cards Directions, 2025", 2025)]
+    assert one("not stated") == []
+
 if __name__ == "__main__":
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]: test(); print("ok ", name)

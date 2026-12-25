@@ -141,6 +141,40 @@ With version 2 (not a fair test on these 28): old fax 6, office stamp 4, phone p
 
 To repeat it: `python evaluate_v1.py results/test.jsonl results/stress.jsonl`
 
+### Public benchmark: beat-the-giant
+
+[beat-the-giant](https://github.com/BiplawSingh/beat-the-giant) by Biplaw Singh asks the same kind of questions about RBI circulars. Its answers were written by someone else, and we use its own rules to decide what is right.
+
+**We can only use a part of it.** It has 101 test documents. 71 of them helped us to write the checks (9 practice circulars, and 62 of the 459 others), so scoring those would not be fair. 2 are in our timeline set, which Patram has not read yet. That leaves 28, the same 28 test circulars as above. The checks are version 1, locked before any answer about them was seen. For each circular we compare 4 answers: who must follow it, what it changes, what it replaces, and when it starts.
+
+| 28 circulars, 112 answers | Right | Wrong, no warning | Sent to a person |
+|---|---|---|---|
+| Patram alone | 79 | 33 | 0 |
+| **Patram + Undoc** | **83** | **8** | **21** |
+| GPT-5.4 mini, with a guide | 109 | 3 | 0 |
+| GPT-5.4 mini | 104 | 8 | 0 |
+| GPT-4o mini | 104 | 8 | 0 |
+| Llama 3.1 8B, trained on RBI circulars | 103 | 9 | 0 |
+| gpt-oss-120b | 99 | 13 | 0 |
+
+Undoc cuts Patram's silent errors from 33 to 8. Of the 21 answers it sent to a person, 15 were really wrong. The best GPT is still ahead of us: it has fewer silent errors and more right answers. The other models had an easier input, the text of RBI's website (the first 4,800 and the last 1,600 characters), while Patram reads pictures of the pages. They also had no way to say that they were not sure.
+
+The 8 that got through:
+
+- **4 real mistakes**, all in the list above: RBI/2025-26/99, RBI/2026-27/02, RBI/2026-27/07 and RBI/DOR/2025-26/121.
+- **3 answers where the benchmark says that there is none:** RBI/2025-26/100 ("the Reserve Bank of India" must follow it, and it replaces "9445 circulars listed in the Annex") and RBI/DOR/2025-26/380 (it replaces "the existing Directions, instructions, and guidelines on the subject").
+- **1 difference in wording:** RBI/2025-26/264 is for "Lead Banks", and Patram wrote "Lead Banks Concerned".
+
+With version 2 (not a fair test on these 28): 84 right, 4 wrong, 24 sent to a person.
+
+To repeat it:
+
+```
+git clone https://github.com/BiplawSingh/beat-the-giant
+git -C beat-the-giant checkout 47b395c
+python benchmark.py beat-the-giant
+```
+
 ### Practice
 
 **9 circulars, 71 answers.** The checks were built with these, so this is not the real test.
@@ -172,6 +206,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `undoc_check.py` | The checks, version 2 |
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result |
 | `evaluate.py` | Judges and scores saved answers |
+| `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `timeline.py` | Which version of a rule applies on a given day |
 | `review.py` | A person confirms or corrects what Undoc sent to review |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
@@ -183,4 +218,5 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 
 - RBI circulars are public documents from [rbi.org.in](https://www.rbi.org.in). They are not included here. The links are in `rbi-circulars-answer-key.csv`.
 - `archive.csv` (numbers and dates of 459 circulars) comes from the `biplaw/rbi-amendment-extraction` dataset. Its labels are CC BY 4.0. The answer keys were made for this project from the text of the same circulars.
+- `benchmark.py` uses the labels (CC BY 4.0) and the scorer (MIT) of [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). They are not copied here.
 - Patram 1.5 7B is by BharatGen (Apache 2.0).
