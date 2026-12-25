@@ -6,6 +6,7 @@ import sys, tempfile
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent), str(Path(__file__).resolve().parent)]
 import requests
+from PIL import Image
 import bridge, standin
 from bridge import Far, LinkLost, read_pdf
 PORT, asked = 7871, []
@@ -45,6 +46,14 @@ def test_a_break_does_no_harm():
     try: raw = far.read(PDFS[3], PDFS[3].stem.lower(), "clean", lambda m: None)
     finally: requests.request = real
     assert raw and len(asked) - n == len(raw)
+
+def test_one_question_about_one_picture():
+    """Patram gets exactly the picture and the question that the page sent. The same question again is not asked twice."""
+    seen, before = [], reader.ask; reader.ask = lambda im, prompt, limit: seen.append((im.size, im.getpixel((3, 4)), prompt, limit)) or "Paragraph 49 – ₹200 crore"
+    im = Image.new("RGB", (40, 30), "white"); im.putpixel((3, 4), (1, 2, 3))
+    try: assert far.asks and [far.ask(im, "What is ₹200?", 50) for _ in range(2)] == ["Paragraph 49 – ₹200 crore"] * 2 and seen == [((40, 30), (1, 2, 3), "What is ₹200?", 50)]
+    finally: reader.ask = before
+    assert "could not use" in fails(RuntimeError, lambda: far._send("POST", "ask", 0, data=b"hello")) and requests.post(f"http://127.0.0.1:{PORT}/ask", data=b"{}", timeout=5).status_code == 403
 
 def test_other_version_is_refused():
     real, bridge.prints = bridge.prints, lambda: {"prompts.py": "something else"}

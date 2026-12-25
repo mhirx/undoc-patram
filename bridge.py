@@ -2,14 +2,16 @@
 
 On Kaggle (kaggle/undoc-model.ipynb), Reader reads one PDF after the other and keeps the answers until the page has fetched them.
 On your computer, Far sends a PDF and asks every 2 seconds how far it is. No request takes long, so a short break in the connection does no harm.
+The page can also send one picture with one question (Far.ask). Version 3 uses that to copy the exact new wording of a rule.
 The link holds a secret key. Without it, nobody can use Patram.
 """
-import hashlib, secrets, tempfile, threading, time
+import base64, hashlib, io, json, secrets, tempfile, threading, time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import requests, uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
+from PIL import Image
 from damage import DAMAGE
 from read_circular import pdf_pages, read_circular
 
@@ -42,12 +44,22 @@ class Reader:
             if id not in self.docs or self.docs[id]["status"] == "failed":
                 (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name=name, variant=variant, status="waiting", step="waiting", raw=None, error="")
         return id
+    def question(self, prompt, limit, data):
+        """One question about one picture. The same question sent twice is asked once."""
+        id = hashlib.sha256(f"{limit}|{prompt}|".encode() + data).hexdigest()[:24]
+        with self.lock:
+            if id not in self.docs or self.docs[id]["status"] == "failed":
+                (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name="question", variant="clean", question=(prompt, limit), status="waiting", step="waiting", raw=None, error="")
+        return id
     def _work(self):
         while True:
             d = next((d for d in list(self.docs.values()) if d["status"] == "waiting"), None) if self.ask else None
             if not d: time.sleep(0.2); continue
             d["status"] = "reading"; path = self.folder / f"{d['id']}.pdf"
-            try: d["raw"] = read_pdf(path, d["name"], d["variant"], self.ask, lambda m: d.update(step=m)); d["status"] = "done"
+            try:
+                if d.get("question"): d["raw"] = self.ask(Image.open(io.BytesIO(path.read_bytes())).convert("RGB"), *d["question"])
+                else: d["raw"] = read_pdf(path, d["name"], d["variant"], self.ask, lambda m: d.update(step=m))
+                d["status"] = "done"
             except Exception as e: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300])
             path.unlink(missing_ok=True)
 
@@ -60,12 +72,21 @@ def make_reader_app(reader):
     @app.get("/state")
     def state(): return dict(ok=True)                                                  # link.py asks this to see whether the address works
     @app.get("/hello")
-    def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints())
+    def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints(), asks=True)
     @app.post("/docs")
     async def add(request: Request, name: str, variant: str):
         check(request); data = await request.body()
         if len(data) > LIMIT_MB * 1e6 or not data[:1024].lstrip().startswith(b"%PDF") or variant not in {"clean", *DAMAGE}: raise HTTPException(400)
         return dict(id=reader.add(name[:200], variant, data))
+    @app.post("/ask")
+    async def question(request: Request):
+        check(request); body = await request.body()
+        try:
+            if len(body) > LIMIT_MB * 1e6: raise ValueError
+            q = json.loads(body); data = base64.b64decode(q["picture"], validate=True); prompt, limit = str(q["prompt"]), int(q["limit"]); Image.open(io.BytesIO(data)).verify()
+            if not 0 < len(prompt) < 8000 or not 0 < limit <= 4000: raise ValueError
+        except Exception: raise HTTPException(400)
+        return dict(id=reader.question(prompt, limit, data))
     @app.get("/docs/{id}")
     def look(request: Request, id: str): check(request); d = reader.docs.get(id); return {k: d[k] for k in ("status", "step", "raw", "error")} if d else dict(status="unknown")
     return app
@@ -94,7 +115,7 @@ class LinkLost(Exception): """Patram on Kaggle does not answer."""
 class Far:
     """Patram behind the link from Kaggle."""
     def __init__(self, link):
-        self.replaced = False; u = urlsplit(link.strip()); self.key = parse_qs(u.query).get("key", [""])[0]; self.base = f"{u.scheme}://{u.netloc}{u.path.rstrip('/')}/"
+        self.replaced = self.asks = False; u = urlsplit(link.strip()); self.key = parse_qs(u.query).get("key", [""])[0]; self.base = f"{u.scheme}://{u.netloc}{u.path.rstrip('/')}/"
         if not (u.scheme == "https" or u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost")) or not u.netloc or not self.key:
             raise ValueError("This is not the link from Kaggle. Copy all of it, also the part after key=.")
     def _send(self, how, what, wait, **more):
@@ -105,7 +126,7 @@ class Far:
                 r = requests.request(how, self.base + what, headers={"X-Undoc-Key": self.key}, timeout=(10, 300 if how == "POST" else 20), **more)
                 if r.status_code == 200: return r.json()
                 if r.status_code == 403: raise LinkLost("Kaggle does not accept the key in this link. Copy the newest link.")
-                if r.status_code == 400: raise RuntimeError("Kaggle could not use this PDF.")
+                if r.status_code == 400: raise RuntimeError("Kaggle could not use this PDF or picture.")
             except (requests.RequestException, ValueError): pass
             if self.replaced or time.time() >= end: raise LinkLost("Kaggle does not answer. Is the notebook still running?")
             time.sleep(3)
@@ -113,13 +134,20 @@ class Far:
         """Is Patram loading, ready or failed? ValueError: the notebook has other questions or reading steps than this page."""
         r = self._send("GET", "hello", 0)
         if r["prints"] != prints(): raise ValueError("The notebook on Kaggle is another version than this page. Import the newest undoc-model.ipynb and run it again.")
-        return r["patram"], r["note"]
-    def read(self, path, name, variant, say):
-        """Sends one PDF and waits for its answers. After a break it goes on where it was, because Kaggle keeps them."""
-        data, id = Path(path).read_bytes(), None
+        self.asks = bool(r.get("asks")); return r["patram"], r["note"]                   # an older notebook reads circulars, but takes no single questions
+    def _fetch(self, send, say):
+        """Sends one job and waits for its answer. After a break it goes on where it was, because Kaggle keeps the answers."""
+        id = None
         while True:
             r = self._send("GET", f"docs/{id}", 90) if id else dict(status="unknown")
-            if r["status"] == "unknown": id = self._send("POST", "docs", 90, params=dict(name=name, variant=variant), data=data)["id"]; continue
+            if r["status"] == "unknown": id = send()["id"]; continue
             if r["status"] == "done": return r["raw"]
             if r["status"] == "failed": raise RuntimeError(r["error"])
             say(r["step"]); time.sleep(2)
+    def read(self, path, name, variant, say):
+        """Sends one PDF and waits for its answers."""
+        data = Path(path).read_bytes(); return self._fetch(lambda: self._send("POST", "docs", 90, params=dict(name=name, variant=variant), data=data), say)
+    def ask(self, picture, prompt, limit=1024):
+        """Asks Patram one question about one picture: the same as patram.ask, but over the link."""
+        b = io.BytesIO(); picture.save(b, "PNG"); body = json.dumps(dict(prompt=prompt, limit=limit, picture=base64.b64encode(b.getvalue()).decode())).encode()
+        return self._fetch(lambda: self._send("POST", "ask", 90, data=body), lambda m: None)

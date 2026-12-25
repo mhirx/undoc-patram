@@ -1,0 +1,437 @@
+set,rbi_number,change_no,where,wording
+practice,RBI/2026-27/104,1,"21, sub-paragraph 5","5. Fresh FCNR (B) deposits of minimum tenor of three years and maximum tenor of five years mobilized (including deposits that are renewed upon maturity) by the banks between June 8, 2026 and September 30, 2026 are exempt from maintenance of CRR from the reporting fortnight beginning July 1, 2026 (i.e., based on the NDTL computation as on June 15, 2026) and subsequent fortnights thereafter. The exemption on reserves maintenance is available for the original deposit amounts till such time the deposits are held in the bank books"
+practice,RBI/2026-27/104,2,29(4),"paragraphs 21(3), (4) and (5)"
+practice,RBI/2026-27/147,1,"21, sub-paragraph 6","6. Fresh Non-Resident (External) Rupee (NRE) term deposits of tenor of three years or more mobilized (including deposits that are renewed upon maturity) by the banks between June 19, 2026 and September 30, 2026 are exempt from maintenance of CRR from the reporting fortnight beginning July 16, 2026 (i.e., based on the NDTL computation as on June 30, 2026) and subsequent fortnights thereafter. The exemption on reserves maintenance is available for the original deposit amounts till such time the deposits are held in the bank books. Any transfer from Non-Resident (Ordinary) (NRO) accounts to NRE accounts will not qualify for such exemptions"
+practice,RBI/2026-27/147,2,29(4),"paragraphs 21 (3), (4), (5) and (6)"
+practice,RBI/2026-27/164,1,"3(1), proviso","Provided that a Government owned NBFC shall be guided by the concentration norms and limits applicable to it based on the layer in which it is classified. Consequently, the exemptions from concentration norms granted to Government owned NBFCs shall stand withdrawn.
+Explanation: The breaches (including draw down of existing sanctioned limits), if any, of a Government owned NBFC as on the date of issuance of these Amendment Directions shall be allowed to run-off till maturity, subject to the condition that no further exposure is taken on such obligors. However, a Government owned NBFC in Middle Layer or Upper Layer can take exposure beyond the prudential limits, provided such additional exposures are fully covered by eligible credit risk transfer instruments resulting in zero net incremental exposures."
+practice,RBI/2026-27/164,3,"29(1), note","Note: The exposures offset by State Government guarantees shall be recognised as an exposure to the guaranteeing State Government. Such exposures shall be exempted from prudential exposure limit. However, since the credit risk transfer instrument in this case would be a State Government guarantee, a risk weight of 20 per cent shall apply to such offset exposures."
+practice,RBI/2026-27/164,4,"35, first proviso",Provided that an IFC may exceed the exposure limit by 20 per cent of its Tier 1 capital for exposure to a group of connected counterparties.
+practice,RBI/2026-27/164,5,"39, table",45 per cent
+practice,RBI/2026-27/187,1,6(15A),"(15A) ‘specified non-financial asset’ (SNFA) means an immovable asset acquired by a bank in satisfaction or part satisfaction of its claims on the borrower, including non-banking assets (NBAs) acquired in terms of the relevant provisions of the Banking Regulation Act, 1949."
+practice,RBI/2026-27/187,2,13B,"13B. A bank’s policy shall incorporate suitable clauses for acquisition of an SNFA and disposal thereof. Such provisions shall specify inter-alia the limit on SNFAs as a share of total assets, eligibility criteria, delegation matrix, recovery efforts to be explored before acquisition and maximum period for disposal not exceeding seven years."
+practice,RBI/2026-27/187,3,Chapter VII-A,"Chapter VII-A – Prudential Norms on Specified Non-financial Assets
+140A. The provisions of this Chapter shall cover all SNFAs including those acquired through bilateral acquisitions or through Securitisation and Reconstruction of Financial Assets and Enforcement of Security Interest (SARFAESI) Act, 2002.
+140B. In respect of any SNFA outstanding in the books of a bank as on September 30, 2026 (‘Legacy SNFAs’), compliance with these Directions shall be achieved latest by September 30, 2027.
+140C. An SNFA shall be deemed to have been acquired only if the title of the asset is transferred in the name of the bank, and the bank is in a clear position to deal with the asset on its own.
+140D. SNFA shall be acquired only in cases where a bank’s exposures to a borrower is classified as non-performing.
+140E. SNFA may be acquired from the borrower against full or partial extinguishment of the bank’s exposure on a non-recourse basis.
+140F. Partial extinguishment of exposure shall be treated as restructuring and the residual exposure to the borrower shall attract the prudential treatment applicable to restructuring as contained in these Directions.
+A. Valuation
+140G. Upon acquisition, SNFA shall be recorded in the balance sheet at the lower of the net book value (NBV) of the extinguished exposure or the distress sale value of the SNFA arrived by at least two independent external valuers.
+140H. In case of partial extinguishment, the NBV of the extinguished exposure shall be calculated on a proportionate basis, i.e., as a proportion of the share of extinguished debt. Illustratively:
+• Suppose that the loan outstanding as of March 31, 2026 is ₹2 lakhs, on which the bank is maintaining 15% specific provisions. NBV for the total loan is ₹1.7 lakhs.
+• Out of the total loan outstanding, say ₹1.5 lakhs (75%) is sought to be extinguished by acquisition of a SNFA, with a DSV of ₹1.4 lakhs.
+• Then immediately upon acquisition:
+Residual value of the loan on the books of the bank shall be reduced to ₹0.5 lakhs with associated specific provision of ₹0.075 lakhs
+SNFA shall be valued at the lower of (DSV, NBV), where NBV shall be calculated on a proportionate basis, i.e. (75% of 1.7) = ₹1.275 lakhs.
+140I. At each subsequent reporting date, the SNFA shall be carried on the balance sheet at the revised NBV. The revised NBV of the SNFA shall be the value of extinguished exposure, net of the notional provisions applicable, had the exposure continued on the books of the bank. In case of partial extinguishment, the revised NBV of the SNFA shall be the extinguished fraction of the NBV of the original exposure.
+B. Disposal of SNFAs
+140J. A bank shall dispose of the SNFA within the maximum period of disposal as envisaged in the bank’s policy, subject to a maximum period of seven years.
+140K. A bank shall make all efforts to dispose of the SNFA at the earliest through a public auction. For the purpose of public auction, a bank shall adhere with the principles of auction enshrined in the SARFAESI Act, 2002.
+140L. A SNFA shall not be sold back to the borrower or its related parties. Related parties shall have the same meaning as defined in the Insolvency and Bankruptcy Code, 2016. This restriction on sale back to borrower or its related parties shall continue to be adhered to, even in cases where the SNFA has ceased to be an SNFA in terms of paragraph 140M below.
+140M. A SNFA put to the bank’s own use shall cease to be classified as an SNFA from the date of being put to use and shall be recorded under the accounting head ‘Fixed assets’ or under any other relevant accounting head.
+C. Disclosure Requirements
+140N. SNFAs shall not be included in the total stock of residual exposure / Gross NPA / Net NPA / Stressed exposures / Provisioning Coverage Ratio. The same shall be disclosed under the relevant accounting head in the balance sheet of the bank as ‘non-banking assets acquired in satisfaction of claims’.
+140O. A bank shall report the details of the SNFAs as per the formats provided in the Annex-2, in CIMS portal."
+practice,RBI/2026-27/29,1,23(5),"Card-issuers shall report a credit card account as 'past due' to credit information companies (CICs) or levy penal charges, viz. late payment charges and other related charges, if any, only when a credit card account remains 'past due' for more than three days. The number of 'days past due' and late payment charges shall, however, be computed from the payment due date mentioned in the credit card statement, as specified under the Reserve Bank of India (Commercial Banks - Asset Classification, Provisioning and Income Recognition) Directions, 2026 amended from time to time. Late payment charges and other related charges shall be levied, only on the outstanding amount after the due date, and not on the total amount due."
+practice,RBI/DOR/2025-26/138,1,60A,"H. Guidelines for NBFC Group entities of Scheduled Commercial Banks:
+60A. In addition to the above directions, those NBFCs which are group entities of a Scheduled Commercial Bank should adhere to the applicable provisions stipulated under Reserve Bank of India (Commercial Banks – Undertaking of financial services) Directions, 2025, updated from time to time, in case a particular business/activity is being undertaking by both the NBFC as well as its parent bank."
+test,RBI/2026-2027/231,1,170,"A.15A Conduct of HFCs in Recovery of Loan Dues and Engagement of Recovery Agents
+170A. An HFC shall ensure compliance with the provisions of paragraphs 100A to 100AB under Chapter III of Reserve Bank of India (Non-Banking Financial Companies – Responsible Business Conduct) Directions, 2025."
+test,RBI/2026-27/137,1,25A,"Exposures guaranteed under the Emergency Credit Line Guarantee Scheme (ECLGS) 5.0 shall attract risk weight of zero percent to the extent of 75% of the guaranteed portion, i.e., to the extent of guaranteed portion wherein the settlement amount is expected to be received within thirty days from the date of invocation. The remaining exposure shall attract risk weight as per the extant guidelines"
+test,RBI/2026-27/181,1,"78, Explanation","Explanation: Where it is possible for a project to be operationalised as multiple independent viable units, a bank may at its discretion finance such independent units as separate projects with their own financial closure, provided each unit is appraised ex-ante for standalone viability."
+test,RBI/2026-27/181,2,"80, Explanation","Explanation: For the purpose of this paragraph, for projects in electricity generation where the project scope involves both generation and transmission (evacuation infrastructure), the right of way requirement for transmission may be determined as per sub-paragraph (3)."
+test,RBI/2026-27/30,1,"237(5), Explanation","Explanation: The classification of loans shall be as per Reserve Bank of India (Commercial Banks - Asset Classification, Provisioning and Income Recognition) Directions, 2026."
+test,RBI/DOR/2025-26/119,1,15(1),"A CIC shall keep the credit information collected / maintained by it, updated regularly on the following basis or at shorter intervals as mutually agreed upon between the CIC and CI:
+(i) A CI shall submit credit information as on 9th, 16th, 23rd and last day of the month (hereinafter referred to as the reference dates) to CICs.
+(ii) A CI shall submit the full file containing credit information records as on the last day of the month to the CICs, by 5th day of the next month. Full file for this purpose shall include all active accounts in the books of the CI and the accounts wherein relationship between the borrower and the CI has ended since the last reporting reference date.
+(iii) For other submissions during the month, i.e., credit information records as on 9th, 16th and 23rd day of the month, a CI shall only furnish ‘incremental accounts’ to CICs. The CI shall submit such credit information to CICs within four (4) calendar days from the above-mentioned dates. Incremental accounts for this purpose shall include details in respect of the following accounts:
+Accounts opened since the last reporting reference date;
+Accounts wherein the relationship between the borrower and the CI has ended since the last reporting reference date;
+Accounts where there is a change from the last reporting reference date because of any action/ transaction initiated by the borrower, and the same shall include instances of repayment, change in outstanding balance, updates in demographic details, related party, guarantors, ownership of account, account type; and
+Accounts where interest and / or instalment of principal is overdue
+Explanation: Accounts with change only in days past due from the last reporting reference date shall also form part of the reporting.
+(iv) An illustration on timelines for reporting is given in Annex-IX."
+test,RBI/DOR/2025-26/119,2,15(2),"A CIC shall report on the DAKSH portal, a list of CIs which fail to adhere to the data submission timelines to Department of Supervision, Reserve Bank of India, Central Office, at half yearly intervals (as on March 31 and September 30 each year) for information and monitoring purposes."
+test,RBI/DOR/2025-26/119,3,19(1),"CICs shall implement uniform data acceptance validation rules and share the same with the CIs, so that instances of data rejection are minimised. Further, the CICs shall implement uniform Online Maintenance (process used by CIs to request changes in the credit information reported to CICs) formats and encryption standards."
+test,RBI/DOR/2025-26/119,4,19(2),The reasons for rejection shall be parameterised uniformly by the CICs and circulated among the CIs concerned.
+test,RBI/DOR/2025-26/119,5,19(5),A CI shall rectify the rejected data shared by CICs and re-submit the same to CICs before/ along with submission of data of subsequent reporting reference date.
+test,RBI/DOR/2025-26/119,6,20(1),"A CIC shall provide file level DQI for all the reporting segments (Consumer, Commercial, and Microfinance) for all the files to the concerned CI within three (3) calendar days of their receipt. CI level DQI shall be provided by a CIC to the concerned CI for all the reporting segments on a monthly basis by the 10th day of the next month."
+test,RBI/DOR/2025-26/119,7,20(3),"The DQI scores for Commercial and Microfinance segments at CI level shall be computed as weighted average of file level DQI scores of all files submitted by a CI in a month in Commercial and Microfinance segments, respectively. An illustration on computation of DQI based on weighted average of files submitted by CIs is given in Annex-X."
+test,RBI/DOR/2025-26/119,8,21(10),CICs shall have a uniform table for enquiry purposes in their enquiry module.
+test,RBI/DOR/2025-26/119,9,39(1) and 39(2),"A CIC shall ingest full file and weekly incremental file, as per the data acceptance rules, and share rejection reports, if any, with the CI concerned within three (3) calendar days of their receipt."
+test,RBI/DOR/2025-26/139,1,44-47,"44. The general principle for reorganization of the activities in the group is that all activities permitted to a bank under Section 6 (1) (a) to (o) of Banking Regulation Act, 1949 shall be carried out from the bank.
+45. However, specialized activities such as Mutual fund business, insurance business, pension fund management, investment advisory and management services, portfolio management services and broking services shall be carried out only through Subsidiary/Joint venture/Associate structure;
+46. An NOFHC shall not require prior approval of the Reserve Bank for the entities held by it to undertake activities mentioned under paragraph 45 above, unless advised otherwise. However, the NOFHC shall intimate the Reserve Bank within 15 days from the date of resolution of the Board for undertaking such businesses.
+47. Notwithstanding the conditions above, an NOFHC shall require the prior approval of the Reserve Bank for the entities held by it to undertake any other form of business subject to other instructions as applicable. Further, the activities not permitted to the bank would also not be permitted to the group i.e. entities under the NOFHC would not be permitted to engage in activities that the bank is not permitted to engage in."
+test,RBI/DOR/2026-27/208,1,37(3)(ii)(f),"Share-linked Instruments: Such instruments shall be included as a component of variable pay. Norms for grant of share-linked instruments shall be framed by a bank in conformity with relevant statutory provisions and should form part of the bank's compensation policy. The details of share-linked instruments granted shall also be disclosed in terms of the disclosure requirements stipulated in the Reserve Bank of India (Payments Banks: Financial Statements - Presentation and Disclosures) Directions, 2025 Reserve Bank of India (Payments Banks - Prudential Norms on Capital Adequacy) Directions, 2025. Share-linked instruments shall be fair valued on the date of grant by the bank using Black-Scholes model. The fair value thus arrived at shall be recognised as an expense beginning with the accounting period for which approval has been granted."
+test,RBI/DOR/2026-27/208,2,37(7),"A bank shall make disclosure on remuneration of WTDs / MD&CEO / MRTs on an annual basis at the minimum, in their Annual Financial Statements as prescribed in Reserve Bank of India (Payments Banks Financial Statements – Presentation and Disclosures) Directions, 2025 Reserve Bank of India (Payments Banks - Prudential Norms on Capital Adequacy) Directions, 2025, as amended from time to time."
+timeline,RBI/2025-26/189,1,49,"49. The claims on non-resident corporates shall be risk weighted as under as per the ratings assigned by international rating agencies. Further, with regard to claims on all non-resident corporates originating at International Financial Services Centre (IFSC) for which ratings are assigned by M/s CareEdge Global IFSC Limited, the mapping shall be as per Table 10.2 below.
+Table 10.1: Claims on non-resident corporates - risk weight mapping for the ratings assigned by S&P/Fitch/Moody’s Ratings
+S&P / Fitch Ratings
+AAA to AA
+A
+BBB to BB
+Below BB
+Unrated
+Moody’s ratings
+Aaa to Aa
+A
+Baa to Ba
+Below Ba
+Unrated
+Risk Weight (%)
+20
+50
+100
+150
+100
+Table 10.2: Claims on non-resident corporates - risk weights mapping for the ratings assigned by M/s CareEdge Global IFSC Limited - for claims originating at International Financial Services Centre (IFSC)
+CareEdge Global IFSC Limited
+AAA
+AA
+A
+BBB
+BB & below
+Risk Weight (%)
+20
+30
+50
+100
+150
+Explanation –
+Unrated claims having aggregate exposure from banking system of more than ₹200 crore shall attract a risk weight of 150 per cent.
+Claims with aggregate exposure from banking system of more than ₹100 crore which were rated earlier and subsequently have become unrated shall attract a risk weight of 150 per cent.
+No claim on an unrated corporate shall be given a risk weight preferential to that assigned to its sovereign of incorporation."
+timeline,RBI/2025-26/189,2,132,"132. A bank may also use the ratings of the following international credit rating agencies (arranged in alphabetical order) for the purposes of risk weighting its claims for capital adequacy purposes where specified:
+CareEdge Global IFSC Limited (for all non-resident corporate exposures originating at International Financial Services Centre(IFSC));
+Fitch;
+Moody's; and
+Standard & Poor’s."
+timeline,RBI/2025-26/213,1,84(6),"Issue of irrevocable payment commitment by a bank to clearing corporations of stock exchanges on behalf of its client is a financial guarantee with a CCF of 100 per cent. However, capital shall be maintained only on the exposure reckoned as capital market exposure (CME) in terms of the Reserve Bank of India (Commercial Banks - Concentration Risk Management) Directions, 2025. Thus, capital is to be maintained on the amount taken for CME and the risk weight shall be 125 per cent thereon."
+timeline,RBI/2025-26/238,1,"85(1), note","Note: For computation of capital requirement on a consolidated basis, a bank shall include CCR exposures of all entities required to be consolidated in terms of Section B ‘Scope of application of capital adequacy framework’ under Chapter II of these Directions."
+timeline,RBI/2025-26/238,2,"85(2), Table 16","Table 16: Add-on factors for market-related off-balance sheet items (see paragraph 204 for CDS exposures)
+Add-on Factor (Per Cent)
+Interest Rate Contracts
+Exchange Rate Contracts and Gold
+Equities
+Precious Metals except Gold
+Other Commodities
+One year or less
+0.25
+1.00
+6.00
+7.00
+10.00
+Over one year to five years
+0.50
+5.00
+8.00
+7.00
+12.00
+Over five years
+1.50
+7.50
+10.00
+8.00
+15.00"
+timeline,RBI/2025-26/238,3,"85(2), note (b)","For contracts that are structured to settle outstanding exposure following specified payment dates and where the terms are reset such that the market value of the contract is zero on these specified dates, the residual maturity shall be set equal to the time until the next reset date. However, in the case of interest rate contracts which have residual maturities of more than one year and meet the above criteria, the add-on factor shall be subject to a floor of 0.50 per cent."
+timeline,RBI/2025-26/238,4,"85(2), notes after (d)","(e) Add-on factors as per Table 16 shall be applicable to all outstanding CCR exposures.
+(f) A bank acting as a clearing member of SEBI-recognised stock exchanges in the equity derivatives and commodity derivatives segments shall compute and maintain capital charge for CCR, in terms of paragraph 85 of these Directions. The add-on factors prescribed in Table 16 for ‘Equities’, ‘Precious Metals except Gold’, and ‘Other Commodities’ are applicable only in such cases.
+(g) In Table 16, ‘Precious Metals’ include Silver, Platinum and Palladium. ‘Other Commodities’ include energy contracts, agricultural contracts, base metals (e.g., aluminium, copper, and zinc), and any other non-precious metal commodity contracts."
+timeline,RBI/2025-26/238,5,85(6)(i)(a),"(a) Where a bank acts as a clearing member of a QCCP for its own purposes, a risk weight of 2 per cent shall be applied to the bank’s trade exposure to the QCCP in respect of OTC derivatives transactions, exchange traded derivatives transactions, and SFTs. Where the clearing member (bank) offers clearing services to clients, the 2 per cent risk weight also applies to the clearing member’s (bank) trade exposure to the QCCP that arises in cases where the clearing member (bank) is obligated to reimburse the client for any losses on such transactions in the event that the QCCP defaults.
+Provided that, a clearing member (bank) is not required to maintain capital for such transactions, for the trade exposure to the QCCP, if it is not obligated to reimburse the client for such losses, provided the bank obtains and maintains an independent, written, and reasoned legal opinion that it is protected from any such liability in case of QCCP defaults."
+timeline,RBI/2025-26/256,1,84(6),"Issue of irrevocable payment commitment by a bank to clearing corporations of stock exchanges on behalf of its client is a financial guarantee with a CCF of 100 per cent. However, capital shall be maintained only on the exposure reckoned as capital market exposure (CME) in terms of the Reserve Bank of India (Commercial Banks - Concentration Risk Management) Directions, 2025. Thus, capital is to be maintained on the amount taken for CME and the risk weight shall be 125 per cent thereon."
+timeline,RBI/2026-27/111,1,61A,"61A. Exposures to Real Estate Investment Trusts (REITs) shall be treated as Commercial Real Estate (CRE) exposures and shall attract a risk weight of 100 per cent. However, if such exposures qualify as capital market exposures in terms of paragraph 95A of the Reserve Bank of India (Commercial Banks - Concentration Risk Management) Directions, 2025, the applicable risk weight shall be 125 per cent.
+61B. Lending to REITs undertaken by overseas branches of an Indian bank shall attract a risk weight of 150 per cent."
+timeline,RBI/2026-27/132,1,34A,"Exposures guaranteed under the Emergency Credit Line Guarantee Scheme (ECLGS) 5.0 shall attract risk weight of zero percent to the extent of 75% of the guaranteed portion, i.e., to the extent of guaranteed portion wherein the settlement amount is expected to be received within thirty days from the date of invocation. The remaining exposure shall attract risk weight as per the extant guidelines."
+timeline,RBI/2026-27/155,1,199,"D.4 Foreign Exchange Risk
+199. A bank shall compute capital charge for foreign exchange risk as per the following method.
+Scope of Application
+(1) A bank shall compute Net Open Position and maintain capital charge for foreign exchange risk at both group / consolidated level and solo / standalone level. For this purpose, a bank may refer to paragraph 8 of these Directions.
+(2) A bank shall meet the capital requirements for foreign exchange risk on a continuous basis, i.e., at the close of each business day.
+Exclusions from Net Open Position
+(3) A bank shall not apply foreign exchange risk capital requirement to any position that is deducted from the bank’s regulatory capital, including a position that is hedging such a position.
+(4) Holdings of capital instruments that are deducted from a bank’s capital or risk weighted at 1250 per cent are not required to be included in the forex risk capital requirements. This includes:
+(i) holdings of the bank’s own eligible regulatory capital instruments; and
+(ii) holdings of other banks’ and other financial entities’ eligible regulatory capital instruments, as well as intangible assets, where such assets are deducted from capital.
+(5) A bank shall not apply forex risk capital requirements to securities which are (i) already matured and remain unpaid; or (ii) have been classified as a non-performing asset / investment. Such securities shall attract capital only for credit risk.
+Exclusion of certain structural foreign exchange positions from Net Open Position
+(6) A bank shall have the option to exclude certain structural foreign currency investments from the calculation of Net Open Position, on both standalone and consolidated basis.
+(7) The forex risk positions eligible for exclusion under sub-paragraph (6) above shall be structural (i.e., non-dealing) in nature, including capital investments and accumulated / unremitted surplus in overseas consolidated subsidiaries, Joint Ventures and associates, overseas branches, IFSC Banking Units, and Offshore Banking Units in Special Economic Zones denominated in foreign currencies.
+(8) A bank may opt to exclude structural foreign exchange positions from Net Open Position on a case-to-case basis, in a consistent manner, provided the exemption meets each of the criteria mentioned in sub-paragraph (9) below.
+(9) A bank shall comply with each of the following conditions while excluding currency risk positions under sub-paragraph (6) above:
+(i) The exclusion is limited to the amount that neutralises the sensitivity of the capital ratio to movements in exchange rates.
+(ii) The exclusion from the calculation is made for at least six months.
+(iii) The establishment of a structural foreign exchange position and any changes in its position shall follow the bank’s risk management policy for structural foreign exchange positions.
+(iv) The exclusion from the calculation shall be applied consistently, with the exclusionary treatment of the hedge remaining in place for the life of the assets or other items.
+(v) The bank shall document and have available for supervisory review the positions and amounts to be excluded from market risk capital requirements.
+(10) A matched currency risk position will protect a bank against loss from movements in exchange rates, but will not necessarily protect its capital adequacy ratio. If a bank has its capital denominated in its domestic currency and has a portfolio of foreign currency assets and liabilities that is completely matched, its capital / asset ratio will fall if the domestic currency depreciates. By running a short risk position in the domestic currency, the bank can protect its capital adequacy ratio, although it would result in a loss in the event of appreciation of the domestic currency. An illustration of the exclusion of structural foreign currency investments from Net Open Position is provided in sub-paragraph (11) below.
+(11) Illustration of exclusion of structural foreign currency investments from Net Open Position:
+(i) The paragraphs below provide an example of the exclusion of structural foreign currency investments from Net Open Position. The example uses a simplified scenario and is for illustrative purposes only.
+(ii) A bank may adopt an alternative methodology, with reasonable assumptions, to determine its maximum Net Open Position to be excluded. The methodology shall be documented in the bank’s risk management policy for structural foreign exchange positions.
+(iii) Assume a bank with the below balance sheet consisting of domestic currency (DC) assets / liabilities and foreign currency (FC) assets / liabilities.
+Case 1: The forex assets and liabilities are perfectly matched.
+Forex Assets in FC
+300
+Forex Liabilities in FC
+300
+Exchange Rate
+1
+Forex Assets in DC (a)1
+300
+Forex Liabilities in DC (c)
+300
+Domestic Assets (b)
+700
+Domestic Liabilities (d)
+540
+Capital (e = a + b – c - d)
+160
+Total Assets (f = a + b)
+1000
+Forex exposure (g = a - c)
+0
+Total RWA (h=f*100%)
+1000
+Capital Ratio (i = e / h)
+16.00%
+Assume that the foreign currency appreciates, with exchange rate increasing from 1 to 1.2. Although the forex assets and liabilities increase by the same percentage (20 per cent) and hence continue to be perfectly matched, the bank’s capital ratio will decline since forex RWAs increase by 20 per cent, while capital amount remains unchanged.
+Forex Assets in FC
+300
+Forex Liabilities in FC
+300
+Exchange Rate
+1.2
+Forex Assets in DC (a)
+360
+Forex Liabilities in DC (c)
+360
+Domestic Assets (b)
+700
+Domestic Liabilities (d)
+540
+Capital (e = a + b – c - d)
+160
+Total Assets (f = a + b)
+1060
+Forex exposure (g = a - c)
+0
+Total RWA (h = f * 100%)
+1060
+Capital Ratio (i = e / h)
+15.09%
+Case 2: The bank takes a structural long position (i.e., structural forex positions listed in sub-paragraph (7) above) in the foreign currency (i.e., short position in the domestic currency).
+Forex Assets in FC
+300
+Forex Liabilities in FC
+200
+Exchange Rate
+1
+Forex Assets in DC (a)
+300
+Forex Liabilities in DC (c)
+200
+Domestic Assets (b)
+700
+Domestic Liabilities (d)
+640
+Capital (e = a + b – c - d)
+160
+Total Assets (f = a + b)
+1000
+Forex exposure (g = a - c)
+100
+Total RWA (h = f * 100%)
+1000
+Capital Ratio (i = e / h)
+16.00%
+Assume that the foreign currency appreciates, with exchange rate increasing from 1 to 1.2. Forex assets and liabilities increase 20 per cent. RWAs increase from 1000 to 1060 whereas the capital amount increases from 160 to 180. Overall, the bank’s capital ratio improves from 16 per cent to 16.98 per cent.
+Forex Assets in FC
+300
+Forex Liabilities in FC
+200
+Exchange Rate
+1.2
+Forex Assets in DC (a)
+360
+Forex Liabilities in DC (c)
+240
+Domestic Assets (b)
+700
+Domestic Liabilities (d)
+640
+Capital (e = a + b - c - d)
+180
+Total Assets (f = a + b)
+1060
+Forex exposure (g = a - c)
+120
+Total RWA (h = f * 100%)
+1060
+Capital Ratio (i = e / h)
+16.98%
+(iv) To determine the maximum amount of the risk position that can be excluded from Net Open Position, the amount of additional capital required to maintain the capital ratio unchanged, for a unit change (1 per cent) in the exchange rate is to be calculated.
+Step 1
+Calculate the new RWA position with the revised exchange rate. For the illustration provided in Case 2 above, assume the foreign exchange rate increases from 1 to 1.01.
+Forex Assets in DC = 300*1.01 = 303
+Domestic Assets in DC = 700
+Total Assets = 303 + 700 = 1003
+Total RWAs = 1003 * 100% = 1003
+Step 2
+Now, calculate the new capital amount required and the increase in capital amount required in order to keep the capital ratio unchanged.
+Initial capital ratio = 16.00%
+New capital amount required = Initial capital ratio * New Total RWAs = 16% * 1003 = 160.48
+Increase in capital amount required = New capital amount required – Initial capital amount = 160.48 – 160.00 = 0.48
+Step 3
+Amount of structural foreign exchange position that can be excluded from Net Open Position = (Increase in capital amount required) / 1% = 0.48 / 0.01 = 48
+Initial NOP from the structural foreign exchange position = Foreign currency assets - Foreign currency liabilities = 300 – 200 = 100
+Hence, amount of structural foreign exchange position to be included in Net Open Position = Initial Net Open Position - Amount of structural foreign exchange position that can be excluded from Net Open Position = 100 – 48 = 52
+Alternate method:
+An alternate method which provides the same result for the maximum amount of structural foreign exchange position that can be excluded from Net Open Position is to multiply the capital ratio with the forex RWAs.
+Maximum amount of structural foreign exchange position that can be excluded from Net Open Position = (Capital / Total RWAs) * Forex RWAs = (160 / 1000) * 300 = 48
+(12) In determining the maximum amount of exemption to structural positions as per sub-paragraph (11)(iv) above, a bank shall adhere to the following:
+(i) A bank shall use the CET1 ratio on quarter end basis for calculating the maximum amount of exemption to structural positions.
+(ii) Forex RWAs used in the calculation of structural exemption includes all RWAs denominated in the particular foreign currency, other than the RWAs used for calculation of forex market risk (as per paragraph 199). For operational convenience, a bank may, alternatively, include only the credit RWAs denominated in the particular foreign currency.
+(iii) The amount of structural exemption in a foreign currency shall be capped at the eligible amount of structural positions in that foreign currency.
+(iv) A bank shall re-calculate the amount of structural exemptions on a quarterly basis.
+(v)A bank may note that the above example uses certain assumptions and simplifications (such as Risk weight = 100 per cent and equal for forex assets and domestic assets, operational RWAs not considered, etc.).
+(vi)The above example considers the maximum amount of structural foreign exchange position for a single foreign currency. In practice, a bank would have to separately calculate the maximum amount of structural foreign exchange position for each foreign currency for which it seeks an exclusion from Net Open Position.
+(vii)The illustration only provides the maximum amount of structural foreign exchange position that can be excluded from Net Open Position. In order to be eligible for such exclusion, a bank shall meet all the conditions mentioned in sub-paragraphs (6) to (9) above.
+Calculation of Net Open Position
+(13) For measuring the capital requirement for foreign exchange risk, a bank shall include all positions, within the ‘Scope of Application’ above, in foreign currencies, including gold, regardless of whether these are in the trading book or banking book.
+(14) The Net Open Position shall be calculated as under:
+(i)Measure the exposure in a single currency position as set out in sub-paragraphs (15) to (25) below.
+(ii)Measure the risks inherent in a bank’s mix of long and short positions in different currencies as set out in sub-paragraphs (26) to (32) below.
+Measuring the exposure in a single currency
+(15) The bank’s Net Open Position in each currency shall be calculated by summing:
+(i)the net spot position (i.e., all asset items less all liability items, including accrued interest, denominated in the currency in question);
+(ii)the net forward position (i.e., all amounts to be received less all amounts to be paid, as indicated in sub-paragraph (18) below);
+(iii)guarantees (and similar instruments) that are certain to be called and are likely to be irrecoverable;
+(iv) net future income / expenses not yet accrued / due but where the amounts are certain and have been fully hedged by the bank, at its discretion;
+(v)any other item representing a profit or loss in foreign currencies (depending on particular accounting conventions in different countries); and
+(vi) the net delta-based equivalent of the total book of foreign currency options.
+(16) Options are also subject to a separately calculated capital requirement for gamma and vega risks as described in paragraph 211(1). Alternatively, options and their associated underlying are subject to one of the other methods described in paragraphs 208 to 211.
+(17) All open positions from onshore and offshore operations are captured in the calculation of Net Open Position, as per sub-paragraph (15) above. Hence, a bank is not required to separately calculate onshore and offshore Net Open Positions. Positions from offshore operations include structural forex positions (after applying the structural exemption provision) and other items contributing to Net Open Position not captured in the structural forex position. For example, forward positions denominated in GBP of a US branch of a bank will not be captured through the structural forex position and shall be included separately in Net Open Position.
+(18) The net forward position includes:
+(i)tom and spot transactions which are not yet settled;
+(ii)forward and futures transactions; and
+(iii)principal on cross-currency swaps and any other forex derivative transactions not included in the spot position.
+(19) Positions in gold (spot plus forward) shall be first expressed in terms of the standard unit of measurement (tonnes / kilos / ounces, etc.), with the net position being valued at current spot rates.
+(20) Where gold is part of a forward contract (quantity of gold to be received or to be delivered), any interest rate or foreign currency exposure from the other leg of the contract shall be reported as set out in paragraphs 186 to 194 and paragraph 199(15).
+(21) Interest, other income and expenses shall be treated as follows: Interest accrued (i.e., earned but not yet received) and accrued expenses shall be included as a spot position. Unearned but expected future interest and anticipated expenses may be excluded unless the amounts are certain and the bank has taken the opportunity to hedge them. If a bank includes future income / expenses it shall do so on a consistent basis, and it would not be permitted to select only those expected future flows which reduce its position.
+(22) Measurement of derivative positions: A bank shall use the current spot rates, without present value adjustment, for measuring derivative positions.
+Overseas operations in Net Open Position
+(23) Treatment of capital invested in overseas operations: Subject to the ‘Scope of Application’ above, a bank shall include all capital investments in overseas operations under the net spot position for calculation of Net Open Position. For this purpose, overseas operations of a bank shall include overseas branches, IFSC Banking Units and Offshore Banking Units in Special Economic Zones, as well as overseas subsidiaries, associates and joint ventures.
+(24) Treatment of accumulated / unremitted surplus of overseas operations: Subject to the ‘Scope of Application’ above, a bank shall include all accumulated / unremitted surplus of overseas operations under the net spot position for calculation of Net Open Position.
+(25) A bank shall include the structural positions, i.e., capital invested in and accumulated / unremitted surplus of overseas operations [mentioned in sub-paragraphs (23) and (24) above] in Net Open Position based on quarter end position.
+Measuring the foreign exchange risk in a portfolio of foreign currency positions and gold
+(26) For measuring the foreign exchange risk in a portfolio of foreign currency positions and gold, a bank shall use a shorthand method which treats all currencies equally.
+(27) Under the shorthand method, the nominal amount of the net position in each foreign currency and in gold is converted at spot rates into the reporting currency. The overall Net Open Position is measured by aggregating:
+(i)the sum of the net short positions or the sum of the net long positions, whichever is greater; plus
+(ii)the net position (short or long) in gold, regardless of sign.
+(28) For calculating Net Open Position as per the shorthand method, a bank shall use the spot rates based on financial benchmarks administered by benchmark administrators authorised under the relevant directions issued by FMRD.
+(29) Where the bank is assessing its foreign exchange risk on a consolidated basis, it may be technically impractical, in the case of some marginal operations, to include the currency positions of a foreign branch or subsidiary of the bank. In such cases, the internal limit in each currency may be used as a proxy for the positions. Provided there is adequate ex post monitoring of actual positions against such limits, the limits shall be added, without regard to sign, to the Net Open Position in each currency.
+(30) Transactions undertaken by a bank till the end of business day shall be included for calculation of Net Open Position. The transactions undertaken after the end of business day may be taken into the positions for the next day. For this purpose, a bank may define its own end of business day timings, but the same shall be determined as per a duly approved internal policy and followed on a consistent basis.
+(31) The capital requirement for foreign exchange positions, including gold, shall be 9 per cent of the overall Net Open Position computed using the shorthand method. This capital requirement is in addition to the capital requirement for credit risk, interest rate risk or any other risks on the on-balance sheet and off-balance sheet items pertaining to foreign exchange and gold transactions.
+Illustration: See example in Table below.
+Table: Example of the shorthand measure of foreign exchange risk
+JPY
+EUR
+GBP
+CAD
+USD
+Gold
+Net position per currency
++50
++100
++150
+-20
+-180
+-35
+Net Open Position
++300
+-200
+35
+The capital requirement will be 9 per cent of the overall Net Open Position. Thus, the capital requirement would be 9 per cent of the higher of either the net long currency positions or the net short currency positions (i.e., 300) and of the net position in gold (35) = 335 x 9 per cent = 30.15 (scalars would be applied as prescribed).
+(32) A bank which is subject to the Master Direction – Risk Management and Inter-Bank Dealings, as amended from time to time, shall be guided by the Direction ibid, and related directions, for other instructions related to Net Open Position, including inter alia, reporting, applicable limit, and limit for Net Open Position involving Rupee as one of the currencies (NOP-INR)."
+timeline,RBI/2026-27/204,1,134,"Table CRD, Template CR4 and Template CR5"
+timeline,RBI/2026-27/204,2,155(iv),Table CRC and Template CR3
+timeline,RBI/2026-27/204,3,239 and 240,"239. The provision of meaningful information about common key risk metrics to market participants is a fundamental tenet of a sound banking system. It reduces information asymmetry and helps promote comparability of a bank’s risk profiles within and across jurisdictions. Pillar 3 of the Basel Framework aims to promote market discipline through regulatory disclosure requirements. These requirements enable market participants to access key information relating to a bank’s regulatory capital and risk exposures in order to increase transparency and confidence about a bank’s exposure to risk and the overall adequacy of its regulatory capital.
+240. Pillar 3 shall apply at the top consolidated level of the banking group to which the capital adequacy framework applies. If a bank is not the top consolidated entity in the banking group, Pillar 3 disclosures shall be required to be made by the bank on a stand-alone basis.
+Note - Pillar 3 disclosures are required to be made by all banks including those which are not listed on stock exchanges and / or not required to publish financial results / statement."
+timeline,RBI/2026-27/204,5,243 to 249,"243. Assurance of Pillar 3 data
+(1) The information provided by a bank under Pillar 3 shall be subject, at a minimum, to the same level of internal review and internal control processes as the information provided by the bank for its financial reporting (i.e., the level of assurance shall be the same as for information provided within the management discussion and analysis part of the financial report).
+(2) A bank shall have a formal disclosure policy for Pillar 3 data approved by the Board of Directors that sets out the internal controls and procedures for disclosure of such information.
+(3) The key elements of this policy shall be described in the year-end Pillar 3 report or cross - referenced to another location where they are available.
+(4) The Board of Directors and senior management shall be responsible for establishing and maintaining an effective internal control structure over the disclosure of financial information, including Pillar 3 disclosures. They shall also ensure that appropriate review of the disclosures takes place.
+(5) One or more senior officers of a bank, at board1 level, shall attest in writing that Pillar 3 disclosures have been prepared in accordance with the board approved internal control processes.
+244. Proprietary and Confidential Information
+(1) The Reserve Bank believes that the disclosure requirements strike an appropriate balance between the need for meaningful disclosure and the protection of proprietary and confidential information.
+(2) In exceptional cases, disclosure of certain items required by Pillar 3 may reveal the position of a bank or contravene its legal obligations by making public information that is proprietary or confidential in nature. In such cases, a bank does not need to disclose those specific items but shall disclose more general information about the subject matter of the requirement instead. It shall also explain in the narrative commentary to the disclosure requirement the fact that specific items of information have not been disclosed and the reasons thereof.
+245. Guiding principles of Pillar 3 disclosures
+Pillar 3 complements the minimum risk-based capital requirements and other quantitative requirements (Pillar 1) and the supervisory review process (Pillar 2) and aims to promote market discipline by providing meaningful regulatory information to investors and other interested parties on a consistent and comparable basis. The guiding principles aim to provide a firm foundation for achieving transparent, high-quality Pillar 3 risk disclosures that will enable users to better understand and compare a bank's business and its risks.
+(1) Principle 1: Disclosures shall be clear
+Disclosures shall be presented in a form that is understandable to key stakeholders (i.e., investors, analysts, financial customers, and others) and communicated through an accessible medium. Important messages shall be highlighted and easy to find. Complex issues shall be explained in simple language with important terms defined. Related risk information shall be presented together.
+(2) Principle 2: Disclosures shall be comprehensive
+(i) Disclosures shall describe a bank's main activities and all significant risks, supported by relevant underlying data and information. Significant changes in risk exposures between reporting periods should be described, together with the appropriate response by management.
+(ii) Disclosures shall provide sufficient information in both qualitative and quantitative terms on a bank's processes and procedures for identifying, measuring, and managing those risks. The level of detail of such disclosure shall be proportionate to a bank's complexity.
+(iii) Approaches to disclosure shall be sufficiently flexible to reflect how senior management and the board of directors internally assess and manage risks and strategy, helping users to better understand a bank's risk tolerance / appetite.
+(3) Principle 3: Disclosures shall be meaningful to users
+Disclosures shall highlight a bank's most significant current and emerging risks and how those risks are managed, including information that is likely to receive market attention. Where meaningful, linkages shall be provided to line items on the balance sheet or the income statement. Disclosures that do not add value to users' understanding or do not communicate useful information shall be avoided. Furthermore, information which is no longer meaningful or relevant to users shall be removed.
+(4) Principle 4: Disclosures shall be consistent over time
+(i) Disclosures shall be consistent over time to enable key stakeholders to identify trends in a bank's risk profile across all significant aspects of its business.
+(ii) Additions, deletions, and other important changes in disclosures from previous reports, including those arising from a bank's specific, regulatory or market developments, shall be highlighted and explained.
+(5) Principle 5: Disclosures shall be comparable across banks
+The level of detail and the format of presentation of disclosures shall enable key stakeholders to perform meaningful comparisons of business activities, prudential metrics, risks, and risk management between banks and across jurisdictions.
+246. Frequency and Timing of Disclosures
+(1) The frequencies of disclosure as indicated in the disclosure templates and tables provided in Annex III vary between concurrently, quarterly, semi-annual, and annual reporting depending upon the nature of the specific disclosure requirement.
+(2) For Pillar 3 disclosures to be made upto and including the reporting period ended March 31, 2029, a bank shall publish such disclosures within a maximum of seven working days from the date of publishing of its financial reports for the corresponding period. However, for Pillar 3 disclosures to be made from the financial year beginning April 1, 2029, a bank shall publish such disclosures concurrently with its financial reports for the corresponding period.
+(3) If a Pillar 3 disclosure is required to be published for a period when a bank does not produce any financial report, the disclosure requirement shall be published as soon as practicable.
+Provided that the time lag shall not exceed the time allowed to the bank for its regular financial reporting period-ends. For example, if a bank reports only annually and its annual financial statements are made available five weeks after the end of the annual reporting period-end, interim Pillar 3 disclosures on a quarterly or semi-annual basis shall be available within five weeks after the end of the relevant quarter or half year. For Pillar 3 disclosures to be made upto and including the reporting period ended March 31, 2029, an additional time period of seven working days shall be allowed to a bank as provided under Para 246(2) above.
+(4) Retrospective disclosures, disclosure of transitional metrics and reporting periods
+(i) In templates which require the disclosure of data points for current and previous reporting periods, the disclosure of the data point for the previous period is not required when a metric for a new standard is reported for the first time unless this is explicitly stated in the disclosure requirement.
+(ii) Unless otherwise specified in the disclosure templates, when a bank is under a transitional regime permitted by the standards, the transitional data should be reported unless the bank already complies with the fully loaded requirements. A bank shall clearly state whether the figures disclosed are computed on a transitional or fully loaded basis. Where applicable, a bank under a transitional regime may separately disclose fully loaded figures in addition to transitional metrics.
+(iii) Unless otherwise specified in the disclosure templates, the data required for annual, semi-annual, and quarterly disclosures shall be for the corresponding 12-month, six-month, and three-month period, respectively.
+247. Regulatory Disclosure Section
+(1) A bank shall publish Pillar 3 disclosures in the format as specified in Annex III of these Directions. The Pillar 3 report shall be published by a bank in a standalone document that provides a readily accessible source of prudential measures for users.
+Note - The Pillar 3 report may be appended to, or form a discrete section of, a bank's financial statements, but it shall be easily identifiable to users.
+(2) A bank shall maintain a ‘Regulatory Disclosure Section’ on its website, where all the information relating to disclosures shall be made available to the market participants.
+(3) The direct link to ‘Regulatory Disclosure Section’ page shall be prominently provided on the home page of a bank’s website and it shall be easily accessible.
+(4) A bank shall also make available on its website an archive for at least five years of Pillar 3 reports relating to prior reporting periods.
+248. Presentation of the disclosure requirements
+(1) The disclosure requirements are presented either in the form of templates or tables as set out in Annex III.
+(2) Templates shall be completed with quantitative data in accordance with the definitions provided.
+(3) Tables generally relate to qualitative requirements, but quantitative information is also required in some instances. A bank may choose the format it prefers when presenting the information requested in tables.
+(4) The amounts shall be presented in ₹ Crore, unless stated otherwise.
+(5) In line with paragraph 245(3), the information provided in the templates and tables should be meaningful to users.
+(6) The disclosure requirements specified in the Annex III that necessitate an assessment from a bank are specifically identified in the scope of application field of templates / tables. When preparing these individual tables and templates, a bank shall consider carefully how widely the disclosure requirement should apply.
+(7) If a bank considers that the information requested in a template or table would not be meaningful to users, for example because the exposures and risk-weighted asset (RWA) amounts are deemed immaterial, it may choose not to disclose part, or all of the information requested. In such circumstances, however, the bank shall explain in a narrative commentary why it considers such information not to be meaningful to users. It shall describe the portfolios excluded from the disclosure requirement and the aggregate total RWA those portfolios represent.
+(8) For templates, the format is designated as either fixed or flexible:
+(i) Where the format of a template is described as fixed, a bank shall complete the fields in accordance with the instructions given.
+(ii) If a row / column is not considered to be relevant to a bank's activities or the required information would not be meaningful to users (e.g., immaterial from a quantitative perspective), the bank shall blacken the cells pertaining to that specific row / column from the template, but the numbering of the subsequent rows and columns shall not be altered.
+(iii) A bank may add extra rows and extra columns to fixed format templates if it wishes to provide additional detail to a disclosure requirement by adding sub-rows or columns, but the numbering of prescribed rows and columns in the template shall not be altered.
+(iv) Where the format of a template is described as flexible, a bank shall present the required information either in the format provided in this document or in one that better suits the bank.
+(v) The format for the presentation of qualitative information in tables is not prescribed. Notwithstanding, a bank shall comply with the restrictions in presentation, should such restrictions be prescribed in the template.
+(vi) In addition, when a customised presentation of the information is used, the bank shall provide information comparable with that required in the disclosure requirement (i.e., at a similar level of granularity as if the template / table were completed as presented in this document).
+249. Qualitative narrative to accompany the disclosure requirements
+(1) A bank shall supplement the quantitative information provided in both fixed and flexible templates with a narrative commentary to explain at least any significant changes between reporting periods and any other issues that management considers to be of interest to market participants. The form taken by this additional narrative shall be at the discretion of the bank.
+(2) Disclosure of additional quantitative and qualitative information shall provide market participants with a broader picture of a bank´s risk position and promote market discipline.
+(3) Additional voluntary risk disclosures allow a bank to present information relevant to its business model that may not be adequately captured by the standardised requirements.
+(4) Additional quantitative information that a bank chooses to disclose shall provide sufficient and meaningful information to enable market participants to understand and analyse any figures so provided. It shall also be accompanied by a qualitative discussion.
+(5) Any additional disclosure shall comply with the five guiding principles specified in paragraph 245."
+timeline,RBI/2026-27/204,7,259(2),Template CC1
+timeline,RBI/2026-27/33,1,31A,"‘Stage 1 / 2/ 3’ shall have the same meaning as defined in the Reserve Bank of India (Commercial Banks - Asset Classification, Provisioning and Income Recognition) Directions, 2026."
+timeline,RBI/2026-27/33,2,21(i)(a),"Provisions or loan-loss reserves held against future, presently unidentified losses, which are freely available to meet losses which subsequently materialise, shall qualify for inclusion within Tier 2 capital. Accordingly, general provisions on standard assets (i.e Stage 1 or Stage 2 assets), and any excess provisions which arise on account of sale of NPAs shall qualify for inclusion in Tier 2 capital. However, these items together shall be admitted as Tier 2 capital up to a maximum of 1.25 per cent of the total credit RWAs under the standardised approach.
+Note - A bank may either net off floating provisions from Gross NPAs to arrive at Net NPA or reckon it as part of its Tier 2 capital."
+timeline,RBI/2026-27/33,3,21(i)(c),"Provisions ascribed to identified deterioration of particular assets or loan liabilities, whether individual or grouped shall be excluded. Accordingly, for instance, specific provisions on NPAs/Stage 3 exposures, both at individual account or at portfolio level, provisions in lieu of diminution in the fair value of assets in the case of restructured advances, provisions against depreciation in the value of investments shall be excluded;"
+timeline,RBI/2026-27/79,1,12(x),"(x) A bank may reckon the profits in current financial year for CRAR calculation on a quarterly basis subject to the following conditions:
+(a) The financial statements shall be audited or subjected to limited review on a quarterly basis; and
+(b) The amount which can be reckoned shall be arrived at by using the following formula:
+EPt = NPt - 0.25 *D*t
+Where:
+EPt = Eligible profit up to quarter ‘t’ of the current financial year, t varies from 1 to 4
+NPt = Net profit up to quarter ‘t’
+D = average dividend paid during the last three financial years
+The cumulative net loss up to the quarter end shall be fully deducted while calculating CET1 capital for the relevant quarter;"

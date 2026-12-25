@@ -61,3 +61,15 @@ What changed:
 `python tests/version_2_on_archive.py beat-the-giant/data` shows the effect on the 459 circulars.
 
 The fair test of version 2 is still to come: 12 circulars that changed the capital rule for commercial banks in 2026. Patram has not read them yet. The answer key for 10 of them was made before version 2, but its rule changes were not looked at while version 2 was written.
+
+## Version 3: the answer key for the exact wording
+
+Locked at: 25 Dec 2026, 13:31 IST, before Patram was asked for the full wording of any rule.
+
+Version 3 also shows the new text of a changed rule, word for word. The correct wording of 51 places comes from the text on RBI's website, for the same circulars as in the other keys: 13 in the practice circulars, 17 in the test circulars, 21 in the circulars on the capital rule. One place has no key: Annex III in RBI/2026-27/204, because the website text does not include it.
+
+| File | SHA-256 |
+|---|---|
+| rbi-wording-answer-key.csv | da2229ea86501b008f79263b4806fc55acf70369776c09146af2dd321ca59a97 |
+
+The checks for the wording may be adjusted with the 13 practice wordings only. They are locked before Patram reads the other 38.
