@@ -259,6 +259,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
 | `timeline.py` | Which version of a rule applies on a given day |
+| `timeline_score.py` | Is that timeline right, on every day from January 2026 to April 2027? |
 | `review.py` | A person confirms or corrects what Undoc sent to review |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
 | `app.py`, `page.html`, `start.cmd` | The page, and a starter for Windows |

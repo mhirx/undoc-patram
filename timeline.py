@@ -64,7 +64,8 @@ def timelines(results, day):
         for e in live:
             if e["no"]: years[year_of(e["title"])].add(e["no"])
         for y, have in sorted(years.items()):                                # amendments are numbered, so a gap means a circular is missing
-            gone = [n for n in range(1, max(have) + 1) if n not in have]
+            known = {e["no"] for e in items if e["no"] and year_of(e["title"]) == y}     # RBI issued the Seventh of 2026 after the Tenth: on a day in between it is not missing
+            gone = [n for n in range(1, max(known) + 1) if n not in known and (n < max(have) or n - 1 in have)]
             if gone: problems.append(("The " if len(gone) == 1 else "These are missing: ") + ", ".join(("First" if n == 1 else ORDINALS[n - 1].capitalize()) for n in gone) + f" Amendment of {y}" + (" is missing" if len(gone) == 1 else ""))
         open_ = [e for e in live if e["status"] == CHECK]
         if open_: problems.append(f"{len(open_)} circular{'s need' if len(open_) > 1 else ' needs'} a person first")

@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
 from collections import defaultdict
 from evaluate import Judge, evaluation, read_raw, table
 from timeline import timelines
+from timeline_score import DAYS, alone, perfect, score
 from undoc_check import ABSTAIN, ACCEPT, REVIEW, Archive, check, check_changes, read_json, start_from
 
 def test_practice_scores():
@@ -93,20 +94,21 @@ def test_untidy_answers():
     assert a["changes"][0]["order_line"] == 'In paragraph 21, the words "5. Fresh deposits" shall be inserted'
     assert read_json('{"changes": [{"where": "13B", "action": "inserted", "order_line": "Paragraph 13B shall be ins').get("cut")
 
-def perfect(r):
-    """A circular of the answer key, judged as if Patram and Undoc made no mistake."""
-    changes = [c for c in table("rbi-changes-answer-key.csv") if c["rbi_number"] == r["rbi_number"]]
-    f = lambda n, v, q="": dict(field=n, value="" if v == "none" else v, status=ACCEPT if v not in ("", "none") else "abstain", reason="", quote=q)
-    start = {"dated": r["start_date"], "immediate": "immediate", "not_stated": ""}[r["start_type"]]
-    return dict(number=r["rbi_number"], title=r["subject"], date=r["issue_date"], fields=[f("rbi_number", r["rbi_number"]), f("issue_date", r["issue_date"]), f("subject", r["subject"]), f("amends", r["amends"]), f("replaces", r["replaces"]), f("start_date", start, r["proof_line"])],
-                changes=[dict(where=c["where"], action=c["action"], status=ACCEPT) for c in changes])
-
 def test_timeline():
     keys = table("rbi-circulars-answer-key.csv")
     ten, sixth = [perfect(r) for r in keys if r["set"] == "timeline"], [perfect(r) for r in keys if r["rbi_number"] == "RBI/2026-27/90"]
     t = timelines(ten, "2026-12-24")[0]; assert not t["trusted"] and "Sixth Amendment of 2026 is missing" in t["problems"][0]
     t = timelines(ten + sixth, "2026-12-24")[0]; assert t["trusted"] and (t["counts"]["in_force"], t["counts"]["later"], t["counts"]["replaced"]) == (7, 3, 1), t["counts"]
     t = timelines(ten + sixth, "2026-03-01")[0]; assert (t["counts"]["in_force"], t["counts"]["later"]) == (1, 1)
+
+def test_timeline_score():
+    """Every day is right with the answer key itself. A missing circular asks a person, and a wrong start date is a wrong day."""
+    truth = [perfect(r) for r in table("rbi-circulars-answer-key.csv") if r["set"] == "timeline" or r["rbi_number"] == "RBI/2026-27/90"]
+    assert score(truth, truth)[0] == {"right": len(DAYS)} and len(DAYS) == 448
+    days, off = score([d for d in truth if d["number"] != "RBI/2026-27/90"], truth); assert days["wrong"] == 0 and {k[:2] for k in off} == {("RBI/2026-27/90", "missing")}, days      # the numbers show that the Sixth is missing
+    tenth = next(d for d in truth if d["number"] == "RBI/2026-27/155"); first = dict(issue_date="June 24, 2026", start_date="immediate")            # it starts on 1 April 2027
+    guess = alone(dict(tenth, fields=[dict(x, alone=first.get(x["field"], x["value"])) for x in tenth["fields"]])); days, off = score([guess if d is tenth else d for d in truth], truth)
+    assert days == {"right": len(DAYS) - 281, "wrong": 281} and set(off) == {("RBI/2026-27/155", "in_force", "later")}, (days, set(off))
 
 def test_review():
     """A person settles what Undoc sent to review. Undoc's own score stays the same, the person's answers are counted apart, and the timeline uses them."""
