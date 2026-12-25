@@ -116,6 +116,39 @@ def test_timeline_score():
     guess = alone(dict(tenth, fields=[dict(x, alone=first.get(x["field"], x["value"])) for x in tenth["fields"]])); days, off = score([guess if d is tenth else d for d in truth], truth)
     assert days == {"right": len(DAYS) - 281, "wrong": 281} and set(off) == {("RBI/2026-27/155", "in_force", "later")}, (days, set(off))
 
+def test_exact_words():
+    """Version 3: two copies must be the same, whole, and nothing more than the new wording. The sentences are made up."""
+    from undoc_check3 import ACCEPT, REVIEW, check_wording
+    text = "49. A bank shall apply a risk weight of 125 per cent, if the exposure is above ₹200 crore.\n(1) The limit is 0.50 per cent.\n(2) It applies from April 1, 2027."
+    order = dict(where="Paragraph 49", action="replaced", quote="Paragraph 49 shall be substituted by the following:", begins=["49. A bank shall apply a risk weight"], proven=True, pages=[1])
+    copy = lambda w, then="4. These Directions", **more: dict(dict(wording=w, then=then, pages=[1], broken=False, last=False), **more)
+    verdict = lambda a, b=None, **more: check_wording(dict(order, **more), [copy(a) if isinstance(a, str) else a, copy(a if b is None else b) if isinstance(a, str) else b])
+    assert verdict(text) == (ACCEPT, text, "") and verdict(text, text.replace("₹200 crore.", "₹ 200 crore .").replace("\n", " "))[0] == ACCEPT                        # spaces and line ends do not matter
+    for a, b, why in ((text, text.replace("125", "126"), "do not agree: “of 125 per” or “of 126 per”"), (text, text.replace("0.50", "050"), "do not agree"), (text, text.replace("₹", ""), "do not agree"), (text, text.replace(" not", "").replace("above", "below"), "do not agree"),
+                      (text.replace("(1) The limit is 0.50 per cent.\n", "(1) A\n(2) B\n") + "\n(4) D", None, "after item 2 comes item 4"), (text + "\n(2) Paragraph 50 shall be deleted.", None, "more than the new wording"),
+                      (text + "\n4. These Directions shall come into force with immediate effect.", None, "more than the new wording"), ("Another beginning of the wording, 49.", None, "begins with other words"), ("", None, "found no new wording"), (text, "", "only one of the two")):
+        status, _, reason = verdict(a, b); assert status == REVIEW and why in reason, (why, reason)
+    assert "no clear end" in verdict(copy(text, None), copy(text))[2] and "goes on for more" in verdict(copy(text, "end of page"), copy(text, "end of page"))[2] and verdict(copy(text, "end of page", last=True), copy(text, "end of page", last=True))[0] == ACCEPT
+    assert "could not be read" in verdict(copy(text), copy(text, broken=True))[2] and "does not name this place" in verdict(text, proven=False)[2]
+    assert "every paragraph" in verdict("44. One.\n45. Two.\n47. Four.".replace("47", "46"), where="paragraphs 44-47", begins=[])[2]
+    swap = dict(quote="In paragraph 134, the words “Table DF 4” shall be substituted with “Table CRD”.", begins=[]); assert verdict("Table CRD", **swap)[0] == ACCEPT and "the old words" in verdict("Table DF 4", **swap)[2]
+
+def test_wording_score():
+    """Every letter and number counts. Only a list mark that RBI's website drops is forgiven."""
+    from wording_score import right
+    key = "Explanation –\nUnrated claims above ₹200 crore\nClaims rated earlier"
+    assert all(right(key, g) for g in (key, "Explanation - (a) Unrated claims above ₹200 crore (b)Claims rated earlier")) and not any(right(key, g) for g in (key.replace("200", "20"), key.replace("rated earlier", "earlier"), key.replace("claims above", "(a) claims above"), key + " more"))
+    assert not right("(i) A bank shall", "A bank shall")
+
+def test_words_of_a_day():
+    """A circular that changes two parts of one paragraph: both count. An older wording of the same part is shown with its differences."""
+    from timeline import paragraphs
+    w = lambda order, text: dict(where="paragraph 85(2)", order=order, old="", status="accept", text=text, alone=text, reason="", page=1); c = lambda *words, where="paragraph 85(2)": dict(where=where, action="replaced", status="accept", wordings=list(words))
+    e = lambda n, start, *changes: dict(id=str(n), number=str(n), name=f"Amendment {n}", issued=start, start=start, status="in_force", changes=list(changes))
+    a, b = e(1, "2026-01-01", c(w("Table 16 in paragraph 85(2) shall be substituted", "Table 16: 5.00 and 7.00"), w("Note (b) in paragraph 85(2) shall be substituted", "a floor of 0.50"))), e(2, "2026-05-01", c(w("Note (b) in paragraph 85(2) shall be substituted", "a floor of 0.75")))
+    row, = paragraphs([a, b]); assert [v["number"] for v in row["all_now"]] == ["1", "2"] and row["now"]["wordings"][0]["changed"] == [["same", "a floor of"], ["old", "0.50"], ["new", "0.75"]] and row["now"]["wordings"][0]["before"] == "Amendment 1"
+    whole = e(3, "2026-06-01", c(w("Paragraph 85(2) shall be substituted", "All of it"))); row, = paragraphs([a, b, whole]); assert [v["number"] for v in row["all_now"]] == ["3"]
+
 def test_review():
     """A person settles what Undoc sent to review. Undoc's own score stays the same, the person's answers are counted apart, and the timeline uses them."""
     from review import merge, settled, shown, tally, tidy

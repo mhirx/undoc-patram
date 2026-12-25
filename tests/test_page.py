@@ -2,7 +2,8 @@
 
 python tests/test_page.py
 """
-import io, sys, tempfile
+import io, sys, tempfile, time
+from collections import Counter
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT), str(Path(__file__).resolve().parent)]
 import requests
@@ -30,6 +31,18 @@ def test_pictures_of_the_page():
 def test_no_picture_of_what_is_not_there():
     k, pages = app.ident(PDFS[0].name), desk.docs[f"clean/{app.ident(PDFS[0].name)}"]["pages"]
     for r in (picture(f"clean/{k}", 0), picture(f"clean/{k}", pages + 1), picture("clean/nothing"), picture("../app.py"), picture(f"clean/{app.ident(PDFS[1].name)}")): assert r.status_code == 404
+
+def test_new_wordings():
+    """Version 3 with the stand-in: every new wording is copied twice in the background, compared, scored and saved. If one number differs, a person is asked."""
+    new = app.Desk(folder / "words"); first = folder / "timeline"; new.ask = standin.ask
+    for p in sorted(first.glob("*"))[:6]: new.add(p.name, p.read_bytes())
+    end = time.time() + 60
+    while time.time() < end and (len(new.words) < 6 or new.copying): time.sleep(0.1)
+    results = [d["result"] for d in new.docs.values()]; words = [w for r in results for c in r["changes"] for w in c["wordings"]]; score = sum((Counter(r.get("wording_score", {})) for r in results), Counter())
+    assert words and all(w["ok"] is not False for w in words if w["status"] == "accept") and any("do not agree" in w["reason"] for w in words) and score["right"] and not score["wrong"] and score["review"]
+    again = app.Desk(folder / "words"); assert [d["result"]["changes"] for d in again.docs.values()] == [r["changes"] for r in results]                 # the same after a restart
+    other = app.Desk(folder / "words-2"); other.add("undoc-results.zip", new.export()); assert sum(len(c["wordings"]) for d in other.docs.values() for c in d["result"]["changes"]) == len(words)
+    rule = new.timeline("2027-04-01")[0]; shown = [w for p in rule["paragraphs"] for v in (p["now"], p["next"]) if v for w in v["wordings"]]; assert shown and any(w["text"] for w in shown)
 
 if __name__ == "__main__":
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]: test(); print("ok ", name)

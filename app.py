@@ -2,8 +2,9 @@
 
 python app.py                                 the page. Paste the link from kaggle/undoc-model.ipynb into it, and Patram reads on Kaggle
 python app.py --open                          the same, and opens it in the browser
-python app.py results/practice.jsonl          start with saved results, no GPU needed
+python app.py results/practice.jsonl          start with saved results, no GPU needed (also several files, and results/wording-*.jsonl)
 python app.py --patram                        with Patram on this computer (needs a GPU and HF_TOKEN)
+python app.py --no-wording                    Patram reads the circulars, but does not copy the new wordings (version 3)
 """
 import csv, importlib.util, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
 from functools import lru_cache
@@ -17,10 +18,13 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
-from read_circular import PDF, page_count
+from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import timelines
 from undoc_check import FIELDS, REVIEW
+from undoc_check3 import add_wording
+from wording import orders_of, read_wording
+from wording_score import Wordings, count
 
 def ident(name): return stem(name) if name.lower().endswith(".pdf") else re.sub(r"[^a-z0-9]", "", name.lower())   # old results have the RBI number, not a file name
 LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference number", issue_date="Issue date", subject="Title", applies_to="Who must follow it",
@@ -45,10 +49,13 @@ def picture(path, name, variant, page):
 
 class Desk:
     """All circulars of this session. One worker reads them one by one, whether or not the page is open."""
-    def __init__(self, folder):
-        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.review_file, self.link_file = self.folder / "raw_answers.jsonl", self.folder / "reviews.jsonl", self.folder / "link.txt"
+    def __init__(self, folder, copy=True):
+        self.copy = copy
+        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.word_file, self.review_file, self.link_file = (self.folder / n for n in ("raw_answers.jsonl", "wording.jsonl", "reviews.jsonl", "link.txt"))
         self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
+        self.words, self.gave_up, self.copying, self.right_words = {}, set(), None, Wordings()        # version 3: Patram's copies of the new wordings
+        if self.word_file.exists(): self.open_wordings(self.word_file.read_text(encoding="utf-8").splitlines())
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():
             try: self.open_reviews(self.review_file.read_text(encoding="utf-8").splitlines())
@@ -90,8 +97,8 @@ class Desk:
             try: z = zipfile.ZipFile(io.BytesIO(data)); inside = [i for i in z.infolist() if not i.is_dir() and not Path(i.filename).name.startswith((".", "_")) and "__MACOSX" not in i.filename]
             except zipfile.BadZipFile: return [f"{name} is damaged. Make the ZIP again and drop it here."]
             saved = [i for i in inside if i.filename.lower().endswith("raw_answers.jsonl")]; pdfs = [i for i in inside if i.filename.lower().endswith(".pdf")]
-            checked = [i for i in inside if i.filename.lower().endswith("reviews.jsonl") and i.file_size]
-            if saved: return self.add("raw_answers.jsonl", z.read(saved[0])) + (self.add("reviews.jsonl", z.read(checked[0])) if checked else [])
+            more = [i for n in ("wording.jsonl", "reviews.jsonl") for i in inside if i.filename.lower().endswith(n) and i.file_size]
+            if saved: return self.add("raw_answers.jsonl", z.read(saved[0])) + [m for i in more for m in self.add(i.filename.rsplit("/", 1)[-1], z.read(i))]
             if not pdfs: return [f"{name} has no PDFs in it."]
             if sum(i.file_size for i in pdfs) > 400e6: return [f"{name} is too big. Split it into smaller ZIPs."]
             return [m for i in pdfs for m in self.add(i.filename, z.read(i))]
@@ -99,6 +106,7 @@ class Desk:
             try:
                 lines = data.decode("utf-8").splitlines(); first = json.loads(next((l for l in lines if l.strip()), "{}"))
                 if isinstance(first, dict) and "shown" in first: return [f"Opened {self.open_reviews(lines)} answers checked by a person."]
+                if isinstance(first, dict) and "reading" in first: return [f"Opened the new wordings of {self.open_wordings(lines)} circulars."]
                 n = self.open_results(lines)
             except (ValueError, KeyError, TypeError): return [f"{name} is not a results file from Undoc."]
             return [f"Opened saved results for {n} circulars."]                # the page counts these separately
@@ -131,12 +139,24 @@ class Desk:
         groups = read_raw(lines)
         with self.lock:
             for (name, variant), raw in groups.items():
-                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d.update(self._judged(name, raw)); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
+                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d.update(self._judged(name, raw, self.words.get(d["id"], ()))); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
         self._save(); return len({name for name, _ in groups})
 
-    def _judged(self, name, raw):
-        """The verdicts. For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
-        r = look_up(self.judge(name, raw), raw); return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None)
+    def open_wordings(self, lines):
+        """Patram's copies of new wordings, saved earlier."""
+        groups = read_raw(lines)
+        with self.lock:
+            for (name, variant), a in groups.items():
+                k = f"{variant}/{ident(name)}"; self.words[k] = a; d = self.docs.get(k)
+                if d and d["status"] == "done": d.update(self._judged(d["file"], self.raw[k], a)); self._touch(d)
+            self._save_words()
+        return len(groups)
+    def _judged(self, name, raw, copied=()):
+        """The verdicts, with the new wordings (version 3) next to the rule changes.
+        For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
+        r = add_wording(look_up(self.judge(name, raw), raw), raw, copied); key = self.judge.key_for(name, r["number"])
+        if copied and key: r, missing = self.right_words(key, r); r["wording_score"] = dict(count(r, missing))
+        return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None)
     def path_of(self, d):
         """The PDF of a circular. A bad copy has the same PDF as the clean one."""
         path = d.get("path") or self.docs.get(f"clean/{ident(d['file'])}", {}).get("path"); return path if path and Path(path).exists() else None
@@ -176,7 +196,9 @@ class Desk:
     def _work(self):
         while True:
             with self.lock: d = next((d for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "waiting"), None) if self.ask or self.far and self.patram == "ready" else None
-            if not d: time.sleep(0.5); continue
+            if not d:
+                if not self._copy_wording(): time.sleep(0.5)                   # nothing to read: Patram copies new wordings
+                continue
             with self.lock: d["status"] = "reading"; self._touch(d)
             t = time.time()
             try:
@@ -193,6 +215,30 @@ class Desk:
             except Exception as e:
                 with self.lock: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300]); self._touch(d)
             self.step = ""
+    def _copy_wording(self):
+        """Version 3: for the next circular that changes rules, Patram copies every new wording twice. False when there is nothing to do."""
+        far = self.far; ask = (self.ask or (far.ask if far and self.patram == "ready" and far.asks else None)) if self.copy else None; d, orders = None, []
+        with self.lock:
+            for x in sorted(self.docs.values(), key=lambda d: d["order"]) if ask else []:
+                if x["variant"] != "clean" or x["status"] != "done" or x["id"] in self.words or x["id"] in self.gave_up or not x.get("path"): continue
+                orders = orders_of(self.raw[x["id"]], x["result"]["changes"])
+                if orders: d = x; break
+                self.words[x["id"]] = []                                       # it orders no new wording
+        if not d: return False
+        self.copying = d["id"]
+        try:
+            got = [dict(a, file=d["file"], variant="clean") for a in read_wording(pdf_pages(d["path"]), orders, ask, lambda m: setattr(self, "step", m))]
+            if all(a["answer"].startswith("ERROR") for a in got): raise RuntimeError(got[0]["answer"])
+            with self.lock: self.words[d["id"]] = got; d.update(self._judged(d["file"], self.raw[d["id"]], got)); self._touch(d); self._save_words()
+        except LinkLost as e:                                                  # it goes on when Kaggle answers again
+            with self.lock:
+                if self.far is far: self.patram, self.note = "lost", str(e)
+        except Exception as e: self.gave_up.add(d["id"]); print(f"The new wording in {d['file']} was not copied. {type(e).__name__}: {str(e)[:300]}")
+        self.copying, self.step = None, ""; return True
+    def _save_words(self):
+        with self.lock: text = self._wordings()
+        part = self.word_file.with_suffix(".part"); part.write_text(text, encoding="utf-8"); part.replace(self.word_file)
+    def _wordings(self): return "".join(json.dumps(a, ensure_ascii=False) + "\n" for lines in self.words.values() for a in lines)
     def _save(self):
         with self.lock: text = "".join(json.dumps(a, ensure_ascii=False) + "\n" for raw in self.raw.values() for a in raw)
         part = self.raw_file.with_suffix(".part"); part.write_text(text, encoding="utf-8"); part.replace(self.raw_file)
@@ -200,7 +246,7 @@ class Desk:
     # ---------- showing ----------
     def state(self, since, boot):
         with self.lock:
-            docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None)
+            docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None) or self.docs.get(self.copying)
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
             merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
             show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
@@ -217,7 +263,7 @@ class Desk:
         yes = lambda v: "" if v is None else "right" if v else "wrong"
         with self.lock:
             done = [dict(self._merged(d), file=d["file"], variant=d["variant"]) for d in self.docs.values() if d["status"] == "done"]
-            raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r); reviews = self._reviews()
+            raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r); reviews, copied = self._reviews(), self._wordings()
         person = lambda x: x.get("person") or dict(kind="", answer=None, ok=None)
         said = lambda x: "" if not person(x)["kind"] else person(x)["answer"] or "not stated"
         place = lambda c, k: (person(c)["answer"] or {}).get(k, "")
@@ -227,6 +273,10 @@ class Desk:
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("raw_answers.jsonl", raw)
             if reviews: z.writestr("reviews.jsonl", reviews)
+            if copied:
+                z.writestr("wording.jsonl", copied)
+                z.writestr("wording.csv", sheet(["file", "rbi_number", "where", "action", "undoc_status", "reason", "order", "new_wording", "right", "patram_alone_right"],
+                           [[d["file"], d["number"], w["where"], c["action"], w["status"] if c["status"] != REVIEW else REVIEW, w["reason"], w["order"], w["text"], yes(w.get("ok")), yes(w.get("alone_ok"))] for d in done for c in d["changes"] for w in c.get("wordings", [])]))
             z.writestr("answers.csv", sheet(["file", "condition", "rbi_number", "question", "undoc_status", "undoc_answer", "reason", "proof", "undoc_right", "patram_alone", "patram_right", "person", "person_answer", "person_right"],
                        [[d["file"], CONDITIONS[d["variant"]], d["number"], LABELS[x["field"]], x["status"], x["value"], x["reason"], x["quote"], yes(x["ok"]), x["alone"], yes(x["alone_ok"]), person(x)["kind"], said(x), yes(person(x)["ok"])] for d in done for x in d["fields"]]))
             z.writestr("changes.csv", sheet(["file", "condition", "rbi_number", "where", "action", "undoc_status", "reason", "proof", "right", "person", "person_where", "person_action", "person_right"],
@@ -277,12 +327,12 @@ def make_app(desk):
     def results(): return Response(desk.export(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="undoc-results.zip"', "Cache-Control": "no-store"})
     return app
 
-def start(folder="undoc-session", port=7860):
+def start(folder="undoc-session", port=7860, copy=True):
     """Starts the page in the background and returns the desk."""
-    desk = Desk(folder); desk.page = make_app(desk); run(desk.page, port); return desk
+    desk = Desk(folder, copy); desk.page = make_app(desk); run(desk.page, port); return desk
 
 if __name__ == "__main__":
-    desk = start(HERE / "undoc-session"); print("Undoc is running. Open http://127.0.0.1:7860\nClose this window to stop it.", flush=True)
+    desk = start(HERE / "undoc-session", copy="--no-wording" not in sys.argv); print("Undoc is running. Open http://127.0.0.1:7860\nClose this window to stop it.", flush=True)
     for path in [a for a in sys.argv[1:] if not a.startswith("--")]: print(*desk.add(Path(path).name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", Path(path).read_bytes()), sep="\n", flush=True)
     if "--open" in sys.argv: webbrowser.open("http://127.0.0.1:7860")
     if "--patram" in sys.argv: load_patram(desk, os.environ["HF_TOKEN"])

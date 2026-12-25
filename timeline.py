@@ -2,9 +2,11 @@
 
 Built only from answers that Undoc accepted. Anything unproven, and any circular that seems to be missing, is sent to a person.
 """
-import re
+import difflib, re
 from collections import defaultdict
-from undoc_check import ACCEPT, ORDINALS, core, places, text
+from undoc_check import ACCEPT, ORDINALS, core, flat, places, text
+from undoc_check3 import numbers
+from wording import pieces
 
 IN_FORCE, LATER, REPLACED, CHECK, NOT_ISSUED = "in_force", "later", "replaced", "check", "not_issued"
 
@@ -28,7 +30,7 @@ def entry_of(d):
     start = got("start_date"); start = d["date"] if start == "immediate" else start
     e = dict(id=d.get("id", ""), number=d["number"], title=d["title"], name=short_name(d["title"]), no=amendment_no(d["title"]), issued=d["date"], start=start, proof=f["start_date"]["quote"] if start else "",
              early=bool(start and re.search(r"(?i)\bearlier\b", f["start_date"]["quote"])), why="" if start else f["start_date"]["reason"] or "not stated", person=bool(start and f["start_date"].get("person")),
-             replaces=[r.strip() for r in got("replaces").split(";") if r.strip()], changes=[dict(where=c["where"], action=c["action"], status=c["status"]) for c in d["changes"] if c["where"] or c["action"]])
+             replaces=[r.strip() for r in got("replaces").split(";") if r.strip()], changes=[dict(where=c["where"], action=c["action"], status=c["status"], wordings=c.get("wordings", [])) for c in d["changes"] if c["where"] or c["action"]])
     sure = all(f[k]["status"] == ACCEPT for k in ("rbi_number", "issue_date", "subject"))
     return e, [a.strip() for a in got("amends").split(";") if a.strip()], sure
 
@@ -83,16 +85,38 @@ def spot_name(where):
     if k[0].isdigit(): return k, "Paragraph " + re.sub(r"^\d+[a-z]?", lambda n: n.group(0).upper(), k)
     m = re.search(r"(?i)\b(chapter|annex(?:ure)?|part)[\s-]*" + re.escape(k[5:]) + r"\b", where); return k, (m.group(1).capitalize() if m else "Part") + " " + k[5:].upper()
 
+def changed_words(old, new):
+    """The new text in pieces, with the words that were taken out and put in: [["same", "a risk weight of"], ["old", "100"], ["new", "125"]]."""
+    a, b, out = old.split(), new.split(), []; key = lambda w: (flat(w) or w, *numbers(w))
+    for kind, i, k, j, l in difflib.SequenceMatcher(None, [key(w) for w in a], [key(w) for w in b], autojunk=False).get_opcodes():
+        out += [["same", " ".join(b[j:l])]] if kind == "equal" else [[n, " ".join(w)] for n, w in (("old", a[i:k]), ("new", b[j:l])) if w]
+    return out
+def part(w): return pieces(dict(where=w["where"], quote=w["order"]))                       # "note (b)" or "Table 16" in a paragraph, empty for all of it
+def with_older(e, spot, wording, items):
+    """The wording, next to what an earlier circular said at the same place. Only when Undoc accepted both."""
+    older = None
+    for o in sorted(items, key=lambda o: o["issued"]) if wording["status"] == ACCEPT else []:
+        if o["issued"] >= e["issued"] or o["status"] in (CHECK, NOT_ISSUED): continue
+        for c in o["changes"]:
+            at = spot_name(c["where"]) if c["status"] == ACCEPT else None
+            for w in c["wordings"] if at and at[0] == spot else []:
+                if w["status"] == ACCEPT and part(w) == part(wording): older = (o["name"], w["text"])
+    return dict(wording, before=older[0], changed=changed_words(older[1], wording["text"])) if older else wording
+
 def paragraphs(items):
-    """For every paragraph that was changed: the version that applies on that day, and the next one."""
-    rows = {}
+    """For every paragraph that was changed: the version that applies on that day, and the next one, each with its exact words if Patram copied them.
+    "all_now" and "all_next" hold every change that counts: one circular can change Table 16 and note (b) of the same paragraph, and then both apply."""
+    rows = {}; parts = lambda c: pieces(dict(where=c["where"], quote=" ".join(w["order"] for w in c["wordings"])))
     for e in items:
         if e["status"] not in (IN_FORCE, LATER, CHECK): continue
         for c in e["changes"]:
             spot = spot_name(c["where"]) if c["status"] == ACCEPT else None
             if not spot: continue
-            r = rows.setdefault(spot[0], dict(place=spot[1], now=None, next=None, check=False)); v = dict(number=e["number"], name=e["name"], action=c["action"], start=e["start"])
+            r = rows.setdefault(spot[0], dict(place=spot[1], now=None, next=None, check=False, all_now=[], all_next=[])); mine = parts(c); v = dict(parts=mine, id=e["id"], number=e["number"], name=e["name"], action=c["action"], start=e["start"], wordings=[with_older(e, spot[0], w, items) for w in c["wordings"]])
             if e["status"] == CHECK: r["check"] = True
-            elif e["status"] == IN_FORCE: r["now"] = v                         # items are in order of start date, so the last one wins
-            elif not r["next"]: r["next"] = v
+            elif e["status"] == IN_FORCE:                                      # items are in order of start date, so the last one wins, but only over the same part
+                r["now"] = v; r["all_now"] = [o for o in r["all_now"] if o["number"] == v["number"] or mine and o["parts"] != mine] + [v]
+            else: r["next"] = r["next"] or v; r["all_next"].append(v)
+    for r in rows.values():
+        for v in r["all_now"] + r["all_next"]: v.pop("parts", None)
     return [r for _, r in sorted(rows.items(), key=lambda x: (0, int(re.match(r"\d+", x[0]).group()), x[0]) if x[0][0].isdigit() else (1, 0, x[0]))]

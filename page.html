@@ -82,6 +82,7 @@ i.person { background-color: var(--person); } i.mistake { background-color: var(
 .block { padding: 3.25rem var(--edge); } .block > h2 { max-width: 60ch; } .block > h2 + p { margin-top: .4rem; max-width: 70ch; }
 .flow { display: flex; gap: 3px; height: 1.1rem; margin: 1.4rem 0 1.6rem; } .flow i { display: block; border-radius: 4px; min-width: 8px; } .flow .good { background: var(--good); } .flow .ask { background: var(--ask); } .flow .bad { background: var(--bad); }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem; }
+.exact .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.6rem; margin-top: 1rem; font-size: 1.15rem; } .exact em { font-style: normal; font-weight: 650; min-width: 8rem; } .exact b { font-size: 1.9rem; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: .1rem; } .exact b.bad { color: var(--bad); } .exact b.good { color: var(--good); }
 .fate { display: flex; flex-direction: column; } .fate .top { display: flex; align-items: baseline; gap: .6rem; font-size: 1.25rem; font-weight: 600; line-height: 1.2; } .fate .top b { font-size: 3.2rem; line-height: .9; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; }
 .fate > p { margin-top: .35rem; } .case-in-point { display: block; margin-top: 1rem; border-radius: 8px; overflow: hidden; border: 1.5px solid var(--line); color: inherit; text-decoration: none; } .case-in-point:hover { border-color: var(--blue); }
 .case-in-point > div { padding: .7rem .9rem .8rem; overflow-wrap: anywhere; } .case-in-point .from { background: var(--field); } .case-in-point small { display: block; font-size: .9rem; color: var(--soft); } .case-in-point .from b { color: var(--blue); font-weight: 600; } .case-in-point .to.review { --mark: var(--ask-tint); } .fate .at { margin-top: 1rem; font-weight: 600; } .fate .at + .case-in-point { margin-top: .35rem; } .case-in-point .to b { font-weight: 650; }
@@ -138,6 +139,12 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
 .wishes { padding: .5rem var(--edge) 4rem; } .wishes > p { margin-top: .4rem; max-width: 72ch; } .rule + .wishes { border-top: 1px solid var(--line); padding-top: 2.2rem; } .wishes ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .6rem; margin-top: 1.4rem; } .wishes li { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; background: var(--field-soft); border-radius: 8px; } .wishes li > div { margin-right: auto; } .wishes li div b, .wishes li div span { display: block; line-height: 1.25; } .wishes li a { font-weight: 600; white-space: nowrap; } .bead.gap { background: none; box-shadow: inset 0 0 0 2px var(--said); } .wishes .bead.wait { box-shadow: inset 0 0 0 2px var(--ask); }
 .more { position: relative; z-index: 1; background: var(--paper); padding: .2rem 0 1.1rem var(--name); max-width: calc(var(--name) + 70ch); } .more p + p { margin-top: .3rem; } .gone-by b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 
+/* the exact words of a rule: the circular's words on the left, where they come from on the right */
+.copied { margin-top: .3rem; max-width: 66ch; color: var(--blue); font: 400 1rem/1.6 "Tiro Devanagari Hindi", Georgia, serif; white-space: pre-line; } .copied.clip { -webkit-line-clamp: 6; } .copied + .more-words { margin-top: .2rem; }
+.more-words { font-size: .95rem; padding: .15rem 0; border: 0; background: none; color: var(--blue); font-weight: 600; } .more-words:hover { background: none; text-decoration: underline; }
+.copied del { color: var(--bad-ink); background: var(--bad-tint); text-decoration-thickness: 1.5px; } .copied ins { color: var(--good-ink); background: var(--good-tint); text-decoration: none; } .copied del, .copied ins { padding: .08em .2em; border-radius: 2px; }
+.says { min-height: 0; --l: 58%; margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; } .says .a:first-child > .p, .says .a:first-child > .u { border-top: 0; } .says h4 { margin: 0; font-size: 1.15rem; font-weight: 650; line-height: 1.3; } .says .a > .p, .says .a > .u { padding: 1rem 1.25rem 1.15rem; } .rule > h3 { margin-top: 2.25rem; } .rule > h3 + p { margin-top: .25rem; max-width: 72ch; }
+
 /* ---------- nothing here yet ---------- */
 #empty { min-height: calc(100vh - var(--bar)); display: grid; grid-template-columns: 1fr 1fr; } #empty > div { padding: clamp(2rem, 6vw, 5rem) var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; } #empty .say { background: var(--field); padding-right: 3rem; } #empty .say h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; font-weight: 750; } #empty .say p { font-size: 1.2rem; max-width: 34ch; } #empty .put { padding-left: 3rem; } .drop { border: 2.5px dashed var(--said); border-radius: 14px; padding: clamp(2rem, 7vh, 4.5rem) 2rem; text-align: center; display: grid; gap: .9rem; justify-items: center; } .drop h2 { font-size: 2rem; }
 #over { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: #12163acc; color: #fff; font-size: 2.4rem; font-weight: 700; pointer-events: none; } body.over #over { display: grid; }
@@ -150,7 +157,7 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
 @media (max-width: 48rem) {
   :root { --edge: 1rem; --thread: 0rem; } :root { --bar: 0rem; } #top { position: static; height: auto; flex-wrap: wrap; gap: .25rem .75rem; padding: .5rem 1rem 0; } .logo { margin-right: auto; } nav { order: 5; width: 100%; height: 2.6rem; margin: 0 -.5rem; } nav a { padding-inline: .5rem; } .where .tabs button { padding: .4rem .5rem; }
   .split { background: linear-gradient(90deg, var(--field) 50%, var(--paper) 0); } .tri { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tri > .b { grid-column: 1 / -1; grid-row: 1; background: var(--ink); padding: .15rem 0; margin-top: .5rem; } .tri > .l { padding: .35rem .5rem .35rem 1rem; } .tri > .r { padding: .35rem 1rem .35rem .5rem; } .heads > .l, .heads > .r { flex-direction: column-reverse; align-items: flex-end; gap: .6rem; align-self: start; } .heads > .r { flex-direction: column; align-items: flex-start; } .heads { padding: 0 0 .5rem; } .heads h2 { font-size: 1.2rem; } .heads > .b { margin: 0 0 .6rem; padding: .4rem; } .cells { gap: 1px; } .keys > .b { display: none; }
-  .desk { grid-template-columns: minmax(0, 1fr); } .shelf { position: static; height: auto; } .shelf #list { max-height: 60vh; } .desk.open .shelf { display: none; } .desk:not(.open) .case { display: none; } .answers { --t: 2.6rem; background: linear-gradient(90deg, var(--ink) var(--t), var(--paper) 0); } .a { grid-template-columns: var(--t) minmax(0, 1fr); } .a > .p { grid-column: 2; background: var(--field-soft); } .a > .t { grid-column: 1; grid-row: 1 / span 2; } .a > .u { grid-column: 2; border-top: 0; } .caps { position: static; } #empty { grid-template-columns: minmax(0, 1fr); } #empty > div { padding: 2rem 1rem; } .gantt { --name: 7.5rem; } .more { padding-left: 0; }
+  .desk { grid-template-columns: minmax(0, 1fr); } .shelf { position: static; height: auto; } .shelf #list { max-height: 60vh; } .desk.open .shelf { display: none; } .desk:not(.open) .case { display: none; } .answers { --t: 2.6rem; background: linear-gradient(90deg, var(--ink) var(--t), var(--paper) 0); } .a { grid-template-columns: var(--t) minmax(0, 1fr); } .a > .p { grid-column: 2; background: var(--field-soft); } .a > .t { grid-column: 1; grid-row: 1 / span 2; } .a > .u { grid-column: 2; border-top: 0; } .caps { position: static; } #empty { grid-template-columns: minmax(0, 1fr); } #empty > div { padding: 2rem 1rem; } .gantt { --name: 7.5rem; } .more { padding-left: 0; } .months span:nth-child(even) { display: none; }
 }
 @media (min-width: 48.01rem) { .back { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -216,6 +223,7 @@ if (HERE) $('losttext').innerHTML = '<b>Undoc has stopped on this computer.</b> 
 const kind = x => x.person ? (x.person.ok === false ? 'mistake' : 'person') : x.ok === false && x.status !== 'review' ? 'wrong' : x.status;
 const pending = x => x.status === 'review' && !x.person, slipped = x => kind(x) === 'wrong';
 const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [];
+const worded = (d, what) => d.result ? d.result.changes.flatMap(c => (c.wordings || []).filter(w => wordy(c, w) === what)).length : 0;     // new wordings (version 3)
 
 /* ---------- state ---------- */
 let S = null, docs = new Map(), rev = 0, boot = '', zip = null, busy = false, uploads = 0, asked = 0, latest = 0;
@@ -265,15 +273,16 @@ function draw() {
 function drawLive(all, open) {
   $('live').hidden = !open; if (!open) return;
   const now = S.now && docs.get(S.now.id), v = now ? now.variant : (all.find(d => d.status === 'waiting') || {}).variant, set = of(v), read = set.filter(d => !['waiting', 'reading'].includes(d.status)).length;
-  $('doing').replaceChildren(...(now ? [h('a', { href: `#/circulars/${encodeURIComponent(now.id)}` }, `Patram is reading ${nameOf(now)}`)] : [S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading ${S.patram === 'lost' ? 'goes on when Kaggle answers again' : 'starts when Patram is connected'}.`]));
-  $('done').textContent = [now && now.variant !== 'clean' ? S.conditions[now.variant] : '', now ? cap(S.now.step || 'starting') : '', `${read} of ${set.length} done`, S.left && now ? `About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left` : ''].filter(Boolean).join('. ') + '.';
+  const copying = !!now && /^copying/.test(S.now.step || '');
+  $('doing').replaceChildren(...(now ? [h('a', { href: `#/circulars/${encodeURIComponent(now.id)}` }, copying ? `Patram is copying the new wording of ${nameOf(now)}` : `Patram is reading ${nameOf(now)}`)] : [S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading ${S.patram === 'lost' ? 'goes on when Kaggle answers again' : 'starts when Patram is connected'}.`]));
+  $('done').textContent = [now && now.variant !== 'clean' ? S.conditions[now.variant] : '', now ? cap(S.now.step || 'starting') : '', copying ? '' : `${read} of ${set.length} done`, S.left && now ? `About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left` : ''].filter(Boolean).join('. ') + '.';
   $('progress').max = set.length || 1; $('progress').value = read; $('stop').hidden = !S.waiting; $('stop').textContent = S.now ? 'Stop after this one' : 'Clear the list';
 }
 
 /* ---------- results ---------- */
 /* the same counting as evaluate.py */
 function score(list) {
-  const t = { circulars: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, fixed: 0, caught: 0, through: 0, spared: 0, settled: 0, badly: 0, fields: {}, c: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 } };
+  const t = { circulars: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, fixed: 0, caught: 0, through: 0, spared: 0, settled: 0, badly: 0, fields: {}, c: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 }, w: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, missed: 0 } };
   for (const f of Object.keys(S.labels)) t.fields[f] = { right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 };
   for (const { result: r } of list) {
     if (!r || !r.scored) continue; t.circulars++;
@@ -282,6 +291,7 @@ function score(list) {
       add(x.alone_ok ? 'aRight' : 'aWrong'); add(asks ? 'review' : x.ok ? 'right' : 'wrong'); if (x.person) add(x.person.ok === false ? 'badly' : 'settled');
       if (!x.alone_ok) t[asks ? 'caught' : x.ok ? 'fixed' : 'through']++; else if (asks) t.spared++;
     }
+    for (const [k, from] of [['total', 'total'], ['right', 'right'], ['wrong', 'wrong'], ['aRight', 'alone_right'], ['aWrong', 'alone_wrong'], ['review', 'review'], ['missed', 'missed']]) t.w[k] += (r.wording_score || {})[from] || 0;
     const c = r.change_score; if (!c) continue; t.c.total += c.total; t.c.right += c.right; t.c.wrong += c.wrong; t.c.aRight += c.alone_right; t.c.aWrong += c.alone_wrong; t.c.review += c.review;
     for (const x of r.changes) if (x.person) t.c[x.person.ok === false ? 'badly' : 'settled']++;
   }
@@ -298,7 +308,13 @@ function drawResults(all) {
     h('div', { class: 'where' }, h('p', {}, t.circulars ? [h('b', {}, many(t.circulars, 'circular')), `, ${t.answers} answers${t.c.total ? ` and ${many(t.c.total, 'rule change')}` : ''}, checked against the answer key`] : [h('b', {}, many(list.length, 'circular')), list.some(d => d.result) ? ', not in the answer key' : ', not read yet']),
       groups.length > 1 ? pick([['all', 'All'], ...groups.map(g => [g, GROUP[g]])], group, k => { group = k; }, 'Which circulars') : null,
       conditions.length > 1 ? pick(conditions.map(v => [v, S.conditions[v]]), variant, k => { variant = k; }, 'How the page looked') : null),
-    ...[wall(list, t, intro), story(list, t), stress(all), numbers(list, t)].filter(Boolean));
+    ...[wall(list, t, intro), story(list, t), exact(t), stress(all), numbers(list, t)].filter(Boolean));
+}
+function exact({ w }) {
+  if (!w.total) return null; const bit = (n, name, cls) => h('span', {}, h('b', { class: cls }, String(n)), ` ${name}`);
+  return h('section', { class: 'block exact' }, h('h2', {}, 'Version 3: the exact new wording of a rule'), h('p', { class: 'soft' }, `${many(w.total, 'changed place')} in these circulars. A wording is right only when every letter and number is the same as on RBI’s website.`),
+    h('p', { class: 'sum' }, h('em', {}, 'Patram alone'), bit(w.aRight, 'right'), bit(w.aWrong, 'wrong, nobody is told', w.aWrong ? 'bad' : ''), w.missed ? bit(w.missed, 'not found') : null),
+    h('p', { class: 'sum' }, h('em', {}, 'With Undoc'), bit(w.right, 'right'), bit(w.review, 'to a person'), bit(w.wrong, 'wrong, nobody is told', w.wrong ? 'bad' : 'good'), w.missed ? bit(w.missed, 'not found') : null));
 }
 const cell = (cls, d, key, c) => h('i', { class: cls, 'data-d': d.result ? d.id : null, 'data-k': key, style: `--c:${c}` });
 function wall(list, t, intro) {
@@ -357,7 +373,7 @@ function numbers(list, t) {
 }
 
 /* ---------- one circular ---------- */
-const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending)], wrong: ['Wrong', d => items(d).some(slipped)] };
+const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') > 0] };
 let stay = new Set(), place = { id: '', page: 1 };
 function drawDesk(all) {
   const mine = of(variant), words = find.toLowerCase().split(/\s+/).filter(Boolean), fits = d => !words.length || words.every(w => `${d.file} ${nameOf(d)} ${known(d) ? known(d).title : ''}`.toLowerCase().includes(w));
@@ -372,15 +388,15 @@ function drawDesk(all) {
   $('circulars').classList.toggle('open', /^#\/circulars\/./.test(location.hash)); drawCase(docs.get(current), list);
 }
 function entry(d) {
-  const r = d.result, n = items(d).filter(pending).length, w = items(d).filter(slipped).length;
+  const r = d.result, n = items(d).filter(pending).length, w = items(d).filter(slipped).length + worded(d, 'wrong'), u = worded(d, 'review');
   return h('li', {}, h('a', { href: `#/circulars/${encodeURIComponent(d.id)}`, 'aria-current': d.id === current ? 'true' : null }, h('span', { class: 'head' }, h('b', {}, nameOf(d)), h('small', {}, r ? nice(r.date).replace(/^(\d+ \w{3})\w*/, '$1') : many(d.pages, 'page'))), known(d) ? h('span', { class: 'name clip' }, known(d).title) : null,
-    h('span', { class: 'strip' }, r ? r.fields.map(x => h('i', { class: kind(x) })) : null, w ? h('span', { class: 'bad' }, many(w, 'silent error')) : n ? h('span', {}, `${n} to review`) : r ? h('span', { class: 'ok' }, 'Done') : h('span', { class: d.status === 'failed' ? 'bad' : 'soft' }, d.status === 'failed' ? 'Failed' : d.status === 'reading' ? 'Patram is reading' : 'Waiting'))));
+    h('span', { class: 'strip' }, r ? r.fields.map(x => h('i', { class: kind(x) })) : null, w ? h('span', { class: 'bad' }, many(w, 'silent error')) : n ? h('span', {}, `${n} to review`) : u ? h('span', {}, `${many(u, 'wording')} to check`) : r ? h('span', { class: 'ok' }, 'Done') : h('span', { class: d.status === 'failed' ? 'bad' : 'soft' }, d.status === 'failed' ? 'Failed' : d.status === 'reading' ? 'Patram is reading' : 'Waiting'))));
 }
 function drawCase(d, list) {
   const step = S.now && S.now.id === d.id ? S.now.step : ''; if (!fresh('case', d.id, d.rev, step, list.map(x => x.id))) return focusRow(d);
   const box = $('case'), r = d.result, at = scrollY, same = place.id === d.id, i = list.indexOf(d), turn = (n, name, k) => h('button', { type: 'button', 'aria-label': name, title: name, disabled: !list[n], onclick: () => go(list[n].id) }, icon(k));
   if (!same) place = { id: d.id, page: 1 }; if (step) place.page = +(step.match(/page (\d+)/) || [, place.page])[1];
-  const count = k => items(d).filter(x => kind(x) === k).length, words = [[count('accept'), 'accept'], [count('review'), 'review'], [count('abstain'), 'abstain'], [count('person') + count('mistake'), 'by a person'], [count('wrong'), 'wrong']].filter(p => p[0]).map(p => p.join(' ')).join(', ');
+  const count = k => items(d).filter(x => kind(x) === k).length, words = [[count('accept'), 'accept'], [count('review'), 'review'], [count('abstain'), 'abstain'], [count('person') + count('mistake'), 'by a person'], [count('wrong') + worded(d, 'wrong'), 'wrong'], [worded(d, 'review'), worded(d, 'review') === 1 ? 'wording to check' : 'wordings to check']].filter(p => p[0]).map(p => p.join(' ')).join(', ');
   const right = r ? r.fields.filter(x => x.alone_ok).length : 0, wrong = r ? r.fields.filter(x => x.alone_ok === false).length : 0;
   const old = box.querySelector('.look'), pane = same && old && !step ? old : look(d, !!step);
   box.replaceChildren(h('div', { class: 'title' }, h('div', {}, h('a', { class: 'back', href: '#/circulars' }, 'All circulars'), h('h1', { class: nameOf(d) === d.file ? 'file' : '' }, nameOf(d)), known(d) ? h('p', {}, known(d).title) : null, h('p', { class: 'soft' }, [d.variant === 'clean' ? '' : S.conditions[d.variant], r && r.date ? nice(r.date) : '', many(d.pages, 'page'), r && d.seconds ? `read by Patram in ${d.seconds} seconds` : ''].filter(Boolean).join(', '))), h('div', { class: 'turn' }, turn(i - 1, 'Circular before this one', 'back'), turn(i + 1, 'Next circular', 'on'))),
@@ -435,19 +451,32 @@ function answer(d, x) {
   return row(d, x.field, x.page, k, left, [other || x.quote ? [h('p', { class: 'v ' + x.status }, word), other ? h('p', { class: 'got' }, x.value ? told(x.value) : 'Nothing found', x.value && at ? h('small', {}, `, page ${at}`) : null) : null, proof(x.quote), h('p', { class: 'why soft' }, why)] : h('p', { class: 'short' }, h('b', { class: 'v ' + x.status }, word), h('span', { class: 'soft' }, why)), tale ? h('p', { class: 'tale ' + tale[0] }, tale[1]) : null, x.status === 'review' ? controls(d, x) : null]);
 }
 const real = s => s && !/^not stated$/i.test(s);
+/* version 3: the exact new wording of a changed rule. Patram copies it twice, and Undoc only trusts it when both copies are the same */
+function copied(text, pieces) {
+  const p = h('p', { class: 'copied clip' }, pieces ? pieces.map(([k, w], i) => [i ? ' ' : '', k === 'same' ? w : h(k === 'old' ? 'del' : 'ins', {}, w)]) : text), more = h('button', { type: 'button', class: 'more-words', hidden: true, onclick: e => { e.stopPropagation(); more.textContent = p.classList.toggle('clip') ? 'Show all of it' : 'Show less'; } }, 'Show all of it');
+  requestAnimationFrame(() => more.hidden = p.scrollHeight <= p.clientHeight + 2); return [p, more];
+}
+const wordy = (c, w) => c.status !== 'accept' && !c.person ? 'review' : w.ok === false && w.status === 'accept' ? 'wrong' : w.status;
+const length = s => { const n = s.split(/\s+/).filter(Boolean).length; return many(n, 'word'); };
+function wording(d, c, w, key) {
+  const k = wordy(c, w), why = c.status !== 'accept' && !c.person ? 'The change itself needs a person first.' : w.reason ? cap(w.reason) + '.' : `Patram copied it twice, from two different pictures of the page. Both copies are the same, letter by letter: ${length(w.text)}.`;
+  return row(d, key, w.page ? [w.page] : null, k, [h('p', { class: 'q' }, h('span', {}, 'The new wording', d.pages > 1 && w.page ? `, page ${w.page}` : ''), mark(w.alone_ok)), w.alone || w.text ? copied(w.alone || w.text) : h('p', { class: 'say-it nothing' }, 'Nothing found')],
+    [h('p', { class: 'v ' + (k === 'wrong' ? 'wrong' : k) }, { accept: 'Accept', review: 'Review', wrong: 'Accept' }[k]), h('p', { class: 'why soft' }, why), k === 'wrong' ? h('p', { class: 'tale bad' }, 'This is not the text on RBI\u2019s website, and nobody was warned.') : k === 'review' && w.alone_ok === false ? h('p', { class: 'tale good' }, 'Patram\u2019s copy was not right, and Undoc caught it.') : k === 'review' && w.page ? h('p', { class: 'why soft' }, `Compare it with page ${w.page}.`) : null]);
+}
 function changes(d) {
   const r = d.result, s = r.change_score; if (!r.changes.length && !(s && s.missed.length)) return null;
   const sub = h('div', { class: 'a sub' }, h('div', { class: 'p' }, h('h3', {}, many(r.changes.length, 'rule change'))), h('div', { class: 't' }), h('div', { class: 'u' }));
-  return [sub, r.changes.map((c, i) => {
+  const one = (c, i) => {
     const k = kind(c), p = c.person, a = p && p.answer, missing = !c.where && !c.action, spot = real(c.where) ? c.where : 'No paragraph given', left = [h('p', { class: 'q' }, h('span', {}, cap(c.action) || 'Change', d.pages > 1 && c.page ? `, page ${c.page[0]}` : '')), h('p', { class: 'say-it' + (missing ? ' nothing' : '') }, missing ? 'The list may not be complete' : spot)];
     if (p) return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + k }, missing && p.kind === 'removed' ? 'Checked by a person' : HOW[p.kind]), h('p', { class: 'got' }, a ? `${a.where}, ${a.action}` : missing ? 'No change is missing' : 'This is not a rule change'), p.kind === 'confirmed' ? proof(real(c.quote) ? c.quote : '') : null, off(p), undo(d, c)]);
     return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
-  }), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not found by Patram')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, 'The answer key has this change. Undoc cannot check what Patram does not list.')]) : null];
+  };
+  return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not found by Patram')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, 'The answer key has this change. Undoc cannot check what Patram does not list.')]) : null];
 }
 const firstOpen = d => { const r = d.result, x = r.fields.find(pending), i = r.changes.findIndex(pending); return x ? x.field : i > 0 ? 'change' + i : 'change'; };
 function after(d, list) {
-  const open = items(d).filter(pending).length, next = list.find((x, i) => i > list.indexOf(d) && items(x).some(pending)) || list.find(x => x !== d && items(x).some(pending));
-  return h('div', { class: 'a end' }, h('div', { class: 'p' }), h('div', { class: 't' }), h('div', { class: 'u' }, open ? h('p', { class: 'soft' }, `${many(open, 'answer')} on this circular ${open === 1 ? 'waits' : 'wait'} for a person.`) : h('p', { class: 'soft' }, 'Nothing on this circular waits for a person.'), next ? h('div', { class: 'settle' }, h('button', { type: 'button', onclick: () => go(next.id, firstOpen(next)) }, `Next to review: ${next.result.number}`)) : null));
+  const open = items(d).filter(pending).length, unsure = worded(d, 'review'), next = list.find((x, i) => i > list.indexOf(d) && items(x).some(pending)) || list.find(x => x !== d && items(x).some(pending));
+  return h('div', { class: 'a end' }, h('div', { class: 'p' }), h('div', { class: 't' }), h('div', { class: 'u' }, open ? h('p', { class: 'soft' }, `${many(open, 'answer')} on this circular ${open === 1 ? 'waits' : 'wait'} for a person.`) : h('p', { class: 'soft' }, unsure ? `${many(unsure, 'new wording was', 'new wordings were')} not accepted. A person copies ${unsure === 1 ? 'it' : 'them'} from the page.` : 'Nothing on this circular waits for a person.'), next ? h('div', { class: 'settle' }, h('button', { type: 'button', onclick: () => go(next.id, firstOpen(next)) }, `Next to review: ${next.result.number}`)) : null));
 }
 
 /* ---------- a person settles what Undoc sent to review ---------- */
@@ -508,11 +537,20 @@ async function drawTimeline(force) {
   $('timeline').replaceChildren(h('div', { class: 'ask-day' }, h('div', {}, h('h1', {}, 'Which version applies?'), h('p', { class: 'soft' }, 'Undoc only knows the circulars on this page. RBI may have issued others.')), T.length || day !== TODAY ? h('div', {}, h('label', {}, 'On', h('input', { type: 'date', id: 'day', value: day, onchange: e => set(e.target.value) })), day !== TODAY ? h('button', { type: 'button', class: 'plain', onclick: () => set(TODAY) }, 'Back to today') : null) : null),
     ...T.map(t => ruleOf(t, set)), !T.length && day !== TODAY ? h('p', { class: 'blank' }, 'No change had been issued by this day.') : '', wishes(T.length > 0) || '');
 }
+/* the rule on that day, word for word: every changed paragraph, with the circular that changed it */
+function says(p, v, later) {
+  const W = v.wordings || [], open = W.some(w => w.status !== 'accept'), k = p.check || open ? 'review' : 'accept', gone = v.action === 'deleted';
+  const left = gone ? h('p', { class: 'say-it nothing' }, later ? 'This place is deleted from then on.' : 'This place was deleted.') : !W.length ? h('p', { class: 'say-it nothing' }, 'Patram has not copied the new wording yet.') : W.map(w => [W.length > 1 ? h('p', { class: 'q', style: 'margin-top:.6rem' }, w.order.replace(/^\W*[\divx.]+\)?\W*\s/i, '').slice(0, 110)) : null,
+    w.old ? h('p', { class: 'q' }, 'In this place, some words are exchanged:') : null, w.status !== 'accept' ? h('p', { class: 'say-it nothing' }, `Not shown, because ${w.reason}. A person must look at ${w.page ? `page ${w.page}` : 'the PDF'}.`) : w.old ? copied('', [['old', w.old], ['new', w.text]]) : copied(w.text, w.changed && w.changed.some(x => x[0] !== 'same') ? w.changed : null)]);
+  const was = W.find(w => w.status === 'accept' && w.changed), at = W.find(w => w.page);
+  return h('div', { class: 'a' }, h('div', { class: 'p' }, h('h4', {}, p.place), left), h('div', { class: 't' }, bead(k)), h('div', { class: 'u ' + k }, h('p', { class: 'v ' + k }, k === 'accept' ? 'Accept' : 'Review'), h('p', { class: 'got' }, `${cap(v.action)} by the ${v.name}`), h('p', { class: 'soft' }, `${later ? 'Starts on' : 'In force from'} ${nice(v.start)}.`), p.check ? h('p', { class: 'problem' }, 'A person must check first: another circular may change this place too.') : null,
+    was ? h('p', { class: 'why soft' }, was.changed.some(x => x[0] !== 'same') ? `The marked words are different from the ${was.before}.` : `Word for word the same as in the ${was.before}.`) : null, W.length && !open ? h('p', { class: 'why soft' }, 'Two copies agree, letter by letter.') : null, h('p', { class: 'why' }, h('a', { href: `#/circulars/${encodeURIComponent(v.id)}` }, `Open ${v.number}${at ? `, page ${at.page}` : ''}`))));
+}
 const wish = (t, name) => { const c = /Commercial Banks.*Capital Adequacy/.test(t.document) && CAPITAL.find(c => `${c[0]}, 2026` === name); return c ? h('a', { href: pdfAt(c[2]), target: '_blank', rel: 'noopener noreferrer' }, 'Get the PDF from RBI') : null; };
 function ruleOf(t, set) {
   const c = t.counts, n = (k, one, more) => c[k] ? many(c[k], one, more) : '', parts = [n('in_force', 'change is in force', 'changes are in force'), n('later', 'starts later', 'start later'), n('replaced', 'was replaced', 'were replaced'), n('check', 'needs a person', 'need a person')].filter(Boolean);
-  const list = [...t.circulars].sort((a, b) => (a.no || 99) - (b.no || 99) || (a.issued < b.issued ? -1 : 1)), year = e => (e.title.match(/\b20\d\d\b/g) || ['']).at(-1), have = {}; for (const e of list) if (e.no && e.status !== 'not_issued') (have[year(e)] ??= new Set()).add(e.no);
-  for (const [y, s] of Object.entries(have)) for (let i = 1; i < Math.max(...s); i++) if (!s.has(i)) { const before = list.findIndex(e => e.no > i && year(e) === y); list.splice(before, 0, { gone: true, no: i, name: `${ORDINAL[i - 1]} Amendment, ${y}` }); }
+  const list = [...t.circulars].sort((a, b) => (a.no || 99) - (b.no || 99) || (a.issued < b.issued ? -1 : 1)), year = e => (e.title.match(/\b20\d\d\b/g) || ['']).at(-1), have = {}, here = {}; for (const e of list) if (e.no) { (here[year(e)] ??= new Set()).add(e.no); if (e.status !== 'not_issued') (have[year(e)] ??= new Set()).add(e.no); }
+  for (const [y, s] of Object.entries(have)) for (let i = 1; i < Math.max(...here[y]); i++) if (!here[y].has(i) && (i < Math.max(...s) || s.has(i - 1))) { const before = list.findIndex(e => e.no > i && year(e) === y); list.splice(before, 0, { gone: true, no: i, name: `${ORDINAL[i - 1]} Amendment, ${y}` }); }
   const known = t.circulars.flatMap(e => [e.issued, e.start]).filter(Boolean), DAY = 864e5, lo = Math.min(...known.map(ms), ms(day)) - 12 * DAY, hi = Math.max(...known.map(ms), ms(day), ms(TODAY)) + 115 * DAY, x = d => 100 * (ms(d) - lo) / (hi - lo), months = [];
   for (let m = new Date(lo), y = m.getUTCFullYear(), k = m.getUTCMonth() + 1; ; k++) { const at = Date.UTC(y, k, 1); if (at > hi) break; months.push([dayOf(at), new Date(at).getUTCMonth()]); } const thin = months.length > 16 ? 3 : months.length > 9 ? 2 : 1;
   const track = e => { if (e.gone) return [h('i', { class: 'run gone', style: 'left:0;right:0' }, 'This circular is missing. Drop it in.')]; const from = e.start || e.issued, until = (e.note.match(/issued (\d{4}-\d\d-\d\d)/) || [])[1];
@@ -524,10 +562,11 @@ function ruleOf(t, set) {
   const at = e => { const b = overlay.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); return dayOf(lo + f * (hi - lo)); };
   handle.onpointerdown = e => { handle.setPointerCapture(e.pointerId); handle.onpointermove = m => { const v = at(m); line.style.left = x(v) + '%'; handle.textContent = v === TODAY ? 'Today' : nice(v); }; handle.onpointerup = m => { handle.onpointermove = handle.onpointerup = null; set(at(m)); }; };
   handle.onkeydown = e => { const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30 }[e.key]; if (step) { e.preventDefault(); set(dayOf(ms(day) + step * DAY)); } };
-  const version = (v, none) => v ? [h('b', {}, v.name), h('br'), h('span', { class: 'soft' }, `${v.action}, from ${nice(v.start)}`)] : h('span', { class: 'soft' }, none);
   return h('section', { class: 'rule' }, h('div', { class: 'answer' }, bead(t.trusted ? 'accept' : 'review'), h('div', {}, h('h2', {}, t.document.replace(/^Reserve Bank of India /, '').replace(/^\((.*?)\)/, '$1')), h('p', {}, `On ${nice(day)}, ${and(parts) || 'no change was issued yet'}.`), t.problems.map(p => h('p', { class: 'problem' }, p + (/^These are missing/.test(p) ? '. Drop them in to complete this answer.' : /missing/.test(p) ? '. Drop it in to complete this answer.' : '.'))))),
     h('div', { class: 'gantt' }, h('div', { class: 'g months' }, h('div'), h('div', { class: 'track' }, months.filter((_, i) => i % thin === 0).map(([d, m]) => h('span', { style: `left:${x(d)}%` }, MONTH[m].slice(0, 3) + (m === 0 || d === months[0][0] ? ' ' + d.slice(0, 4) : ''))))), lines, overlay),
-    t.paragraphs.length ? [h('h3', { style: 'margin-top:2rem' }, `Which version of each paragraph applies on ${nice(day)}`), h('div', { class: 'scroll' }, h('table', { class: 'left' }, h('thead', {}, h('tr', {}, h('th', {}, 'Place'), h('th', {}, 'Applies now'), h('th', {}, 'Next change'))), h('tbody', {}, t.paragraphs.map(p => h('tr', {}, h('td', {}, p.place), h('td', {}, version(p.now, 'The original text'), p.check ? h('div', { class: 'problem' }, 'A person must check first') : null), h('td', {}, version(p.next, 'None')))))))] : null);
+    t.paragraphs.some(p => p.now) ? [h('h3', {}, `What the rule says on ${nice(day)}, word for word`), h('p', { class: 'soft' }, 'Only the places that a circular on this page has changed. Everything else is the original text.'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_now.map(v => says(p, v, false))))] : null,
+    t.paragraphs.some(p => p.next) ? [h('h3', {}, 'Already decided, but it starts later'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_next.map(v => says(p, v, true))))] : null,
+    t.paragraphs.some(p => p.check && !p.now && !p.next) ? h('p', { class: 'problem', style: 'margin-top:1.5rem' }, 'A person must check first: ' + t.paragraphs.filter(p => p.check && !p.now && !p.next).map(p => p.place).join(', ') + '.') : null);
 }
 
 /* ---------- pointing at one answer on the wall ---------- */

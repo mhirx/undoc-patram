@@ -4,7 +4,7 @@ python tests/standin.py            then open http://127.0.0.1:7861 and drop in P
 python tests/standin.py perfect    the stand-in makes no mistakes
 python tests/standin.py model      plays only the Kaggle side: paste the link it prints into the page of python app.py
 """
-import json, sys, tempfile, time
+import json, re, sys, tempfile, time
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -15,6 +15,9 @@ from evaluate import table
 from prompts import PROMPTS
 
 KEYS, CHANGES, PERFECT = table("rbi-circulars-answer-key.csv"), defaultdict(list), "perfect" in sys.argv
+WORDS, COPIED = {(r["rbi_number"], r["change_no"]): r["wording"] for r in table("rbi-wording-answer-key.csv")}, defaultdict(int)
+VERBS = {"inserted": "inserted", "replaced": "substituted", "deleted": "deleted"}
+def order_line(c): return f"{'Paragraph ' if c['where'][0].isdigit() else ''}{c['where']} shall be {VERBS[c['action']]}"
 for r in table("rbi-changes-answer-key.csv"):
     if r["change_no"] != "0": CHANGES[r["rbi_number"]].append(r)
 QUESTION = {q[0]: name for name, q in PROMPTS.items()}; pages_of = lambda i: 1 + i % 4
@@ -27,11 +30,15 @@ def make_pdfs(folder):
         ims[0].save(folder / r["set"] / r["pdf_link"].split("/")[-1], "PDF", save_all=True, append_images=ims[1:], resolution=72)
 
 def ask(im, prompt, limit):
-    time.sleep(0.05); q = QUESTION[prompt]; w, h = im.size; w, page = (w / 1.4, 1) if q == "header" else (w, round(((h / 0.84 if q.endswith("across") else h) * 72 / 150 - 500) / 8))
+    time.sleep(0.05); q = QUESTION.get(prompt, "wording"); w, h = im.size; w, page = (w / 1.4, 1) if q == "header" else (w, round(((h / 0.84 if q.endswith("across") else h) * 72 / 150 - 500) / 8))
     i = round((w * 72 / 150 - 400) / 8); r = KEYS[i]; last = page == pages_of(i); kind = r["start_type"]
     start = {"dated": (nice(r["start_date"]) if r["start_date"] else "", f"These Directions shall come into force from {nice(r['start_date']) if r['start_date'] else ''}."), "immediate": ("immediate", "These Directions shall come into force with immediate effect."),
              "not_stated": ("not stated", "not stated") if PERFECT else ("immediate", "The deposits shall be reckoned as of 31st March of the immediately preceding financial year.")}[kind]
-    if q == "header": d = {k: r[k] for k in ("rbi_number", "reference_number")} | {"issue_date": nice(r["issue_date"])}
+    if q == "wording":                                                    # version 3: the exact new wording. In every third circular, the second copy has one other number
+        c = next((c for c in CHANGES[r["rbi_number"]] if order_line(c) in prompt), None); words = WORDS.get((r["rbi_number"], c["change_no"]), c["new_text_start"]) if c else "not stated"; COPIED[prompt] += 1
+        if i % 3 == 0 and COPIED[prompt] % 2 == 0 and not PERFECT: words = re.sub(r"\d", lambda m: str((int(m.group()) + 1) % 10), words, count=1)
+        d = {"new_wording": words, "then": "Chief General Manager"}
+    elif q == "header": d = {k: r[k] for k in ("rbi_number", "reference_number")} | {"issue_date": nice(r["issue_date"])}
     elif q.startswith("start"): d = {"start_line": "not stated", "start_date": "not stated"}
     elif q == "fields":
         d = {k: "not stated" for k in "rbi_number reference_number issue_date subject applies_to amends replaces replaces_line start_date start_line".split()}
@@ -41,8 +48,7 @@ def ask(im, prompt, limit):
             if i % 6 == 2 and not PERFECT: d["rbi_number"] = d["rbi_number"][:-1] + str((int(d["rbi_number"][-1]) + 1) % 10)      # one wrong digit
         if last: d |= {"start_date": start[0], "start_line": start[1]}
     else:
-        verb = {"inserted": "inserted", "replaced": "substituted", "deleted": "deleted"}
-        d = {"changes": [{"where": c["where"], "action": c["action"], "order_line": f"{'Paragraph ' if c['where'][0].isdigit() else ''}{c['where']} shall be {verb[c['action']]}", "new_text": c["new_text_start"]}
+        d = {"changes": [{"where": c["where"], "action": c["action"], "order_line": order_line(c), "new_text": c["new_text_start"]}
                          for j, c in enumerate(CHANGES[r["rbi_number"]]) if q == "changes" and j % pages_of(i) + 1 == page]}
     return json.dumps(d, ensure_ascii=False)
 
