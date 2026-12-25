@@ -5,16 +5,19 @@ python app.py --open                          the same, and opens it in the brow
 python app.py results/practice.jsonl          start with saved results, no GPU needed
 python app.py --patram                        with Patram on this computer (needs a GPU and HF_TOKEN)
 """
-import csv, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
+import csv, importlib.util, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
+import pypdfium2 as pdfium
+import undoc_check, undoc_check_v1
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
-from read_circular import page_count
+from read_circular import PDF, page_count
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import timelines
 from undoc_check import FIELDS, REVIEW
@@ -23,11 +26,28 @@ def ident(name): return stem(name) if name.lower().endswith(".pdf") else re.sub(
 LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference number", issue_date="Issue date", subject="Title", applies_to="Who must follow it",
                             amends="Changes this document", replaces="Replaces this document", start_date="Starts on")
 
+def first_judge():
+    """The same judge with version 1 of the checks, which gave the first result on the 28 test circulars. The page shows both scores."""
+    spec = importlib.util.spec_from_file_location("evaluate_first", HERE / "evaluate.py"); first = importlib.util.module_from_spec(spec); sys.modules["undoc_check"] = undoc_check_v1
+    try: spec.loader.exec_module(first)
+    finally: sys.modules["undoc_check"] = undoc_check
+    return first.Judge()
+
+@lru_cache(maxsize=80)
+def picture(path, name, variant, page):
+    """One page as Patram saw it: the same size, and for a bad copy the same damage."""
+    with PDF:
+        pdf = pdfium.PdfDocument(path)
+        try: im = pdf[page - 1].render(scale=150 / 72).to_pil().convert("RGB")
+        finally: pdf.close()
+    if variant in DAMAGE: im = DAMAGE[variant](im, stem(name), page)
+    b = io.BytesIO(); im.save(b, "JPEG", quality=80); return b.getvalue()
+
 class Desk:
     """All circulars of this session. One worker reads them one by one, whether or not the page is open."""
     def __init__(self, folder):
         self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.review_file, self.link_file = self.folder / "raw_answers.jsonl", self.folder / "reviews.jsonl", self.folder / "link.txt"
-        self.judge, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), threading.RLock(), {}, {}, 0, {}
+        self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():
@@ -111,8 +131,15 @@ class Desk:
         groups = read_raw(lines)
         with self.lock:
             for (name, variant), raw in groups.items():
-                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d["result"] = look_up(self.judge(name, raw), raw); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
+                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d.update(self._judged(name, raw)); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
         self._save(); return len({name for name, _ in groups})
+
+    def _judged(self, name, raw):
+        """The verdicts. For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
+        r = look_up(self.judge(name, raw), raw); return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None)
+    def path_of(self, d):
+        """The PDF of a circular. A bad copy has the same PDF as the clean one."""
+        path = d.get("path") or self.docs.get(f"clean/{ident(d['file'])}", {}).get("path"); return path if path and Path(path).exists() else None
 
     # ---------- a person settles what Undoc sent to review ----------
     def open_reviews(self, lines):
@@ -156,8 +183,8 @@ class Desk:
                 what, say, far = (d["path"], stem(d["file"]), d["variant"]), lambda m: setattr(self, "step", m), self.far
                 raw = [dict(a, file=d["file"], variant=d["variant"]) for a in (far.read(*what, say) if far else read_pdf(*what, self.ask, say))]
                 if all(a["answer"].startswith("ERROR") for a in raw): raise RuntimeError(raw[0]["answer"])
-                result = look_up(self.judge(d["file"], raw), raw)
-                with self.lock: self.raw[d["id"]] = raw; d.update(status="done", result=result, seconds=round(time.time() - t)); self.pace.append((time.time() - t) / max(d["pages"], 1)); self._touch(d)
+                judged = self._judged(d["file"], raw)
+                with self.lock: self.raw[d["id"]] = raw; d.update(judged, status="done", seconds=round(time.time() - t)); self.pace.append((time.time() - t) / max(d["pages"], 1)); self._touch(d)
                 self._save()
             except LinkLost as e:                                              # it waits in the queue until Kaggle answers again
                 with self.lock:
@@ -180,7 +207,7 @@ class Desk:
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]),
-                        reviews=tally(merged.values()))
+                        reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), pictures=True)
     def timeline(self, day):
         with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
         return timelines(done, day)                                         # made with a person's answers where Undoc asked for one
@@ -238,9 +265,14 @@ def make_app(desk):
         return dict(message=await run_in_threadpool(desk.review, ask) if isinstance(ask, dict) else "This answer could not be read. Try again.")
     @app.get("/pdf")
     def pdf(id: str):
-        d = desk.docs.get(id); path = d.get("path") if d else None
-        if not path or not Path(path).exists(): return Response("This PDF is not on the computer that runs the page.", status_code=404, media_type="text/plain")
+        d = desk.docs.get(id); path = desk.path_of(d) if d else None
+        if not path: return Response("This PDF is not on the computer that runs the page.", status_code=404, media_type="text/plain")
         return FileResponse(path, media_type="application/pdf", headers={"Cache-Control": "no-store"})
+    @app.get("/picture")
+    def page_picture(id: str, page: int = 1):
+        variant, _, name = id.partition("/"); d = desk.docs.get(id) or desk.docs.get(f"clean/{name}"); path = desk.path_of(d) if d else None        # a bad copy can be looked at before Patram reads it
+        if not path or not 1 <= page <= d["pages"]: return Response(status_code=404)
+        return Response(picture(path, d["file"], variant, page), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
     @app.get("/undoc-results.zip")
     def results(): return Response(desk.export(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="undoc-results.zip"', "Cache-Control": "no-store"})
     return app

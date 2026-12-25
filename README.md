@@ -28,6 +28,16 @@ RBI often changes one Direction many times in a year, and some changes start mon
 
 RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc also notices when one is missing. Then the timeline is marked **Review** instead of **Accept**.
 
+## What the page shows
+
+Patram is always on the left, on blue. Undoc is always on the right, on white.
+
+- **Results:** every answer is one small box. On the left is what Patram said, in red if it is wrong. On the right is what Undoc did with it. Point at a box to see both answers, or click it to open the circular. Below that: what happened to Patram's wrong answers, the stress test, and all numbers in a table. For the 28 test circulars the page also shows the first result, with version 1 of the checks.
+- **Circulars:** one circular at a time. You see the page as Patram saw it, every answer from Patram, and what Undoc decided, with the reason and the sentence that proves it.
+- **Rule timeline:** which version of a rule applies on a given day. Drag the line to another day.
+
+"Right" and "Wrong" come from our answer key. A circular that is not in the key only gets Accept, Review and Abstain.
+
 ## A person settles the reviews
 
 Every answer in **Review** has buttons:
@@ -36,9 +46,9 @@ Every answer in **Review** has buttons:
 - **Correct:** give the right answer. For a rule change, give the place and the kind of change, or say that it is not a change.
 - **Undo:** take the decision back.
 
-A link opens the PDF at the page where Patram read the answer.
+Click an answer, and the picture next to it turns to the page where Patram read it.
 
-Undoc's own score never changes. The evaluation gets an **After review** column that counts the person's answers separately. A wrong answer that Undoc accepted gets no buttons, because nobody is warned about it. That is why it counts as a silent error.
+Undoc's own score never changes. The person's answers are counted separately, and their boxes have a lighter colour. A wrong answer that Undoc accepted gets no buttons, because nobody is warned about it. That is why it counts as a silent error.
 
 The decisions are saved in `reviews.jsonl` in `undoc-results.zip`, and `answers.csv` and `changes.csv` show them next to Undoc's answers. Drop the ZIP in again to go on later. The timeline uses the person's answers, so a timeline that waited for a person can become **Accept**.
 
@@ -70,7 +80,7 @@ Every finished circular is saved on your computer, in `undoc-session/`. If Kaggl
 
 **On your own GPU:** install `requirements-patram.txt`, set `HF_TOKEN`, and run `python app.py --patram`.
 
-**Stress test:** after reading, click Phone photo, Old fax or Office stamp. Patram reads every circular again as that bad copy. In a new session, drop your old `undoc-results.zip` first and then the same PDFs: they are not read again, and the buttons appear at once.
+**Stress test:** after reading, open **Results** and go down to the stress test. There is one button for each bad copy: phone photo, old fax and office stamp. Patram then reads every circular again as that bad copy. In a new session, drop your old `undoc-results.zip` first and then the same PDFs: they are not read again, and the buttons appear at once.
 
 ## Results
 
@@ -198,6 +208,7 @@ python benchmark.py beat-the-giant
 ```
 python tests/test_checks.py                                  # the checks, the scores, the timeline and a person's review
 python tests/test_bridge.py                                  # the link between the page and Kaggle
+python tests/test_page.py                                    # the first result and the page pictures that the page shows
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
@@ -213,7 +224,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `patram.py` | Loads Patram and asks one question about one page |
 | `read_circular.py` | Reads one circular, and asks again only when it is needed |
 | `undoc_check.py` | The checks, version 2 |
-| `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result |
+| `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
 | `evaluate.py` | Judges and scores saved answers |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `timeline.py` | Which version of a rule applies on a given day |
