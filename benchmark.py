@@ -53,7 +53,9 @@ def record(line):
     except (KeyError, ValueError): return None
 
 if __name__ == "__main__":
-    B = Path(sys.argv[1]); sys.path.append(str(B)); import entities, scorer, task                              # its own names for banks, its scorer and its rules for titles and dates
+    B = Path(next((a for a in sys.argv[1:] if a != "version-2"), "beat-the-giant"))
+    if not (B / "scorer.py").is_file(): sys.exit(f"The benchmark is not in the folder {B}. Get it first: git clone https://github.com/BiplawSingh/beat-the-giant")
+    sys.path.append(str(B)); import entities, scorer, task                              # its own names for banks, its scorer and its rules for titles and dates
     lines = lambda p: [json.loads(l) for l in open(B / p, encoding="utf-8") if l.strip()]
     gold = {flat(r["number"]): record(r) for r in lines("data/labels/test.jsonl")}
     with open(B / "data/index.csv", encoding="utf-8") as f: issued = {flat(r["number"]): r["issue_date"] for r in csv.DictReader(f)}

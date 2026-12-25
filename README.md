@@ -1,20 +1,38 @@
 # Undoc + Patram
 
-**Which answers about an RBI circular can you trust?**
+**Patram 1.5 reads an RBI circular, Undoc checks every answer with plain rules, and a person decides only the doubtful ones.**
 
-Patram 1.5 reads the circular. Undoc then checks every answer with plain rules (no AI) and marks it:
+On 28 RBI circulars kept aside for the test, Patram alone gave **40** wrong answers without any warning. With Undoc, **9** got through. The goal was 0. [All 9 are listed below](#the-9-that-got-through), and the checks were locked before the test.
 
-- **Accept:** it passed every check.
-- **Review:** a person should look at it.
-- **Abstain:** the circular does not say.
+![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
+
+*RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.*
+
+**Repeat the scores.** You only need Python. No GPU, nothing to install:
+
+```
+python evaluate_v1.py results/test.jsonl
+```
 
 Made for Track 3, "Zero silent errors", of the Patram Innovision Hackathon.
 
-## What Patram is asked
+## How Patram reads
 
-RBI number, reference number, issue date, title, who must follow it, which document it changes, which document it replaces, when it starts, and every rule change (where, what kind, and the sentence that orders it).
+Patram 1.5 7B does all the reading, from pictures of the pages. No other AI model is used, and the text inside the PDF is never read.
 
-## What Undoc checks
+1. **The top of page 1, enlarged:** RBI number, reference number and issue date.
+2. **Every page:** the same three again, the title, who must follow it, which document it changes, which document it replaces and when it starts, with the sentences that say so.
+3. **Only when it is needed:** Patram looks for the start date again if no sentence proves it yet. If the circular changes another document, it lists every rule change: where, what kind, and the sentence that orders it. Both questions are also asked about page breaks, with the bottom of one page and the top of the next in one picture.
+
+The 28 test circulars have 83 pages. That took 274 questions and 38 minutes on Kaggle's free GPUs.
+
+## What Undoc decides
+
+- **Accept:** the answer passed every check.
+- **Review:** a person should look at it.
+- **Abstain:** the circular does not say.
+
+These are plain rules, no AI:
 
 1. **Does it fit the other circulars?** RBI numbers its circulars in order, so the number and the date must fit between 459 other circulars.
 2. **Do two readings agree?** The number, the reference and the date are read twice, from two different pictures of the page.
@@ -84,7 +102,7 @@ Every finished circular is saved on your computer, in `undoc-session/`. If Kaggl
 
 ## Results
 
-**Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, with version 1 of the checks. It stays here as it was.
+**Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, with version 1 of the checks. It stays here as it was. "Patram alone" means [Patram's first answer](#what-patram-alone-means).
 
 | | Patram alone | Patram + Undoc |
 |---|---|---|
@@ -119,6 +137,18 @@ To repeat it: `python evaluate_v1.py results/test.jsonl`
 | RBI/DOR/2026-27/207 | 10(2)(ii) is deleted | 10(2)(ii) and 10(2)(iii) are deleted | Right, but only half of the change. The other half went to review |
 
 The scorer is strict with both sides. 2 of these 9 (RBI/2026-27/77 and RBI/DOR/2026-27/207) and 7 of Patram's 40 are right answers that are written differently from the answer key. The scorer was locked too, so they stay in the count.
+
+### What "Patram alone" means
+
+Patram reads page by page, so it can give several answers to one question. "Patram alone" is the first page that gives an answer. We also tried the most common answer and the last page, on the same saved answers. Both are worse for Patram:
+
+| Wrong answers of Patram alone, without the rule changes | First page | Most common | Last page |
+|---|---|---|---|
+| Clean PDF, 28 circulars | 33 | 41 | 65 |
+| Old fax, 28 circulars | 37 | 45 | 67 |
+| Office stamp, 28 circulars | 37 | 45 | 66 |
+
+To repeat it: `python baselines.py results/test.jsonl results/stress.jsonl`
 
 ### Version 2 of the checks
 
@@ -206,7 +236,7 @@ python benchmark.py beat-the-giant
 ## Tests
 
 ```
-python tests/test_checks.py                                  # the checks, the scores, the timeline and a person's review
+python tests/test_checks.py                                  # the checks, the scores, the timeline and a person's review. Nothing to install
 python tests/test_bridge.py                                  # the link between the page and Kaggle
 python tests/test_page.py                                    # the first result and the page pictures that the page shows
 python tests/standin.py                                      # try the page without a GPU
@@ -227,6 +257,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
 | `evaluate.py` | Judges and scores saved answers |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
+| `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
 | `timeline.py` | Which version of a rule applies on a given day |
 | `review.py` | A person confirms or corrects what Undoc sent to review |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
@@ -235,6 +266,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `kaggle/` | The two notebooks. After changing a file, `python kaggle/pack.py` puts it into them |
 | `tests/` | Tests that need no GPU |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
+| `docs/` | The picture at the top of this file |
 
 ## Data and credits
 
@@ -242,3 +274,4 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 - `archive.csv` (numbers and dates of 459 circulars) comes from the `biplaw/rbi-amendment-extraction` dataset. Its labels are CC BY 4.0. The answer keys were made for this project from the text of the same circulars.
 - `benchmark.py` uses the labels (CC BY 4.0) and the scorer (MIT) of [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). They are not copied here.
 - Patram 1.5 7B is by BharatGen (Apache 2.0).
+- Our own code has the MIT licence, see `LICENSE`.

@@ -20,6 +20,12 @@ def test_first_result():
     out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "evaluate_v1.py"), str(ROOT / "results/test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
     assert re.search(r"TOTAL +186 +33 +191 +5 +23\b", out) and re.search(r"rule changes +16 +7 +17 +4 +4 +\(21 in the key\)", out), out[:900]
 
+def test_patram_alone():
+    """Patram alone is the first page that gives an answer. The other ways to pick one answer from several pages are worse for Patram."""
+    from baselines import wrong_answers
+    with open(ROOT / "results/test.jsonl", encoding="utf-8") as f: ways = wrong_answers(read_raw(f))["clean"]
+    assert {w: sum(by.values()) for w, by in ways.items()} == {"first page": 33, "most common": 41, "last page": 65}, ways
+
 def test_locked_files():
     """The files in LOCKED.md must be exactly as they were when they were locked."""
     import hashlib
