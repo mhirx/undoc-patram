@@ -62,6 +62,8 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 **On your own GPU:** install `requirements-patram.txt`, set `HF_TOKEN`, and run `python app.py --patram`.
 
+**Stress test:** after reading, click Phone photo, Old fax or Office stamp. Patram reads every circular again as that bad copy. In a new session, drop your old `undoc-results.zip` first and then the same PDFs: they are not read again, and the buttons appear at once.
+
 ## Results
 
 **Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, with version 1 of the checks. It stays here as it was.

@@ -60,11 +60,15 @@ class Desk:
         if not data[:1024].lstrip().startswith(b"%PDF"): return [f"{name} is not a real PDF. Download it again from the RBI site."]
         with self.lock:
             old = self.docs.get(f"clean/{ident(name)}")
-            if old and old["status"] != "failed" and (old["result"] or old.get("path")): return [f"{name} is already here."]
+            if old and old["status"] != "failed" and old.get("path"): return [f"{name} is already here."]
         path = self.folder / "pdf" / (stem(name) + ".pdf"); path.write_bytes(data)
         try: pages = page_count(path)
         except Exception: return [f"{name} could not be opened. It may be damaged or locked with a password."]
-        with self.lock: self._put(name, "clean", status="waiting", pages=pages, path=str(path), result=None)
+        with self.lock:
+            old = self.docs.get(f"clean/{ident(name)}")
+            if old and old["status"] == "done" and old["result"]:                # its saved answers are here: keep the PDF only for the stress test
+                old["path"] = str(path); self._touch(old); return [f"{name} was read before, so it is not read again. It is ready for the stress test."]
+            self._put(name, "clean", status="waiting", pages=pages, path=str(path), result=None)
         return []
     def count(self): return sum(d["variant"] == "clean" and d["status"] in ("waiting", "reading", "done") for d in list(self.docs.values()))
     def again(self, variant):
