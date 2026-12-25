@@ -129,6 +129,8 @@ def test_exact_words():
                       (text + "\n4. These Directions shall come into force with immediate effect.", None, "more than the new wording"), ("Another beginning of the wording, 49.", None, "begins with other words"), ("", None, "found no new wording"), (text, "", "only one of the two")):
         status, _, reason = verdict(a, b); assert status == REVIEW and why in reason, (why, reason)
     assert "no clear end" in verdict(copy(text, None), copy(text))[2] and "goes on for more" in verdict(copy(text, "end of page"), copy(text, "end of page"))[2] and verdict(copy(text, "end of page", last=True), copy(text, "end of page", last=True))[0] == ACCEPT
+    from wording import page_ends
+    assert all(map(page_ends, ("", "2", "- 3 -", "end of page", "End of the page."))) and not any(map(page_ends, (None, "4.", "4. These Directions", "Yours faithfully")))
     assert "could not be read" in verdict(copy(text), copy(text, broken=True))[2] and "does not name this place" in verdict(text, proven=False)[2]
     assert "every paragraph" in verdict("44. One.\n45. Two.\n47. Four.".replace("47", "46"), where="paragraphs 44-47", begins=[])[2]
     swap = dict(quote="In paragraph 134, the words “Table DF 4” shall be substituted with “Table CRD”.", begins=[]); assert verdict("Table CRD", **swap)[0] == ACCEPT and "the old words" in verdict("Table DF 4", **swap)[2]

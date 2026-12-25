@@ -53,7 +53,9 @@ def parse(answer):
     body = m.group(1); end = re.search(r'"\s*,\s*"then"\s*:\s*"(.*?)"?\s*\}?\s*(?:```)?\s*$', body, re.S)
     clean = lambda s: s.replace('\\n', "\n").replace('\\"', '"').strip()
     return (clean(body[:end.start()]), clean(end.group(1))) if end else (clean(re.sub(r'"?\s*\}?\s*(?:```)?\s*$', "", body)), None)
-def page_ends(then): return bool(then) and bool(re.search(r"(?i)^\W*(?:the\s+)?(?:end of (?:the |this )?page|page ends)", then))
+def page_ends(then):
+    """Does the copy stop at the bottom of the page? Also when Patram names nothing, or only the page number, as what comes next: then the next page is asked."""
+    return then is not None and bool(re.fullmatch(r"[\s–-]*\d{0,3}[\s–-]*", then) or re.search(r"(?i)^\W*(?:the\s+)?(?:end of (?:the |this )?page|page ends)", then))
 
 # ---------- which sentences order new wording? ----------
 PIECE = re.compile(r"(?i)\b(tables?|notes?|proviso|explanation|formula|heading|words?)\b(?:\s*[-–]?\s*(\(\w+\)|\d+[a-z]?\b|[ivx]+\b))?")
