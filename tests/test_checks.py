@@ -21,6 +21,12 @@ def test_first_result():
     out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "evaluate_v1.py"), str(ROOT / "results/test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
     assert re.search(r"TOTAL +186 +33 +191 +5 +23\b", out) and re.search(r"rule changes +16 +7 +17 +4 +4 +\(21 in the key\)", out), out[:900]
 
+def test_stress_test():
+    """The same for the bad copies: phone photo, old fax and office stamp."""
+    out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "evaluate_v1.py"), str(ROOT / "results/stress.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    got = {n: [tuple(map(int, re.search(rf"\n{n}: 28 circulars, 219 answers.*?\n{row} +(\d+) +(\d+) +(\d+) +(\d+) +(\d+)", out, re.S).groups())) for row in ("TOTAL", "rule changes")] for n in ("Phone photo", "Old fax", "Office stamp")}
+    assert got == {"Phone photo": [(181, 38, 187, 7, 25), (15, 8, 14, 5, 5)], "Old fax": [(182, 37, 188, 8, 23), (18, 5, 18, 2, 2)], "Office stamp": [(182, 37, 187, 6, 26), (15, 8, 16, 5, 3)]}, got
+
 def test_patram_alone():
     """Patram alone is the first page that gives an answer. The other ways to pick one answer from several pages are worse for Patram."""
     from baselines import wrong_answers

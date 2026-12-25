@@ -2,7 +2,7 @@
 
 **Patram reads RBI circulars. Undoc makes sure no wrong answer gets through without a warning, and shows which version of a rule applies today.**
 
-Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 December 2026, 11:59 PM.
+Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 December 2026, 11:59 PM. **We submit today, Friday 25 December.**
 
 ## We are done when
 
@@ -10,18 +10,18 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 |---|---|---|---|
 | 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks is locked. Its fair test is the 12 new circulars of target 5 |
 | 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice) |
-| 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | **Missed:** old fax 10, office stamp 11 (Patram alone: 42 and 45). No wrong number or date got through. Phone photo: only 4 of 28 circulars read, to finish |
+| 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | **Missed:** phone photo 12, old fax 10, office stamp 11 (Patram alone: 46, 42 and 45). No wrong number or date got through |
 | 4 | A score on a public benchmark | beat-the-giant: RBI circulars, with answers written by someone else | **Done, on a part of it:** 28 of its 101 test documents, because 71 others helped to write the checks. Silent errors: Patram alone 33, with Undoc 8. The best GPT there: 3 |
-| 5 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | Page is built (`timeline.py`). Patram still has to read the 13 PDFs |
-| 6 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | To do |
+| 5 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | Page is built (`timeline.py`), and so is its score (`timeline_score.py`). Patram has read 1 of the 13 PDFs, the other 12 must be downloaded by hand |
+| 6 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | Write-up and repo are ready, except for the result of target 5. The video is to do |
 
-## Plan
+## Plan for today
 
-- **Thu 24 Dec:** result for the 28 circulars, then the stress test.
-- **Fri 25 Dec:** rule timeline in the page, then the receipts.
-- **Sat 26 Dec:** public repo and write-up.
-- **Sun 27 Dec:** video. A friend from a bank tries the page for 5 minutes.
-- **Mon 28 Dec:** final check. Submit by 6 PM, not at midnight.
+1. Patram reads the 12 other circulars on the capital rule. Score them once with version 2.
+2. Put that result into `README.md`, the write-up and the video text.
+3. Publish the repo.
+4. Record the video.
+5. Submit.
 
 ## Rules for anyone working on this code, including AI assistants
 

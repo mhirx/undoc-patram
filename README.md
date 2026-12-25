@@ -145,6 +145,7 @@ Patram reads page by page, so it can give several answers to one question. "Patr
 | Wrong answers of Patram alone, without the rule changes | First page | Most common | Last page |
 |---|---|---|---|
 | Clean PDF, 28 circulars | 33 | 41 | 65 |
+| Phone photo, 28 circulars | 38 | 46 | 69 |
 | Old fax, 28 circulars | 37 | 45 | 67 |
 | Office stamp, 28 circulars | 37 | 45 | 66 |
 
@@ -174,18 +175,31 @@ To repeat it: `python evaluate.py results/test.jsonl`
 
 ### Stress test: bad copies of the same 28 circulars
 
-Patram read the 28 circulars again as an old fax and with an office stamp, in the same session and with the same copy of the code. The checks are version 1, locked before the test.
+Patram read the 28 circulars again as a phone photo, as an old fax and with an office stamp. The checks are version 1, locked before the test.
 
-| Copy | Circulars | Silent errors, Patram alone | Silent errors, Patram + Undoc | Sent to a person |
-|---|---|---|---|---|
-| Clean PDF | 28 | 40 | 9 | 27 |
-| Old fax | 28 | 42 | 10 | 25 |
-| Office stamp | 28 | 45 | 11 | 29 |
-| Phone photo | 4 of 28 | 5 | 1 | 5 |
+| Copy | Silent errors, Patram alone | Silent errors, Patram + Undoc | Sent to a person |
+|---|---|---|---|
+| Clean PDF | 40 | 9 | 27 |
+| Phone photo | 46 | 12 | 30 |
+| Old fax | 42 | 10 | 25 |
+| Office stamp | 45 | 11 | 29 |
 
-A silent error is a wrong answer or a wrong rule change that nobody is warned about. The bad copies made Patram a little worse. No wrong number, date or start date got through on any copy. The new silent errors are the same weak spots as on the clean copy: which document a circular changes or replaces, who must follow it, and rule changes. The phone photo run stopped after 4 circulars, so it is not finished.
+A silent error is a wrong answer or a wrong rule change that nobody is warned about. The bad copies made Patram a little worse. No wrong number, date or start date got through on any copy.
 
-With version 2 (not a fair test on these 28): old fax 6, office stamp 4, phone photo 0 of 4.
+Most of the mistakes that got through are the same as on the clean PDF: 8 on the phone photo, 7 on the old fax and 9 with the office stamp. These are the others:
+
+| Circular | Copy | Undoc accepted | Correct answer |
+|---|---|---|---|
+| RBI/2026-2027/231 | Photo, fax | It is for "all NBFCs, excluding Mortgage Guarantee Companies" and others | It is for Housing Finance Companies |
+| RBI/DOR/2025-26/139 | Photo, stamp | It is for "Banks" | It is for Non-Operative Financial Holding Companies |
+| RBI/DOR/2026-27/208 | Photo, stamp | Paragraph 4(2) is replaced | Paragraph 37(7) is replaced. 4(2) is the number of the order itself |
+| RBI/2026-27/07 | Fax | It replaces Circular No. 23 of 2022 | It replaces Circular No. 01 of 2025 |
+| RBI/2026-27/10 | Fax | The right document, with a few extra words | The scorer does not allow the extra words |
+| RBI/2025-26/264 | Photo | Lead Banks, with "Chairman / Managing Director" in front | The scorer does not allow the extra words |
+
+The fax, the stamp and the first 4 phone photos were read on 24 December, with the same copy of the code as the clean PDFs. The other 24 phone photos were read on 25 December, with the locked code. The questions were the same.
+
+With version 2 (not a fair test on these 28): phone photo 6, old fax 6, office stamp 4.
 
 To repeat it: `python evaluate_v1.py results/test.jsonl results/stress.jsonl`
 
