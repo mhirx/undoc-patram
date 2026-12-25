@@ -1,0 +1,125 @@
+"""The link between the page and Patram: Patram runs on Kaggle, the page runs on your own computer.
+
+On Kaggle (kaggle/undoc-model.ipynb), Reader reads one PDF after the other and keeps the answers until the page has fetched them.
+On your computer, Far sends a PDF and asks every 2 seconds how far it is. No request takes long, so a short break in the connection does no harm.
+The link holds a secret key. Without it, nobody can use Patram.
+"""
+import hashlib, secrets, tempfile, threading, time
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+import requests, uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse
+from damage import DAMAGE
+from read_circular import pdf_pages, read_circular
+
+HERE, LIMIT_MB = Path(__file__).parent, 60
+READING = ("prompts.py", "read_circular.py", "damage.py", "undoc_check.py")            # these decide what Patram sees and what it is asked
+def prints(): return {f: hashlib.sha256((HERE / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in READING}
+def read_pdf(path, name, variant, ask, say):
+    """Patram's raw answers for one circular, read as it is or as a bad copy. The name decides the damage, so the same page always gets the same damage."""
+    pages = pdf_pages(path)
+    if variant in DAMAGE: pages = [DAMAGE[variant](p, name, i) for i, p in enumerate(pages, 1)]
+    return read_circular(pages, ask, say)
+def run(page, port):
+    """Starts a web page or the reader in the background."""
+    server = uvicorn.Server(uvicorn.Config(page, host="127.0.0.1", port=port, log_level="error")); threading.Thread(target=server.run, daemon=True).start()
+    for _ in range(100):
+        if server.started: return
+        time.sleep(0.1)
+    raise RuntimeError(f"Port {port} is in use or did not start. Stop the other program that uses it, or restart, and run again.")
+
+# ---------- on Kaggle ----------
+class Reader:
+    """One worker, because Patram can only read one page at a time."""
+    def __init__(self):
+        self.key, self.docs, self.lock, self.ask, self.patram, self.note = secrets.token_urlsafe(16), {}, threading.Lock(), None, "loading", ""
+        self.folder = Path(tempfile.mkdtemp(prefix="undoc-")); threading.Thread(target=self._work, daemon=True).start()
+    def add(self, name, variant, data):
+        """The same PDF sent twice is read once, so the page can send it again when it got no reply."""
+        id = hashlib.sha256(f"{name}|{variant}|".encode() + data).hexdigest()[:24]
+        with self.lock:
+            if id not in self.docs or self.docs[id]["status"] == "failed":
+                (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name=name, variant=variant, status="waiting", step="waiting", raw=None, error="")
+        return id
+    def _work(self):
+        while True:
+            d = next((d for d in list(self.docs.values()) if d["status"] == "waiting"), None) if self.ask else None
+            if not d: time.sleep(0.2); continue
+            d["status"] = "reading"; path = self.folder / f"{d['id']}.pdf"
+            try: d["raw"] = read_pdf(path, d["name"], d["variant"], self.ask, lambda m: d.update(step=m)); d["status"] = "done"
+            except Exception as e: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300])
+            path.unlink(missing_ok=True)
+
+def make_reader_app(reader):
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    def check(request):
+        if not secrets.compare_digest(request.headers.get("X-Undoc-Key", "").encode(), reader.key.encode()): raise HTTPException(403)
+    @app.get("/", response_class=PlainTextResponse)
+    def hint(): return "This is Patram for Undoc. Do not open this link: copy all of it and paste it into the Undoc page on your computer."
+    @app.get("/state")
+    def state(): return dict(ok=True)                                                  # link.py asks this to see whether the address works
+    @app.get("/hello")
+    def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints())
+    @app.post("/docs")
+    async def add(request: Request, name: str, variant: str):
+        check(request); data = await request.body()
+        if len(data) > LIMIT_MB * 1e6 or not data[:1024].lstrip().startswith(b"%PDF") or variant not in {"clean", *DAMAGE}: raise HTTPException(400)
+        return dict(id=reader.add(name[:200], variant, data))
+    @app.get("/docs/{id}")
+    def look(request: Request, id: str): check(request); d = reader.docs.get(id); return {k: d[k] for k in ("status", "step", "raw", "error")} if d else dict(status="unknown")
+    return app
+
+def serve(port=7870):
+    """Starts the Kaggle side. Its address and its key together are the link for the page."""
+    reader = Reader(); reader.page = make_reader_app(reader); run(reader.page, port); return reader
+
+def load_patram(desk, token):
+    """For a page or a reader on the same computer as Patram."""
+    desk.patram = "loading"
+    try: import patram; patram.load(token); desk.ask, desk.patram = patram.ask, "ready"
+    except Exception as e: desk.patram, desk.note = "failed", f"{type(e).__name__}: {str(e)[:300]}"; raise
+
+def keep_running(desk):
+    """Keeps the Kaggle session busy, so it does not stop while Patram is reading. Shows one line per finished circular."""
+    shown, last = 0, time.time()
+    while True:
+        done = sum(d["status"] in ("done", "failed") for d in list(desk.docs.values())); total = len(desk.docs)
+        if done != shown or time.time() - last > 240: print(time.strftime("%H:%M"), f"{done} of {total} read" if total else "waiting for your files", flush=True); shown, last = done, time.time()
+        time.sleep(5)
+
+# ---------- on your computer ----------
+class LinkLost(Exception): """Patram on Kaggle does not answer."""
+
+class Far:
+    """Patram behind the link from Kaggle."""
+    def __init__(self, link):
+        self.replaced = False; u = urlsplit(link.strip()); self.key = parse_qs(u.query).get("key", [""])[0]; self.base = f"{u.scheme}://{u.netloc}{u.path.rstrip('/')}/"
+        if not (u.scheme == "https" or u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost")) or not u.netloc or not self.key:
+            raise ValueError("This is not the link from Kaggle. Copy all of it, also the part after key=.")
+    def _send(self, how, what, wait, **more):
+        """One short request. If the connection is broken, it tries again for as long as wait says (in seconds)."""
+        end = time.time() + wait
+        while True:
+            try:
+                r = requests.request(how, self.base + what, headers={"X-Undoc-Key": self.key}, timeout=(10, 300 if how == "POST" else 20), **more)
+                if r.status_code == 200: return r.json()
+                if r.status_code == 403: raise LinkLost("Kaggle does not accept the key in this link. Copy the newest link.")
+                if r.status_code == 400: raise RuntimeError("Kaggle could not use this PDF.")
+            except (requests.RequestException, ValueError): pass
+            if self.replaced or time.time() >= end: raise LinkLost("Kaggle does not answer. Is the notebook still running?")
+            time.sleep(3)
+    def hello(self):
+        """Is Patram loading, ready or failed? ValueError: the notebook has other questions or reading steps than this page."""
+        r = self._send("GET", "hello", 0)
+        if r["prints"] != prints(): raise ValueError("The notebook on Kaggle is another version than this page. Import the newest undoc-model.ipynb and run it again.")
+        return r["patram"], r["note"]
+    def read(self, path, name, variant, say):
+        """Sends one PDF and waits for its answers. After a break it goes on where it was, because Kaggle keeps them."""
+        data, id = Path(path).read_bytes(), None
+        while True:
+            r = self._send("GET", f"docs/{id}", 90) if id else dict(status="unknown")
+            if r["status"] == "unknown": id = self._send("POST", "docs", 90, params=dict(name=name, variant=variant), data=data)["id"]; continue
+            if r["status"] == "done": return r["raw"]
+            if r["status"] == "failed": raise RuntimeError(r["error"])
+            say(r["step"]); time.sleep(2)

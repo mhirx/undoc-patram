@@ -1,18 +1,20 @@
 """Undoc: drop in RBI circulars, let Patram read them, and see which answers can be trusted.
 
-python app.py                                 the page only: open saved results, no GPU needed
-python app.py --patram                        with Patram (needs a GPU and HF_TOKEN)
-python app.py results/practice.jsonl          start with saved results
+python app.py                                 the page. Paste the link from kaggle/undoc-model.ipynb into it, and Patram reads on Kaggle
+python app.py --open                          the same, and opens it in the browser
+python app.py results/practice.jsonl          start with saved results, no GPU needed
+python app.py --patram                        with Patram on this computer (needs a GPU and HF_TOKEN)
 """
-import csv, io, json, os, re, secrets, sys, threading, time, zipfile
+import csv, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
 from pathlib import Path
-import uvicorn
+from urllib.parse import urlsplit
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
+from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
-from read_circular import page_count, pdf_pages, read_circular
+from read_circular import page_count
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import timelines
 from undoc_check import FIELDS, REVIEW
@@ -24,14 +26,38 @@ LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference
 class Desk:
     """All circulars of this session. One worker reads them one by one, whether or not the page is open."""
     def __init__(self, folder):
-        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.review_file = self.folder / "raw_answers.jsonl", self.folder / "reviews.jsonl"
+        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.review_file, self.link_file = self.folder / "raw_answers.jsonl", self.folder / "reviews.jsonl", self.folder / "link.txt"
         self.judge, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), threading.RLock(), {}, {}, 0, {}
-        self.ask, self.patram, self.note, self.step, self.pace, self.boot = None, "absent", "", "", [], secrets.token_hex(4)
+        self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():
             try: self.open_reviews(self.review_file.read_text(encoding="utf-8").splitlines())
             except (ValueError, KeyError, TypeError): print("The saved reviews could not be read, so the page starts without them.")
-        threading.Thread(target=self._work, daemon=True).start()
+        for path in sorted((self.folder / "pdf").glob("*.pdf")): self.add(path.name, path.read_bytes())      # PDFs from before: ready for the stress test, or still to be read
+        threading.Thread(target=self._work, daemon=True).start(); threading.Thread(target=self._watch, daemon=True).start()
+
+    # ---------- Patram on Kaggle ----------
+    def connect(self, address):
+        """Links this page to Patram on Kaggle. Returns "" or what is wrong, in words the page can show."""
+        try: far = Far(address); patram, note = far.hello()
+        except (ValueError, LinkLost) as e: return str(e)
+        with self.lock:
+            if self.far: self.far.replaced = True                              # stop trying the old link
+            self.far, self.patram, self.note = far, patram, note
+        self.link_file.write_text(address.strip(), encoding="utf-8"); return ""
+    def _watch(self):
+        """Every few seconds: is Patram on Kaggle loading, ready or gone? If it answers again, reading goes on by itself."""
+        missed = 9
+        if self.link_file.exists():                                            # the link from last time: that notebook may still be running
+            try: self.far, self.patram, self.note = Far(self.link_file.read_text(encoding="utf-8")), "lost", "Trying the link from last time."
+            except ValueError: pass
+        while True:
+            far = self.far
+            if not far: time.sleep(1); continue
+            try: (patram, note), missed = far.hello(), 0
+            except (ValueError, LinkLost) as e: patram, note, missed = "lost", str(e), missed + 1
+            if self.far is far and (missed == 0 or missed > 3): self.patram, self.note = patram, note
+            time.sleep(4)
 
     # ---------- adding files ----------
     def _touch(self, d): self.rev += 1; d["rev"] = self.rev
@@ -122,18 +148,21 @@ class Desk:
     # ---------- reading ----------
     def _work(self):
         while True:
-            with self.lock: d = next((d for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "waiting"), None) if self.ask else None
+            with self.lock: d = next((d for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "waiting"), None) if self.ask or self.far and self.patram == "ready" else None
             if not d: time.sleep(0.5); continue
             with self.lock: d["status"] = "reading"; self._touch(d)
             t = time.time()
             try:
-                pages = pdf_pages(d["path"])
-                if d["variant"] in DAMAGE: pages = [DAMAGE[d["variant"]](p, stem(d["file"]), i) for i, p in enumerate(pages, 1)]
-                raw = [dict(a, file=d["file"], variant=d["variant"]) for a in read_circular(pages, self.ask, lambda m: setattr(self, "step", m))]
+                what, say, far = (d["path"], stem(d["file"]), d["variant"]), lambda m: setattr(self, "step", m), self.far
+                raw = [dict(a, file=d["file"], variant=d["variant"]) for a in (far.read(*what, say) if far else read_pdf(*what, self.ask, say))]
                 if all(a["answer"].startswith("ERROR") for a in raw): raise RuntimeError(raw[0]["answer"])
                 result = look_up(self.judge(d["file"], raw), raw)
-                with self.lock: self.raw[d["id"]] = raw; d.update(status="done", result=result, seconds=round(time.time() - t)); self.pace.append((time.time() - t) / len(pages)); self._touch(d)
+                with self.lock: self.raw[d["id"]] = raw; d.update(status="done", result=result, seconds=round(time.time() - t)); self.pace.append((time.time() - t) / max(d["pages"], 1)); self._touch(d)
                 self._save()
+            except LinkLost as e:                                              # it waits in the queue until Kaggle answers again
+                with self.lock:
+                    d["status"] = "waiting"; self._touch(d)
+                    if self.far is far: self.patram, self.note = "lost", str(e)
             except Exception as e:
                 with self.lock: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300]); self._touch(d)
             self.step = ""
@@ -148,7 +177,7 @@ class Desk:
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
             merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
             show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
-            return dict(boot=self.boot, rev=self.rev, patram=self.patram, note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
+            return dict(boot=self.boot, rev=self.rev, patram=self.patram, far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]),
                         reviews=tally(merged.values()))
@@ -196,6 +225,11 @@ def make_app(desk):
     def again(variant: str): return dict(added=desk.again(variant) if variant in DAMAGE else 0)
     @app.post("/stop")
     def stop(): desk.stop(); return dict(ok=True)
+    @app.post("/connect")
+    async def connect(request: Request):
+        origin, body = request.headers.get("origin"), await request.body()
+        if origin and urlsplit(origin).netloc != request.headers.get("host"): return Response(status_code=403)              # only this page may choose where the PDFs go
+        return dict(message=await run_in_threadpool(desk.connect, body[:2000].decode("utf-8", "replace")))
     @app.post("/review")
     async def review(request: Request):
         body = await request.body()
@@ -213,28 +247,11 @@ def make_app(desk):
 
 def start(folder="undoc-session", port=7860):
     """Starts the page in the background and returns the desk."""
-    desk = Desk(folder); desk.page = make_app(desk); server = uvicorn.Server(uvicorn.Config(desk.page, host="127.0.0.1", port=port, log_level="error"))
-    threading.Thread(target=server.run, daemon=True).start()
-    for _ in range(100):
-        if server.started: return desk
-        time.sleep(0.1)
-    raise RuntimeError(f"The page did not start on port {port}. Restart the session and run again.")
-
-def load_patram(desk, token):
-    desk.patram = "loading"
-    try: import patram; patram.load(token); desk.ask, desk.patram = patram.ask, "ready"
-    except Exception as e: desk.patram, desk.note = "failed", f"{type(e).__name__}: {str(e)[:300]}"; raise
-
-def keep_running(desk):
-    """Keeps the Kaggle session busy, so it does not stop while Patram is reading. Shows one line per finished circular."""
-    shown, last = 0, time.time()
-    while True:
-        done = sum(d["status"] in ("done", "failed") for d in list(desk.docs.values())); total = len(desk.docs)
-        if done != shown or time.time() - last > 240: print(time.strftime("%H:%M"), f"{done} of {total} read" if total else "waiting for your files", flush=True); shown, last = done, time.time()
-        time.sleep(5)
+    desk = Desk(folder); desk.page = make_app(desk); run(desk.page, port); return desk
 
 if __name__ == "__main__":
-    desk = start(); print("Open http://127.0.0.1:7860")
-    for path in [a for a in sys.argv[1:] if not a.startswith("--")]: print(*desk.add(Path(path).name if path.endswith((".zip", ".pdf")) else "raw_answers.jsonl", Path(path).read_bytes()))
+    desk = start(HERE / "undoc-session"); print("Undoc is running. Open http://127.0.0.1:7860\nClose this window to stop it.", flush=True)
+    for path in [a for a in sys.argv[1:] if not a.startswith("--")]: print(*desk.add(Path(path).name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", Path(path).read_bytes()), sep="\n", flush=True)
+    if "--open" in sys.argv: webbrowser.open("http://127.0.0.1:7860")
     if "--patram" in sys.argv: load_patram(desk, os.environ["HF_TOKEN"])
     while True: time.sleep(60)

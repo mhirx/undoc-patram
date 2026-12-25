@@ -2,6 +2,7 @@
 
 python tests/standin.py            then open http://127.0.0.1:7861 and drop in PDFs from the folder it prints
 python tests/standin.py perfect    the stand-in makes no mistakes
+python tests/standin.py model      plays only the Kaggle side: paste the link it prints into the page of python app.py
 """
 import json, sys, tempfile, time
 from collections import defaultdict
@@ -9,7 +10,7 @@ from datetime import date
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import app
+import app, bridge
 from evaluate import table
 from prompts import PROMPTS
 
@@ -46,6 +47,10 @@ def ask(im, prompt, limit):
     return json.dumps(d, ensure_ascii=False)
 
 if __name__ == "__main__":
-    folder = Path(tempfile.mkdtemp(prefix="undoc-standin-")); make_pdfs(folder); desk = app.start(folder / "session", 7861); desk.ask, desk.patram = ask, "ready"
+    folder = Path(tempfile.mkdtemp(prefix="undoc-standin-")); make_pdfs(folder)
+    if "model" in sys.argv:
+        reader = bridge.serve(); reader.ask, reader.patram = ask, "ready"; print(f"Paste this link into the page: http://127.0.0.1:7870/?key={reader.key}\nand drop in PDFs from: {folder}", flush=True)
+        while True: time.sleep(60)
+    desk = app.start(folder / "session", 7861); desk.ask, desk.patram = ask, "ready"
     print("Open http://127.0.0.1:7861 and drop in PDFs from:", folder)
     while True: time.sleep(60)

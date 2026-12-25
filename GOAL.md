@@ -35,7 +35,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 ## Where things are
 
-- `app.py`, `page.html`: the page where you drop circulars
+- `app.py`, `page.html`: the page where you drop circulars. Start it with `start.cmd`
+- `bridge.py`: links the page on this computer to Patram on Kaggle (`kaggle/undoc-model.ipynb`)
 - `read_circular.py`, `prompts.py`, `patram.py`: reading with Patram (on Kaggle)
 - `undoc_check.py`: the checks (version 2). `undoc_check_v1.py`: version 1
 - `timeline.py`: which version of a rule applies on a given day

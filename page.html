@@ -91,6 +91,7 @@ input[type=date] { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-
 .settle { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .65rem; } .settle button { padding: .4rem .8rem; }
 .settle input[type=text], .settle select { font: 400 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 3px; padding: .45rem .6rem; }
 .settle input[type=text] { flex: 1 1 18rem; min-width: 0; }
+#linker { background: var(--paper); border: 1.5px solid var(--stamp); border-radius: 3px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; } #linker h2 { font-size: 1.35rem; } #linker .settle input { flex-basis: 24rem; }
 .settle .undo { padding-inline: .4rem; margin-left: -.4rem; } .why:empty { display: none; } .item a { color: var(--stamp); font-weight: 600; }
 [hidden] { display: none !important; }
 #tip { position: fixed; background: var(--ink); color: #fff; padding: .35rem .6rem; border-radius: 3px; pointer-events: none; z-index: 5; max-width: 18rem; }
@@ -109,10 +110,12 @@ input[type=date] { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-
   </div></header>
 
   <section class="row"><div class="m"><p class="count" id="files"></p></div><div class="c">
+    <form id="linker" hidden><h2 id="linkhead"></h2><p class="soft" id="linktext"></p>
+      <div class="settle"><input type="text" id="address" placeholder="https://…trycloudflare.com/?key=…" aria-label="Link from Kaggle" autocomplete="off" spellcheck="false"><button class="main" id="connect">Connect</button></div><p class="why note" id="linknote" role="status"></p></form>
     <div id="tray"><div><h2>Drop your circulars here</h2><p class="soft">PDFs or one ZIP, as many as you want. Reading starts by itself.</p></div>
       <button class="main" id="choose">Choose files</button><input type="file" id="picker" multiple accept=".pdf,.zip,.jsonl" hidden></div>
     <div id="messages" role="status"></div>
-    <div id="lost" hidden><b>The connection to Kaggle is lost.</b> Check that the Kaggle tab is still open and running. Everything read so far is kept in this page: <button class="plain" id="rescue">Download results</button></div>
+    <div id="lost" hidden><span id="losttext"><b>The connection to Kaggle is lost.</b> Check that the Kaggle tab is still open and running.</span> Everything read so far is kept in this page: <button class="plain" id="rescue">Download results</button></div>
   </div></section>
 
   <section class="row" id="progress" hidden><div class="m"><p class="count" id="done"></p></div><div class="c">
@@ -144,6 +147,8 @@ const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', '
 const nice = v => /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTH[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}` : v;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const slipped = x => x.ok === false && x.status !== 'review';
+const HERE = ['127.0.0.1', 'localhost'].includes(location.hostname);                        // the page runs on this computer, so every answer is already saved here
+if (HERE) $('losttext').innerHTML = '<b>Undoc has stopped on this computer.</b> Start it again, then reload this page.';
 
 /* ---------- state ---------- */
 let S = null, docs = new Map(), rev = 0, boot = '', filter = 'all', zip = null, busy = false, drawn = '', uploads = 0, asked = 0, latest = 0;
@@ -153,7 +158,7 @@ async function load() {
   if (s.boot !== boot) { if (docs.size && !s.docs.length) { $('lost').hidden = false; return false; } docs = new Map(); built = new Map(); }
   $('lost').hidden = true; S = s; boot = s.boot; rev = s.rev; for (const d of s.docs) docs.set(d.id, d); for (const id of [...docs.keys()]) if (!s.ids.includes(id)) docs.delete(id);
   const finished = s.docs.some(d => d.status === 'done'), working = !!(s.now || s.waiting && s.patram === 'ready');
-  draw(); if (finished) await keep(); if (busy && !working && !uploads && zip) save(); busy = working; return true;
+  draw(); if (finished) await keep(); if (busy && !working && !uploads && zip && !HERE) save(); busy = working; return true;
 }
 async function poll() {
   let wait = 3000;
@@ -166,13 +171,15 @@ function save() { if (!zip) return; const a = h('a', { href: URL.createObjectURL
 /* ---------- drawing ---------- */
 function draw() {
   const all = [...docs.values()].sort((a, b) => a.order - b.order), done = all.filter(d => d.status === 'done'), total = all.length;
-  const P = { ready: 'Patram is ready', loading: 'Patram is loading, about 8 minutes', failed: 'Patram did not load', absent: 'Patram is not running here' };
-  $('patram').textContent = P[S.patram]; $('patram').className = S.patram; $('patram').title = S.note || '';
+  const on = S.far ? ' on Kaggle' : '', P = { ready: `Patram is ready${on}`, loading: `Patram is loading${on}, about 8 minutes`, failed: `Patram did not load${on}`, absent: 'Patram is not connected', lost: 'No answer from Kaggle' };
+  $('patram').textContent = P[S.patram]; $('patram').className = S.patram === 'lost' ? 'failed' : S.patram; $('patram').title = S.note || '';
+  $('linker').hidden = !['absent', 'lost', 'failed'].includes(S.patram); $('linkhead').textContent = S.patram === 'absent' ? 'Connect Patram' : P[S.patram];
+  $('linktext').textContent = S.patram === 'absent' ? 'Patram runs on Kaggle. Start the notebook undoc-model.ipynb there, copy the link it shows, and paste it here.' : `${S.note ? S.note + ' ' : ''}${S.patram === 'lost' ? 'This page keeps trying. ' : ''}If you started the notebook again, paste its new link here.`;
   $('files').textContent = total ? many(new Set(all.map(d => d.file)).size, 'file') : '';
   const open = S.waiting + (S.now ? 1 : 0); $('progress').hidden = !open; $('done').textContent = `${total - open}/${total}`; $('bar').max = total || 1; $('bar').value = total - open; $('stop').hidden = !S.waiting; $('stop').textContent = S.now ? 'Stop after this one' : 'Clear the list';
   const now = S.now && docs.get(S.now.id);
   $('doing').textContent = !open ? '' : S.now ? `${now && now.variant !== 'clean' ? S.conditions[now.variant] + ', ' : ''}${S.now.file}: ${S.now.step || 'starting'}.${S.left ? ` About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left.` : ''}`
-    : S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting, but Patram is not running.${S.note ? ' ' + S.note : ''}`;
+    : S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading ${S.patram === 'lost' ? 'goes on when Kaggle answers again' : 'starts when Patram is connected'}.`;
   const sign = JSON.stringify([S.evaluation, S.reviews, all.map(d => [d.id, d.status, d.rev]), filter, S.can_repeat]); if (sign === drawn) return; drawn = sign;
   drawEvaluation(all, done); drawCirculars(all); drawTimeline();
 }
@@ -304,6 +311,11 @@ async function send(files) {
   }
   if (good) box.prepend(h('p', {}, `${many(good, 'circular')} added.`)); uploads--; $('choose').disabled = false; $('choose').textContent = 'Choose files'; $('picker').value = '';
 }
+$('linker').onsubmit = async e => {
+  e.preventDefault(); const address = $('address').value.trim(), note = $('linknote'); if (!address) return; note.textContent = ''; $('connect').disabled = true; $('connect').textContent = 'Connecting';
+  let a; try { const r = await fetch('connect', { method: 'POST', body: address }); a = r.ok ? await r.json() : { message: 'This page did not accept the link. Reload it and try again.' }; } catch { a = { message: 'Undoc does not answer on this computer. Is it still running?' }; }
+  $('connect').disabled = false; $('connect').textContent = 'Connect'; note.textContent = a.message; if (!a.message) { $('address').value = ''; try { await load(); } catch {} }
+};
 $('choose').onclick = () => $('picker').click(); $('picker').onchange = e => send(e.target.files); $('stop').onclick = () => fetch('stop', { method: 'POST' }); $('rescue').onclick = save;
 let depth = 0; addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('over'); }); addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('over'); } });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.classList.remove('over'); send(e.dataTransfer.files); });

@@ -58,7 +58,15 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 
 ## Read new circulars with Patram
 
-**On Kaggle (free):** import `kaggle/undoc-page.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and click Run All. A link to the page appears. Drop in your PDFs.
+**The page on your computer, Patram on Kaggle (free):**
+
+1. Start the page: double-click `start.cmd` on Windows, or run `python app.py --open`.
+2. On Kaggle, import `kaggle/undoc-model.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and click Run All.
+3. The notebook shows a link. Paste it into the page and drop in your PDFs. Patram needs about 8 minutes to load.
+
+Every finished circular is saved on your computer, in `undoc-session/`. If Kaggle stops, run the notebook again and paste its new link: the page goes on where it was. The link holds a secret key, so do not share it.
+
+**Everything on Kaggle:** import `kaggle/undoc-page.ipynb` in the same way. It shows a link to the page itself.
 
 **On your own GPU:** install `requirements-patram.txt`, set `HF_TOKEN`, and run `python app.py --patram`.
 
@@ -189,6 +197,7 @@ python benchmark.py beat-the-giant
 
 ```
 python tests/test_checks.py                                  # the checks, the scores, the timeline and a person's review
+python tests/test_bridge.py                                  # the link between the page and Kaggle
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
@@ -210,7 +219,9 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `timeline.py` | Which version of a rule applies on a given day |
 | `review.py` | A person confirms or corrects what Undoc sent to review |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
-| `app.py`, `page.html`, `link.py` | The page |
+| `app.py`, `page.html`, `start.cmd` | The page, and a starter for Windows |
+| `bridge.py`, `link.py` | The link between the page on your computer and Patram on Kaggle |
+| `kaggle/` | The two notebooks. After changing a file, `python kaggle/pack.py` puts it into them |
 | `tests/` | Tests that need no GPU |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
 
