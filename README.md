@@ -124,6 +124,23 @@ To repeat it: `python evaluate.py results/test.jsonl`
 - Version 1 was locked at 15:00 and, after a bug fix, again at 16:08. Both times it lets the same 9 through. The second lock accepts one more correct rule change.
 - Patram read these 28 circulars with a copy of the code from before the lock. Its questions were the same, but it had an older rule for when to ask for the start date again. For one circular it asked again where the locked version would not. Without those 3 extra answers, the score is the same.
 
+### Stress test: bad copies of the same 28 circulars
+
+Patram read the 28 circulars again as an old fax and with an office stamp, in the same session and with the same copy of the code. The checks are version 1, locked before the test.
+
+| Copy | Circulars | Silent errors, Patram alone | Silent errors, Patram + Undoc | Sent to a person |
+|---|---|---|---|---|
+| Clean PDF | 28 | 40 | 9 | 27 |
+| Old fax | 28 | 42 | 10 | 25 |
+| Office stamp | 28 | 45 | 11 | 29 |
+| Phone photo | 4 of 28 | 5 | 1 | 5 |
+
+A silent error is a wrong answer or a wrong rule change that nobody is warned about. The bad copies made Patram a little worse. No wrong number, date or start date got through on any copy. The new silent errors are the same weak spots as on the clean copy: which document a circular changes or replaces, who must follow it, and rule changes. The phone photo run stopped after 4 circulars, so it is not finished.
+
+With version 2 (not a fair test on these 28): old fax 6, office stamp 4, phone photo 0 of 4.
+
+To repeat it: `python evaluate_v1.py results/test.jsonl results/stress.jsonl`
+
 ### Practice
 
 **9 circulars, 71 answers.** The checks were built with these, so this is not the real test.
