@@ -28,6 +28,20 @@ RBI often changes one Direction many times in a year, and some changes start mon
 
 RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc also notices when one is missing. Then the timeline is marked **Review** instead of **Accept**.
 
+## A person settles the reviews
+
+Every answer in **Review** has buttons:
+
+- **Confirm:** the answer is right.
+- **Correct:** give the right answer. For a rule change, give the place and the kind of change, or say that it is not a change.
+- **Undo:** take the decision back.
+
+A link opens the PDF at the page where Patram read the answer.
+
+Undoc's own score never changes. The evaluation gets an **After review** column that counts the person's answers separately. A wrong answer that Undoc accepted gets no buttons, because nobody is warned about it. That is why it counts as a silent error.
+
+The decisions are saved in `reviews.jsonl` in `undoc-results.zip`, and `answers.csv` and `changes.csv` show them next to Undoc's answers. Drop the ZIP in again to go on later. The timeline uses the person's answers, so a timeline that waited for a person can become **Accept**.
+
 ## See it without a GPU
 
 ```
@@ -121,7 +135,7 @@ To repeat it: `python evaluate.py results/test.jsonl`
 ## Tests
 
 ```
-python tests/test_checks.py                                  # the checks, the scores and the timeline
+python tests/test_checks.py                                  # the checks, the scores, the timeline and a person's review
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
@@ -140,6 +154,7 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result |
 | `evaluate.py` | Judges and scores saved answers |
 | `timeline.py` | Which version of a rule applies on a given day |
+| `review.py` | A person confirms or corrects what Undoc sent to review |
 | `damage.py` | Stress test: phone photo, old fax, office stamp |
 | `app.py`, `page.html`, `link.py` | The page |
 | `tests/` | Tests that need no GPU |

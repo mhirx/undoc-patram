@@ -27,7 +27,7 @@ def entry_of(d):
     f = {x["field"]: x for x in d["fields"]}; got = lambda k: f[k]["value"] if f[k]["status"] == ACCEPT else ""
     start = got("start_date"); start = d["date"] if start == "immediate" else start
     e = dict(id=d.get("id", ""), number=d["number"], title=d["title"], name=short_name(d["title"]), no=amendment_no(d["title"]), issued=d["date"], start=start, proof=f["start_date"]["quote"] if start else "",
-             early=bool(start and re.search(r"(?i)\bearlier\b", f["start_date"]["quote"])), why="" if start else f["start_date"]["reason"] or "not stated",
+             early=bool(start and re.search(r"(?i)\bearlier\b", f["start_date"]["quote"])), why="" if start else f["start_date"]["reason"] or "not stated", person=bool(start and f["start_date"].get("person")),
              replaces=[r.strip() for r in got("replaces").split(";") if r.strip()], changes=[dict(where=c["where"], action=c["action"], status=c["status"]) for c in d["changes"] if c["where"] or c["action"]])
     sure = all(f[k]["status"] == ACCEPT for k in ("rbi_number", "issue_date", "subject"))
     return e, [a.strip() for a in got("amends").split(";") if a.strip()], sure

@@ -39,4 +39,5 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 - `read_circular.py`, `prompts.py`, `patram.py`: reading with Patram (on Kaggle)
 - `undoc_check.py`: the checks (version 2). `undoc_check_v1.py`: version 1
 - `timeline.py`: which version of a rule applies on a given day
+- `review.py`: a person confirms or corrects what Undoc sent to review. Undoc's own score stays as it is
 - `evaluate.py`: the scores. Try `python evaluate.py results/practice.jsonl`. The first result: `python evaluate_v1.py results/test.jsonl`

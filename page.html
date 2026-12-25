@@ -84,6 +84,14 @@ input[type=date] { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-
 .v.accept { color: var(--good-ink); } .v.review { color: var(--ask-ink); } .v.abstain { color: var(--none-ink); } .v.wrong { color: var(--bad-ink); }
 .note { color: var(--bad-ink); font-weight: 600; }
 .fix { color: var(--good-ink); font-weight: 600; }
+/* a person settles what Undoc sent to review. Lighter steps of the same green and red: right or wrong, but decided by a person */
+.v.person { color: var(--stamp); }
+.bar .person { background: #6fbf8a; color: var(--ink); } .bar .mistake { background: #e8888e; color: var(--ink); }
+.legend .person::before { background: #6fbf8a; } .legend .mistake::before { background: #e8888e; }
+.settle { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .65rem; } .settle button { padding: .4rem .8rem; }
+.settle input[type=text], .settle select { font: 400 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 3px; padding: .45rem .6rem; }
+.settle input[type=text] { flex: 1 1 18rem; min-width: 0; }
+.settle .undo { padding-inline: .4rem; margin-left: -.4rem; } .why:empty { display: none; } .item a { color: var(--stamp); font-weight: 600; }
 [hidden] { display: none !important; }
 #tip { position: fixed; background: var(--ink); color: #fff; padding: .35rem .6rem; border-radius: 3px; pointer-events: none; z-index: 5; max-width: 18rem; }
 @media (max-width: 44rem) {
@@ -128,8 +136,9 @@ const row = (m, c, cls = '') => h('div', { class: 'row ' + cls }, h('div', { cla
 const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
 
 /* ---------- verdicts ---------- */
-const WORD = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Wrong' };
+const WORD = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Wrong', person: 'Checked by a person' };
 const ICON = { accept: 'M3 8.5l3.2 3.2L13 5', review: 'M5.4 6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2', abstain: 'M3.5 8h9', later: 'M8 2.2a5.8 5.8 0 1 0 .01 0M8 5v3.2l2 1.4', replaced: 'M3 8h9M9 5l3 3-3 3', not_issued: 'M3.5 8h9', wrong: 'M4 4l8 8M12 4l-8 8' };
+ICON.person = 'M8 7.6a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM2.9 14c.5-2.7 2.6-4.3 5.1-4.3s4.6 1.6 5.1 4.3';
 const mark = (kind, label) => { const s = h('span', { class: 'v ' + kind }); s.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[kind]}"/></svg>`; s.append(h('span', {}, label ?? WORD[kind])); if (label === undefined) s.title = WORD[kind]; return s; };
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const nice = v => /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTH[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}` : v;
@@ -137,16 +146,19 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const slipped = x => x.ok === false && x.status !== 'review';
 
 /* ---------- state ---------- */
-let S = null, docs = new Map(), rev = 0, boot = '', filter = 'all', zip = null, busy = false, drawn = '', uploads = 0;
+let S = null, docs = new Map(), rev = 0, boot = '', filter = 'all', zip = null, busy = false, drawn = '', uploads = 0, asked = 0, latest = 0;
+async function load() {
+  const mine = ++asked, r = await fetch(`state?since=${rev}&boot=${boot}`, { cache: 'no-store' }); if (!r.ok) throw 0; const s = await r.json();
+  if (mine < latest) return true; latest = mine;                                     // an older answer that arrived late
+  if (s.boot !== boot) { if (docs.size && !s.docs.length) { $('lost').hidden = false; return false; } docs = new Map(); built = new Map(); }
+  $('lost').hidden = true; S = s; boot = s.boot; rev = s.rev; for (const d of s.docs) docs.set(d.id, d); for (const id of [...docs.keys()]) if (!s.ids.includes(id)) docs.delete(id);
+  const finished = s.docs.some(d => d.status === 'done'), working = !!(s.now || s.waiting && s.patram === 'ready');
+  draw(); if (finished) await keep(); if (busy && !working && !uploads && zip) save(); busy = working; return true;
+}
 async function poll() {
-  try {
-    const r = await fetch(`state?since=${rev}&boot=${boot}`, { cache: 'no-store' }); if (!r.ok) throw 0; const s = await r.json();
-    if (s.boot !== boot) { if (docs.size && !s.docs.length) { $('lost').hidden = false; return setTimeout(poll, 4000); } docs = new Map(); }
-    $('lost').hidden = true; S = s; boot = s.boot; rev = s.rev; for (const d of s.docs) docs.set(d.id, d); for (const id of [...docs.keys()]) if (!s.ids.includes(id)) docs.delete(id);
-    const finished = s.docs.some(d => d.status === 'done'), working = !!(s.now || s.waiting && s.patram === 'ready');
-    draw(); if (finished) await keep(); if (busy && !working && !uploads && zip) save(); busy = working;
-  } catch { if (S) $('lost').hidden = false; }
-  setTimeout(poll, busy || uploads ? 1500 : 3000);
+  let wait = 3000;
+  try { wait = (await load()) ? (busy || uploads ? 1500 : 3000) : 4000; } catch { if (S) $('lost').hidden = false; }
+  setTimeout(poll, wait);
 }
 async function keep() { try { const r = await fetch('undoc-results.zip', { cache: 'no-store' }); if (r.ok) zip = await r.blob(); } catch {} }
 function save() { if (!zip) return; const a = h('a', { href: URL.createObjectURL(zip), download: 'undoc-results.zip' }); document.body.append(a); a.click(); a.remove(); }
@@ -161,7 +173,7 @@ function draw() {
   const now = S.now && docs.get(S.now.id);
   $('doing').textContent = !open ? '' : S.now ? `${now && now.variant !== 'clean' ? S.conditions[now.variant] + ', ' : ''}${S.now.file}: ${S.now.step || 'starting'}.${S.left ? ` About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left.` : ''}`
     : S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting, but Patram is not running.${S.note ? ' ' + S.note : ''}`;
-  const sign = JSON.stringify([S.evaluation, all.map(d => [d.id, d.status]), filter, S.can_repeat]); if (sign === drawn) return; drawn = sign;
+  const sign = JSON.stringify([S.evaluation, S.reviews, all.map(d => [d.id, d.status, d.rev]), filter, S.can_repeat]); if (sign === drawn) return; drawn = sign;
   drawEvaluation(all, done); drawCirculars(all); drawTimeline();
 }
 const bar = (parts, name) => h('div', { class: 'bar', role: 'img', 'aria-label': name + ': ' + parts.map(p => `${p[1]} ${p[2]}`).join(', ') }, parts.filter(p => p[1]).map(([cls, n, label]) => { const all = parts.reduce((s, p) => s + p[1], 0), text = `${label}: ${n} of ${all} (${Math.round(100 * n / all)}%)`; return h('i', { class: cls, style: `flex:${n} 1 0`, tabindex: 0, 'data-tip': text }, n / all > .045 ? String(n) : ''); }));
@@ -170,28 +182,78 @@ function drawEvaluation(all, done) {
   const extra = S.can_repeat ? Object.keys(S.conditions).filter(v => v !== 'clean' && !all.some(d => d.variant === v)) : [];
   const again = extra.length ? h('div', { style: names.length > 1 ? 'margin-top:1rem' : 'margin-top:1.75rem' }, names.length > 1 ? null : h('h3', {}, 'Stress test'), h('p', { class: 'soft' }, names.length > 1 ? 'Read the same circulars again as:' : 'Read the same circulars again as a bad copy, to see if errors get through.'), h('div', { class: 'filter', style: 'margin-top:.7rem;gap:.6rem' }, extra.map(v => h('button', { style: 'border-color:var(--stamp)', onclick: async () => { await fetch(`again?variant=${v}`, { method: 'POST' }); } }, S.conditions[v])))) : null;
   if (!names.length) return box.replaceChildren(row('', [h('h2', {}, 'Evaluation'), h('p', { class: 'soft' }, 'These circulars are not in the answer key, so there is no score. The verdicts below still show which answers to trust.'), again]));
-  const first = E[names[0]], t = first.total, n = t.alone_right + t.alone_wrong, c = first.changes;
-  const line = `${many(first.circulars, 'circular')} and ${n} answers checked against the answer key${names[0] === 'clean' ? '' : ' (' + S.conditions[names[0]].toLowerCase() + ')'}. ${t.right + t.wrong} needed no person, ${t.review} went to review.`;
-  const cells = x => [h('td', { class: 'start' }, String(x.alone_right)), h('td', { class: x.alone_wrong ? 'bad' : '' }, String(x.alone_wrong)), h('td', { class: 'start' }, String(x.right)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong)), h('td', {}, String(x.review))];
-  const head = first => h('thead', {}, h('tr', { class: 'top' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc')), h('tr', {}, h('th', {}, first), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', {}, 'Review')));
+  const first = E[names[0]], t = first.total, n = t.alone_right + t.alone_wrong, c = first.changes, R = (S.reviews || {})[names[0]], rt = R && R.total;
+  const checked = R ? rt.right + rt.wrong + R.changes.right + R.changes.wrong : 0, after = checked > 0;
+  const line = `${many(first.circulars, 'circular')} and ${n} answers checked against the answer key${names[0] === 'clean' ? '' : ' (' + S.conditions[names[0]].toLowerCase() + ')'}. ${t.right + t.wrong} needed no person, ${t.review} went to review.${after ? ` A person has checked ${checked} of the ${t.review + c.review} answers and rule changes that went to review.` : ''}`;
+  const cells = (x, y) => [h('td', { class: 'start' }, String(x.alone_right)), h('td', { class: x.alone_wrong ? 'bad' : '' }, String(x.alone_wrong)), h('td', { class: 'start' }, String(x.right)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong)), h('td', {}, String(x.review)),
+    y ? [h('td', { class: 'start' }, String(x.right + y.right)), h('td', { class: x.wrong + y.wrong ? 'bad' : '' }, String(x.wrong + y.wrong)), h('td', {}, String(y.open))] : null];
+  const head = (first, more) => h('thead', {}, h('tr', { class: 'top' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc'), more ? h('th', { colspan: 3, class: 'start' }, 'After review') : null),
+    h('tr', {}, h('th', {}, first), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', {}, 'Review'), more ? [h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', {}, 'Open')] : null));
   box.replaceChildren(row([h('p', { class: 'figure' }, String(t.wrong)), h('p', { class: 'small' }, t.wrong === 1 ? 'silent error with Undoc' : 'silent errors with Undoc'), h('p', { class: 'soft small' }, `Patram alone: ${t.alone_wrong}`)],
     [h('h2', {}, 'Evaluation'), h('p', { class: 'soft' }, line),
      h('div', { class: 'bars' }, h('b', {}, 'Patram alone'), bar([['right', t.alone_right, 'Right'], ['wrong', t.alone_wrong, 'Wrong, no warning']], 'Patram alone'), h('b', {}, 'With Undoc'), bar([['right', t.right, 'Right'], ['review', t.review, 'Sent to review'], ['wrong', t.wrong, 'Wrong, no warning']], 'With Undoc'),
-       h('div', { class: 'legend' }, h('span', { class: 'right' }, 'Right'), h('span', { class: 'review' }, 'Sent to review'), h('span', { class: 'wrong' }, 'Wrong, no warning'))),
-     h('div', { class: 'scroll' }, h('table', {}, head('Question'), h('tbody', {}, Object.entries(first.fields).map(([f, x]) => h('tr', {}, h('td', {}, S.labels[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All questions'), cells(t)), c.total || c.alone_wrong ? h('tr', {}, h('td', {}, `Rule changes (${c.total} in the key)`), cells(c)) : null))),
+       after ? [h('b', {}, 'After review'), bar([['right', t.right, 'Right, by Undoc'], ['person', rt.right, 'Right, checked by a person'], ['review', rt.open, 'Still to review'], ['wrong', t.wrong, 'Wrong, no warning'], ['mistake', rt.wrong, 'Wrong, checked by a person']], 'After review')] : null,
+       h('div', { class: 'legend' }, h('span', { class: 'right' }, 'Right'), after ? h('span', { class: 'person' }, 'Right, checked by a person') : null, h('span', { class: 'review' }, 'Sent to review'), h('span', { class: 'wrong' }, 'Wrong, no warning'), after && rt.wrong ? h('span', { class: 'mistake' }, 'Wrong, checked by a person') : null)),
+     h('div', { class: 'scroll' }, h('table', {}, head('Question', after), h('tbody', {}, Object.entries(first.fields).map(([f, x]) => h('tr', {}, h('td', {}, S.labels[f]), cells(x, after && R.fields[f])))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All questions'), cells(t, after && rt)), c.total || c.alone_wrong ? h('tr', {}, h('td', {}, `Rule changes (${c.total} in the key)`), cells(c, after && R.changes)) : null))),
      names.length > 1 ? [h('h3', { style: 'margin-top:1.75rem' }, 'Stress test'), h('div', { class: 'scroll', style: 'margin-top:.4rem' }, h('table', {}, head('How the page looked'), h('tbody', {}, names.map(v => h('tr', {}, h('td', {}, `${S.conditions[v]} (${many(E[v].circulars, 'circular')})`), cells(E[v].total))))))] : null, again]));
 }
-function item(status, label, value, quote, notes) { return row(mark(status), [h('p', { class: 'soft' }, label), value ? h('p', { class: 'value' }, value) : null, quote ? h('p', { class: 'quote' }, `“${quote}”`) : null, notes], 'item'); }
+/* ---------- a person settles what Undoc sent to review ---------- */
+const HOW = { confirmed: 'Confirmed', corrected: 'Corrected', removed: 'Taken out' };
+const pending = x => x.status === 'review' && !x.person;
+const told = v => v === '' ? 'Not stated' : v.split(' / ').every(w => w === 'immediate' || /^\d{4}-\d\d-\d\d$/.test(w)) ? v.split(' / ').map(w => w === 'immediate' ? 'Immediately' : nice(w)).join(' or ') : v;
+const pages = p => p[0] === p[1] ? `page ${p[0]}` : `pages ${p[0]} and ${p[1]}`;
+const found = (d, x) => !x.page ? null : h('p', { class: 'why' }, d.pdf ? h('a', { href: `pdf?id=${encodeURIComponent(d.id)}#page=${x.page[0]}`, target: '_blank', rel: 'noopener' }, `Look at ${pages(x.page)} of the PDF`) : `Patram read this on ${pages(x.page)}.`);
+let built = new Map(), stay = new Set(), focusAfter = null, recent = new Map();
+const once = f => e => { if (!(e.detail > 1)) f(); };                                       // the second click of a double click does nothing
+async function decide(d, x, body, say) {
+  const k = JSON.stringify([d.id, x.field || 'change', x.shown]); if (body.undo && Date.now() - (recent.get(k) || 0) < 500) return; recent.set(k, Date.now());   // nor may it undo what the first click did
+  say.textContent = ''; let a;
+  try { const r = await fetch('review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, item: x.field || 'change', shown: x.shown, ...body }) }); a = await r.json(); }
+  catch { a = { message: 'This did not reach the page. Check the connection and try again.' }; }
+  if (a.message) { say.textContent = a.message; return; }
+  stay.add(d.id); focusAfter = d.id; try { await load(); } catch {}
+}
+function controls(d, x) {
+  const area = h('div', { class: 'todo' }), say = h('p', { class: 'why note', role: 'status' }), go = body => decide(d, x, body, say), show = (...kids) => area.replaceChildren(...kids, say);
+  const change = !x.field, missing = change && !x.where && !x.action;
+  const buttons = () => show(h('div', { class: 'settle' }, x.offers.map(o => h('button', { type: 'button', onclick: once(() => go({ answer: o })) }, x.offers.length > 1 ? `Confirm ${told(o)}` : 'Confirm')),
+    h('button', { type: 'button', onclick: () => { show(form(d, x, go, buttons)); area.querySelector('input, select').focus(); } }, missing ? 'Add the missing change' : 'Correct'),
+    change ? h('button', { type: 'button', onclick: once(() => go({ answer: null })) }, missing ? 'Nothing is missing' : 'Not a change') : null));
+  buttons(); return area;
+}
+function form(d, x, go, back) {
+  const f = x.field, list = f === 'amends' || f === 'replaces', submit = get => e => { e.preventDefault(); go({ answer: get() }); }, esc = e => { if (e.key === 'Escape') back(); };
+  const save = h('button', { class: 'main' }, 'Save'), cancel = h('button', { type: 'button', class: 'plain', onclick: back }, 'Cancel');
+  if (!f) {
+    const where = h('input', { type: 'text', value: x.where, placeholder: 'For example: Paragraph 12(3)', 'aria-label': 'Where the change is' }), kind = h('select', { 'aria-label': 'Kind of change' }, ['inserted', 'replaced', 'deleted'].map(a => h('option', { value: a, selected: a === x.action }, cap(a))));
+    return h('form', { class: 'settle', onsubmit: submit(() => ({ where: where.value, action: kind.value })), onkeydown: esc }, where, kind, save, cancel);
+  }
+  if (f === 'start_date' || f === 'issue_date') {
+    const day = h('input', { type: 'date', required: true, 'aria-label': S.labels[f], value: f === 'issue_date' ? d.result.date : x.offers.find(o => /^\d{4}-\d\d-\d\d$/.test(o)) });
+    return h('form', { class: 'settle', onsubmit: submit(() => day.value), onkeydown: esc }, day, save, f === 'start_date' ? [h('button', { type: 'button', onclick: once(() => go({ answer: 'immediate' })) }, 'Immediately'), h('button', { type: 'button', onclick: once(() => go({ answer: '' })) }, 'Not stated')] : null, cancel);
+  }
+  const box = h('input', { type: 'text', value: x.value, 'aria-label': S.labels[f], placeholder: list ? 'The name of the document. Put ; between two names.' : '' });
+  return h('form', { class: 'settle', onsubmit: submit(() => box.value), onkeydown: esc }, box, save, list ? h('button', { type: 'button', onclick: once(() => go({ answer: '' })) }, f === 'amends' ? 'It changes no document' : 'It replaces no document') : null, cancel);
+}
+const undo = (d, x) => { const say = h('p', { class: 'why note', role: 'status' }); return h('div', { class: 'settle' }, h('button', { type: 'button', class: 'plain undo', onclick: once(() => decide(d, x, { undo: true }, say)) }, 'Undo'), say); };
+function item(m, label, value, quote, notes) { return row(typeof m === 'string' ? mark(m) : m, [h('p', { class: 'soft' }, label), value ? h('p', { class: 'value' }, value) : null, quote ? h('p', { class: 'quote' }, `“${quote}”`) : null, notes], 'item'); }
 function details(d) {
-  const r = d.result, out = r.fields.map(x => {
-    const same = x.alone.trim() && (x.alone.trim() === x.value.trim() || x.status === 'review');
-    return item(x.status, S.labels[x.field], x.status === 'abstain' ? 'Not stated' : x.value === 'immediate' ? 'Immediately' : nice(x.value) || 'Nothing found', x.quote, [
+  const r = d.result, wrongKey = p => p.ok === false ? h('p', { class: 'why note' }, 'This does not match the answer key.') : null, out = r.fields.map(x => {
+    const same = x.alone.trim() && (x.alone.trim() === x.value.trim() || x.status === 'review'), p = x.person;
+    const caught = x.alone_ok === false && !same ? h('p', { class: 'why fix' }, `Patram alone said “${x.alone || 'not stated'}”. That is wrong, and Undoc caught it.`) : x.alone_ok === false && x.status === 'review' ? h('p', { class: 'why fix' }, 'Patram got this wrong, and Undoc caught it.') : null;
+    if (p) return item(mark('person', HOW[p.kind]), S.labels[x.field], told(p.answer), p.kind === 'confirmed' ? x.quote : '', [
+      h('p', { class: 'why' }, p.kind === 'confirmed' ? 'A person checked this and confirmed it.' : x.value ? `Undoc read “${told(x.value)}”. A person corrected it.` : 'Undoc found nothing here. A person gave this answer.'), wrongKey(p), caught, undo(d, x)]);
+    return item(x.status, S.labels[x.field], x.status === 'abstain' ? 'Not stated' : x.value === '' ? 'Nothing found' : told(x.value), x.quote, [
       x.status === 'review' && x.reason ? h('p', { class: 'why' }, cap(x.reason) + '.') : x.status === 'abstain' && x.field === 'start_date' ? h('p', { class: 'why' }, 'No sentence says when it starts.') : null,
-      x.alone_ok === false && !same ? h('p', { class: 'why fix' }, `Patram alone said “${x.alone || 'not stated'}”. That is wrong, and Undoc caught it.`) : x.alone_ok === false && x.status === 'review' ? h('p', { class: 'why fix' }, 'Patram got this wrong, and Undoc caught it.') : null,
-      slipped(x) ? h('p', { class: 'why note' }, 'This is wrong and nobody was warned.') : null]);
+      caught, slipped(x) ? h('p', { class: 'why note' }, 'This is wrong and nobody was warned.') : null, x.status === 'review' ? [found(d, x), controls(d, x)] : null]);
   });
-  if (r.changes.length) out.push(row('', h('h3', {}, many(r.changes.length, 'rule change')), 'sub'), ...r.changes.map(c => item(c.status, cap(c.action) || 'Change', c.where && !/^not stated$/i.test(c.where) ? c.where : 'No paragraph given', c.quote && !/^not stated$/i.test(c.quote) ? c.quote : '', [
-    c.reason ? h('p', { class: 'why' }, cap(c.reason) + '.') : null, slipped(c) ? h('p', { class: 'why note' }, 'This is not in the answer key.') : null])));
+  if (r.changes.length) out.push(row('', h('h3', {}, many(r.changes.length, 'rule change')), 'sub'), ...r.changes.map(c => {
+    const p = c.person, a = p && p.answer, missing = !c.where && !c.action, place = c.where && !/^not stated$/i.test(c.where) ? c.where : 'No paragraph given', proof = c.quote && !/^not stated$/i.test(c.quote) ? c.quote : '';
+    if (p) return item(mark('person', HOW[p.kind]), cap(a ? a.action : c.action) || 'Change', a ? a.where : missing ? 'No change is missing' : h('s', {}, place), p.kind === 'confirmed' ? proof : '', [
+      h('p', { class: 'why' }, p.kind === 'confirmed' ? 'A person checked this and confirmed it.' : p.kind === 'removed' ? (missing ? 'A person checked that no change is missing.' : 'A person said this is not a rule change.') : missing ? 'A person added this change.' : `Undoc read “${cap(c.action)} ${place}”. A person corrected it.`), wrongKey(p), undo(d, c)]);
+    return item(c.status, cap(c.action) || 'Change', place, proof, [c.reason ? h('p', { class: 'why' }, cap(c.reason) + '.') : null, slipped(c) ? h('p', { class: 'why note' }, 'This is not in the answer key.') : null,
+      c.status === 'review' ? [found(d, c), controls(d, c)] : null]);
+  }));
   if (r.change_score && r.change_score.missed.length) out.push(row(mark('wrong', 'Missed'), [h('p', { class: 'soft' }, 'Changes Patram did not find'), h('p', { class: 'value' }, r.change_score.missed.join(', '))], 'item'));
   return out;
 }
@@ -203,7 +265,7 @@ async function drawTimeline() {
   const box = $('timeline'); let T; try { const r = await fetch(`timeline?day=${day}`, { cache: 'no-store' }); if (!r.ok) return; T = await r.json(); } catch { return; }
   box.hidden = !T.length && day === TODAY; if (box.hidden) return;
   const pick = h('input', { type: 'date', value: day, 'aria-label': 'Day', onchange: e => { if (e.target.value) { day = e.target.value; drawTimeline(); } } }), shown = day === TODAY ? 'Today' : nice(day);
-  const entry = e => row(mark(...LABEL[e.status]), [h('div', { class: 'head' }, h('span', { class: 'value' }, e.name), h('span', { class: 'soft' }, `${e.number}, issued ${nice(e.issued)}`)), h('p', {}, e.start ? `Starts on ${nice(e.start)}` : 'No start date'), e.proof ? h('p', { class: 'quote' }, `“${e.proof}”`) : null, e.note ? h('p', { class: 'why' }, e.note.replace(/\d{4}-\d\d-\d\d/g, nice) + '.') : null,
+  const entry = e => row(mark(...LABEL[e.status]), [h('div', { class: 'head' }, h('span', { class: 'value' }, e.name), h('span', { class: 'soft' }, `${e.number}, issued ${nice(e.issued)}`)), h('p', {}, e.start ? `Starts on ${nice(e.start)}${e.person ? ' (a person checked this)' : ''}` : 'No start date'), e.proof ? h('p', { class: 'quote' }, `“${e.proof}”`) : null, e.note ? h('p', { class: 'why' }, e.note.replace(/\d{4}-\d\d-\d\d/g, nice) + '.') : null,
     e.changes.some(c => c.status === 'accept') ? h('p', { class: 'why soft' }, 'Changes: ' + e.changes.filter(c => c.status === 'accept').map(c => c.where.replace(/^(the )?para(graph)?s?\.? /i, '') + ' ' + c.action).join('; ') + '.') : null], 'item' + (e.status === 'replaced' ? ' gone' : ''));
   const version = (v, none) => v ? [`${v.name}`, h('br'), h('span', { class: 'soft' }, `${v.action}, from ${nice(v.start)}`)] : h('span', { class: 'soft' }, none);
   box.replaceChildren(row('', h('div', { class: 'tools' }, h('div', {}, h('h2', {}, 'Which version applies?'), h('p', { class: 'soft' }, 'Undoc only knows the circulars on this page. RBI may have issued others.')), h('label', {}, 'On ', pick))),
@@ -216,16 +278,20 @@ async function drawTimeline() {
 }
 function drawCirculars(all) {
   const box = $('circulars'); box.hidden = !all.length; if (!all.length) return;
-  const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], needs = d => d.status === 'failed' || items(d).some(x => x.status === 'review'), wrong = d => items(d).some(slipped);
-  const F = { all: ['All', all], review: ['Needs review', all.filter(needs)], wrong: ['Wrong', all.filter(wrong)] }, opened = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id));
-  const list = F[filter][1].map(d => {
-    const r = d.result, n = k => items(d).filter(x => x.status === k).length, label = (r && r.number) || d.file, variant = d.variant === 'clean' ? '' : S.conditions[d.variant];
-    if (!r) return h('div', { class: 'doc' }, row(d.status === 'failed' ? mark('wrong', 'Failed') : h('span', { class: 'soft small' }, d.status === 'reading' ? 'Reading' : 'Waiting'), h('div', { style: 'padding-block:.8rem' }, h('b', {}, d.file), ' ', h('span', { class: 'soft' }, [variant, many(d.pages, 'page')].filter(Boolean).join(', ')), d.error ? h('p', { class: 'note' }, d.error, ' Drop the file again to retry.') : null)));
-    const e = h('details', { class: 'doc', 'data-id': d.id, ontoggle: () => { if (e.open && !e.dataset.full) { e.dataset.full = 1; e.append(...details(d)); } } }, h('summary', {}, row(h('span', { class: 'tally' }, n('accept') ? mark('accept', String(n('accept'))) : null, n('review') ? mark('review', String(n('review'))) : null, n('abstain') ? mark('abstain', String(n('abstain'))) : null, wrong(d) ? mark('wrong', String(items(d).filter(slipped).length)) : null),
-      [h('div', { class: 'name' }, h('b', {}, label), h('span', { class: 'soft' }, [variant, nice(r.date), many(d.pages, 'page')].filter(Boolean).join(', '))), h('p', { class: 'title' }, r.title)]))); if (opened.has(d.id)) e.open = true; return e;
-  });
-  box.replaceChildren(row('', h('div', { class: 'tools', style: 'margin-bottom:1rem' }, h('h2', {}, 'Circulars'), h('div', { class: 'filter', role: 'group', 'aria-label': 'Show' }, Object.entries(F).map(([k, [name, l]]) => h('button', { 'aria-pressed': String(filter === k), onclick: () => { filter = k; draw(); } }, `${name} ${l.length}`))), h('button', { onclick: async () => { await keep(); save(); }, disabled: !all.some(d => d.result) }, 'Download results'))),
+  const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], needs = d => d.status === 'failed' || items(d).some(pending), wrong = d => items(d).some(slipped);
+  const F = { all: ['All', all, all], review: ['Needs review', all.filter(needs), all.filter(d => needs(d) || stay.has(d.id))], wrong: ['Wrong', all.filter(wrong), all.filter(wrong)] }, opened = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id));
+  const list = F[filter][2].map(d => { const old = built.get(d.id); if (old && old.rev === d.rev) return old.el; const el = circular(d, items, wrong, opened.has(d.id)); built.set(d.id, { rev: d.rev, el }); return el; });
+  box.replaceChildren(row('', h('div', { class: 'tools', style: 'margin-bottom:1rem' }, h('h2', {}, 'Circulars'), h('div', { class: 'filter', role: 'group', 'aria-label': 'Show' }, Object.entries(F).map(([k, [name, l]]) => h('button', { 'aria-pressed': String(filter === k), onclick: () => { filter = k; stay.clear(); drawn = ''; draw(); } }, `${name} ${l.length}`))), h('button', { onclick: async () => { await keep(); save(); }, disabled: !all.some(d => d.result) }, 'Download results'))),
     ...(list.length ? list : [row('', h('p', { class: 'soft' }, filter === 'wrong' ? 'No wrong answer got through.' : 'Nothing needs review.'))]));
+  if (focusAfter) { const e = (built.get(focusAfter) || {}).el, next = e && e.isConnected && (e.querySelector('.todo button') || e.querySelector('summary')); focusAfter = null; if (next) next.focus({ preventScroll: true }); }
+}
+function circular(d, items, wrong, open) {
+  const r = d.result, n = k => items(d).filter(x => x.status === k && !x.person).length, mine = items(d).filter(x => x.person).length, label = (r && r.number) || d.file, variant = d.variant === 'clean' ? '' : S.conditions[d.variant], tip = (e, t) => (e.title = t, e);
+  if (!r) return h('div', { class: 'doc' }, row(d.status === 'failed' ? mark('wrong', 'Failed') : h('span', { class: 'soft small' }, d.status === 'reading' ? 'Reading' : 'Waiting'), h('div', { style: 'padding-block:.8rem' }, h('b', {}, d.file), ' ', h('span', { class: 'soft' }, [variant, many(d.pages, 'page')].filter(Boolean).join(', ')), d.error ? h('p', { class: 'note' }, d.error, ' Drop the file again to retry.') : null)));
+  const e = h('details', { class: 'doc', 'data-id': d.id, ontoggle: () => { if (e.open && !e.dataset.full) { e.dataset.full = 1; e.append(...details(d)); } } }, h('summary', {}, row(h('span', { class: 'tally' }, n('accept') ? tip(mark('accept', String(n('accept'))), 'Accepted') : null, n('review') ? tip(mark('review', String(n('review'))), 'Still to review') : null, mine ? tip(mark('person', String(mine)), 'Checked by a person') : null, n('abstain') ? tip(mark('abstain', String(n('abstain'))), 'Not stated in the circular') : null, wrong(d) ? tip(mark('wrong', String(items(d).filter(slipped).length)), 'Wrong, and nobody was warned') : null),
+    [h('div', { class: 'name' }, h('b', {}, label), h('span', { class: 'soft' }, [variant, nice(r.date), many(d.pages, 'page')].filter(Boolean).join(', '))), h('p', { class: 'title' }, r.title)])));
+  if (open) { e.open = true; e.dataset.full = 1; e.append(...details(d)); }                 // drawn at once, so the page does not jump
+  return e;
 }
 
 /* ---------- files ---------- */

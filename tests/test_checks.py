@@ -87,18 +87,49 @@ def test_untidy_answers():
     assert a["changes"][0]["order_line"] == 'In paragraph 21, the words "5. Fresh deposits" shall be inserted'
     assert read_json('{"changes": [{"where": "13B", "action": "inserted", "order_line": "Paragraph 13B shall be ins').get("cut")
 
+def perfect(r):
+    """A circular of the answer key, judged as if Patram and Undoc made no mistake."""
+    changes = [c for c in table("rbi-changes-answer-key.csv") if c["rbi_number"] == r["rbi_number"]]
+    f = lambda n, v, q="": dict(field=n, value="" if v == "none" else v, status=ACCEPT if v not in ("", "none") else "abstain", reason="", quote=q)
+    start = {"dated": r["start_date"], "immediate": "immediate", "not_stated": ""}[r["start_type"]]
+    return dict(number=r["rbi_number"], title=r["subject"], date=r["issue_date"], fields=[f("rbi_number", r["rbi_number"]), f("issue_date", r["issue_date"]), f("subject", r["subject"]), f("amends", r["amends"]), f("replaces", r["replaces"]), f("start_date", start, r["proof_line"])],
+                changes=[dict(where=c["where"], action=c["action"], status=ACCEPT) for c in changes])
+
 def test_timeline():
-    keys = table("rbi-circulars-answer-key.csv"); changes = defaultdict(list)
-    for r in table("rbi-changes-answer-key.csv"): changes[r["rbi_number"]].append(r)
-    def perfect(r):
-        f = lambda n, v, q="": dict(field=n, value="" if v == "none" else v, status=ACCEPT if v not in ("", "none") else "abstain", reason="", quote=q)
-        start = {"dated": r["start_date"], "immediate": "immediate", "not_stated": ""}[r["start_type"]]
-        return dict(number=r["rbi_number"], title=r["subject"], date=r["issue_date"], fields=[f("rbi_number", r["rbi_number"]), f("issue_date", r["issue_date"]), f("subject", r["subject"]), f("amends", r["amends"]), f("replaces", r["replaces"]), f("start_date", start, r["proof_line"])],
-                    changes=[dict(where=c["where"], action=c["action"], status=ACCEPT) for c in changes[r["rbi_number"]]])
+    keys = table("rbi-circulars-answer-key.csv")
     ten, sixth = [perfect(r) for r in keys if r["set"] == "timeline"], [perfect(r) for r in keys if r["rbi_number"] == "RBI/2026-27/90"]
     t = timelines(ten, "2026-12-24")[0]; assert not t["trusted"] and "Sixth Amendment of 2026 is missing" in t["problems"][0]
     t = timelines(ten + sixth, "2026-12-24")[0]; assert t["trusted"] and (t["counts"]["in_force"], t["counts"]["later"], t["counts"]["replaced"]) == (7, 3, 1), t["counts"]
     t = timelines(ten + sixth, "2026-03-01")[0]; assert (t["counts"]["in_force"], t["counts"]["later"]) == (1, 1)
+
+def test_review():
+    """A person settles what Undoc sent to review. Undoc's own score stays the same, the person's answers are counted apart, and the timeline uses them."""
+    from review import merge, settled, shown, tally, tidy
+    judge = Judge()
+    with open(ROOT / "results/practice.jsonl", encoding="utf-8") as f: docs = [judge(n, raw) for (n, v), raw in read_raw(f).items()]
+    def settle(d, answer):
+        key = judge.key_for("", d["number"]); said = [dict(item=x.get("field", "change"), shown=shown(x), answer=answer(x, key)) for x in d["fields"] + d["changes"] if x["status"] == REVIEW]
+        return dict(merge(d, said, key, judge.changes.get(key["rbi_number"], [])), variant="clean")
+    right = lambda x, key: dict(where=x["where"], action=x["action"]) if "field" not in x else "" if key[x["field"]] in ("", "none") else key[x["field"]]
+    wrong = lambda x, key: None if "field" not in x else "Master Direction on Something Else, 1999"          # takes out right changes, names another document
+    done = [settle(d, right) for d in docs]
+    assert evaluation(done)["clean"]["total"] == dict(alone_right=63, alone_wrong=8, right=68, wrong=0, review=3)            # Undoc's own score does not change
+    for answer, want in ((right, dict(right=3, wrong=0, open=0)), (wrong, dict(right=0, wrong=3, open=0)), (lambda x, key: 0, None)):
+        t = tally([settle(d, answer) for d in docs] if want else [dict(merge(d, []), variant="clean") for d in docs])["clean"]
+        assert (t["total"], t["changes"]) == ((want, want) if want else (dict(right=0, wrong=0, open=3), dict(right=0, wrong=0, open=3))), t
+    d = next(d for d in done if any("person" in c for c in d["changes"]))
+    assert len(settled(d)["changes"]) == len(d["changes"]) and all(c["status"] == ACCEPT for c in settled(d)["changes"])
+    assert all("person" not in x for x in merge(docs[0], [dict(item="rbi_number", shown="something else", answer="x")])["fields"])      # an answer about what Undoc no longer shows is not used
+    assert tidy("issue_date", "2026-03-10") == "10 March 2026" and tidy("start_date", "Immediately") == "immediate" and tidy("amends", " not stated ") == "" and tidy("change", None) is None
+    for name, bad in (("start_date", "1 April 2027"), ("change", dict(where="", action="inserted")), ("change", dict(where="12", action="moved")), ("subject", 5)):
+        try: tidy(name, bad); assert False, (name, bad)
+        except ValueError: pass
+    keys = table("rbi-circulars-answer-key.csv"); circulars = [perfect(r) for r in keys if r["set"] == "timeline" or r["rbi_number"] == "RBI/2026-27/90"]
+    live = {c["number"] for c in timelines(circulars, "2026-12-24")[0]["circulars"] if c["status"] in ("in_force", "later")}
+    e = next(e for e in circulars if e["number"] in live and re.fullmatch(r"\d{4}-\d\d-\d\d", e["fields"][-1]["value"])); x = e["fields"][-1]; x.update(status=REVIEW, quote="")
+    assert timelines(circulars, "2026-12-24")[0]["counts"]["check"] == 1                                                     # a start date in review: a person must look
+    ok = settled(merge(e, [dict(item="start_date", shown=shown(x), answer=x["value"])])); t = timelines([ok if c is e else c for c in circulars], "2026-12-24")[0]
+    assert t["trusted"] and t["counts"]["check"] == 0 and any(c["person"] for c in t["circulars"]), t["problems"]
 
 if __name__ == "__main__":
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]: test(); print("ok ", name)

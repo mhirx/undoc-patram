@@ -13,8 +13,9 @@ from starlette.concurrency import run_in_threadpool
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
 from read_circular import page_count, pdf_pages, read_circular
+from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import timelines
-from undoc_check import FIELDS
+from undoc_check import FIELDS, REVIEW
 
 def ident(name): return stem(name) if name.lower().endswith(".pdf") else re.sub(r"[^a-z0-9]", "", name.lower())   # old results have the RBI number, not a file name
 LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference number", issue_date="Issue date", subject="Title", applies_to="Who must follow it",
@@ -23,10 +24,13 @@ LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference
 class Desk:
     """All circulars of this session. One worker reads them one by one, whether or not the page is open."""
     def __init__(self, folder):
-        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file = self.folder / "raw_answers.jsonl"
-        self.judge, self.lock, self.docs, self.raw, self.rev = Judge(), threading.RLock(), {}, {}, 0
+        self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.review_file = self.folder / "raw_answers.jsonl", self.folder / "reviews.jsonl"
+        self.judge, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.patram, self.note, self.step, self.pace, self.boot = None, "absent", "", "", [], secrets.token_hex(4)
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
+        if self.review_file.exists():
+            try: self.open_reviews(self.review_file.read_text(encoding="utf-8").splitlines())
+            except (ValueError, KeyError, TypeError): print("The saved reviews could not be read, so the page starts without them.")
         threading.Thread(target=self._work, daemon=True).start()
 
     # ---------- adding files ----------
@@ -40,13 +44,17 @@ class Desk:
             try: z = zipfile.ZipFile(io.BytesIO(data)); inside = [i for i in z.infolist() if not i.is_dir() and not Path(i.filename).name.startswith((".", "_")) and "__MACOSX" not in i.filename]
             except zipfile.BadZipFile: return [f"{name} is damaged. Make the ZIP again and drop it here."]
             saved = [i for i in inside if i.filename.lower().endswith("raw_answers.jsonl")]; pdfs = [i for i in inside if i.filename.lower().endswith(".pdf")]
-            if saved: return self.add("raw_answers.jsonl", z.read(saved[0]))
+            checked = [i for i in inside if i.filename.lower().endswith("reviews.jsonl") and i.file_size]
+            if saved: return self.add("raw_answers.jsonl", z.read(saved[0])) + (self.add("reviews.jsonl", z.read(checked[0])) if checked else [])
             if not pdfs: return [f"{name} has no PDFs in it."]
             if sum(i.file_size for i in pdfs) > 400e6: return [f"{name} is too big. Split it into smaller ZIPs."]
             return [m for i in pdfs for m in self.add(i.filename, z.read(i))]
         if low.endswith(".jsonl"):
-            try: n = self.open_results(data.decode("utf-8").splitlines())
-            except (ValueError, KeyError): return [f"{name} is not a results file from Undoc."]
+            try:
+                lines = data.decode("utf-8").splitlines(); first = json.loads(next((l for l in lines if l.strip()), "{}"))
+                if isinstance(first, dict) and "shown" in first: return [f"Opened {self.open_reviews(lines)} answers checked by a person."]
+                n = self.open_results(lines)
+            except (ValueError, KeyError, TypeError): return [f"{name} is not a results file from Undoc."]
             return [f"Opened saved results for {n} circulars."]                # the page counts these separately
         if not low.endswith(".pdf"): return [f"{name} was skipped. Undoc reads PDF files."]
         if not data[:1024].lstrip().startswith(b"%PDF"): return [f"{name} is not a real PDF. Download it again from the RBI site."]
@@ -73,8 +81,39 @@ class Desk:
         groups = read_raw(lines)
         with self.lock:
             for (name, variant), raw in groups.items():
-                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d["result"] = self.judge(name, raw); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
+                d = self._put(name, variant, pages=max(a.get("pages", a["page"]) for a in raw), status="done"); self.raw[d["id"]] = raw; d["result"] = look_up(self.judge(name, raw), raw); d["seconds"] = round(sum(a.get("seconds", 0) for a in raw)); self._touch(d)
         self._save(); return len({name for name, _ in groups})
+
+    # ---------- a person settles what Undoc sent to review ----------
+    def open_reviews(self, lines):
+        """A person's answers, saved earlier. Each one belongs to one circular, one page condition and exactly what the person saw."""
+        got = [json.loads(l) for l in lines if l.strip()]; got = [dict(p, id=f"{p['variant']}/{ident(p['file'])}", answer=tidy(p["item"], p["answer"])) for p in got]
+        with self.lock:
+            for p in got:
+                k = p.pop("id"); self.said[k] = [q for q in self.said.get(k, []) if (q["item"], q["shown"]) != (p["item"], p["shown"])] + [p]
+                if k in self.docs: self._touch(self.docs[k])
+            self._save_reviews()
+        return len(got)
+    def review(self, ask):
+        """A person confirms or corrects one answer that Undoc sent to review, or takes that back. Returns "" when it is saved, else what is wrong, in words the page can show."""
+        with self.lock:
+            d = self.docs.get(str(ask.get("id"))); r = d.get("result") if d else None
+            x = next((x for x in r["fields"] + r["changes"] if x["status"] == REVIEW and name_of(x) == ask.get("item") and shown(x) == ask.get("shown")), None) if r else None
+            if not x: return "This answer has changed since the page showed it. Reload the page and try again."
+            mine = [p for p in self.said.get(d["id"], []) if (p["item"], p["shown"]) != (name_of(x), shown(x))]
+            if not ask.get("undo"):
+                try: mine.append(dict(file=d["file"], variant=d["variant"], item=name_of(x), shown=shown(x), answer=tidy(name_of(x), ask.get("answer")), at=time.strftime("%Y-%m-%d %H:%M")))
+                except ValueError as e: return str(e)
+            self.said[d["id"]] = mine; self._touch(d); self._save_reviews()
+        return ""
+    def _save_reviews(self):
+        with self.lock:
+            part = self.review_file.with_suffix(".part"); part.write_text(self._reviews(), encoding="utf-8"); part.replace(self.review_file)
+    def _reviews(self): return "".join(json.dumps(p, ensure_ascii=False) + "\n" for k in sorted(self.said) for p in self.said[k])
+    def _merged(self, d):
+        """The result as the page shows it: Undoc's verdicts, and a person's answers next to them."""
+        r = d["result"]; key = self.judge.key_for(d["file"], r["number"])
+        return merge(r, self.said.get(d["id"], []), key, self.judge.changes.get(key["rbi_number"], []) if key else [])
 
     # ---------- reading ----------
     def _work(self):
@@ -88,7 +127,7 @@ class Desk:
                 if d["variant"] in DAMAGE: pages = [DAMAGE[d["variant"]](p, stem(d["file"]), i) for i, p in enumerate(pages, 1)]
                 raw = [dict(a, file=d["file"], variant=d["variant"]) for a in read_circular(pages, self.ask, lambda m: setattr(self, "step", m))]
                 if all(a["answer"].startswith("ERROR") for a in raw): raise RuntimeError(raw[0]["answer"])
-                result = self.judge(d["file"], raw)
+                result = look_up(self.judge(d["file"], raw), raw)
                 with self.lock: self.raw[d["id"]] = raw; d.update(status="done", result=result, seconds=round(time.time() - t)); self.pace.append((time.time() - t) / len(pages)); self._touch(d)
                 self._save()
             except Exception as e:
@@ -103,26 +142,36 @@ class Desk:
         with self.lock:
             docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None)
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
-            show = lambda d: {k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "result")}
+            merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
+            show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
-                        can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]))
+                        can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]),
+                        reviews=tally(merged.values()))
     def timeline(self, day):
-        with self.lock: done = [dict(d["result"], id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
-        return timelines(done, day)
+        with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
+        return timelines(done, day)                                         # made with a person's answers where Undoc asked for one
     def export(self):
-        """Everything in one ZIP: raw answers, every verdict, every rule change and the scores."""
+        """Everything in one ZIP: raw answers, every verdict, every rule change, the scores, and what a person decided (reviews.jsonl, and the person_ columns)."""
         def sheet(head, rows): f = io.StringIO(); w = csv.writer(f); w.writerow(head); w.writerows(rows); return "\ufeff" + f.getvalue()
         yes = lambda v: "" if v is None else "right" if v else "wrong"
-        with self.lock: done = [d for d in self.docs.values() if d["status"] == "done"]; raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r)
+        with self.lock:
+            done = [dict(self._merged(d), file=d["file"], variant=d["variant"]) for d in self.docs.values() if d["status"] == "done"]
+            raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r); reviews = self._reviews()
+        person = lambda x: x.get("person") or dict(kind="", answer=None, ok=None)
+        said = lambda x: "" if not person(x)["kind"] else person(x)["answer"] or "not stated"
+        place = lambda c, k: (person(c)["answer"] or {}).get(k, "")
+        score = evaluation(done)
+        for v, t in tally(done).items(): score[v]["person"] = t
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("raw_answers.jsonl", raw)
-            z.writestr("answers.csv", sheet(["file", "condition", "rbi_number", "question", "undoc_status", "undoc_answer", "reason", "proof", "undoc_right", "patram_alone", "patram_right"],
-                       [[d["file"], CONDITIONS[d["variant"]], d["result"]["number"], LABELS[x["field"]], x["status"], x["value"], x["reason"], x["quote"], yes(x["ok"]), x["alone"], yes(x["alone_ok"])] for d in done for x in d["result"]["fields"]]))
-            z.writestr("changes.csv", sheet(["file", "condition", "rbi_number", "where", "action", "undoc_status", "reason", "proof", "right"],
-                       [[d["file"], CONDITIONS[d["variant"]], d["result"]["number"], c["where"], c["action"], c["status"], c["reason"], c["quote"], yes(c["ok"])] for d in done for c in d["result"]["changes"]]))
-            z.writestr("evaluation.json", json.dumps(evaluation([dict(d["result"], variant=d["variant"]) for d in done]), indent=1))
+            if reviews: z.writestr("reviews.jsonl", reviews)
+            z.writestr("answers.csv", sheet(["file", "condition", "rbi_number", "question", "undoc_status", "undoc_answer", "reason", "proof", "undoc_right", "patram_alone", "patram_right", "person", "person_answer", "person_right"],
+                       [[d["file"], CONDITIONS[d["variant"]], d["number"], LABELS[x["field"]], x["status"], x["value"], x["reason"], x["quote"], yes(x["ok"]), x["alone"], yes(x["alone_ok"]), person(x)["kind"], said(x), yes(person(x)["ok"])] for d in done for x in d["fields"]]))
+            z.writestr("changes.csv", sheet(["file", "condition", "rbi_number", "where", "action", "undoc_status", "reason", "proof", "right", "person", "person_where", "person_action", "person_right"],
+                       [[d["file"], CONDITIONS[d["variant"]], d["number"], c["where"], c["action"], c["status"], c["reason"], c["quote"], yes(c["ok"]), person(c)["kind"], place(c, "where"), place(c, "action"), yes(person(c)["ok"])] for d in done for c in d["changes"]]))
+            z.writestr("evaluation.json", json.dumps(score, indent=1))
         return b.getvalue()
 
 def make_app(desk):
@@ -143,6 +192,17 @@ def make_app(desk):
     def again(variant: str): return dict(added=desk.again(variant) if variant in DAMAGE else 0)
     @app.post("/stop")
     def stop(): desk.stop(); return dict(ok=True)
+    @app.post("/review")
+    async def review(request: Request):
+        body = await request.body()
+        try: ask = json.loads(body) if len(body) < 20000 else None
+        except ValueError: ask = None
+        return dict(message=await run_in_threadpool(desk.review, ask) if isinstance(ask, dict) else "This answer could not be read. Try again.")
+    @app.get("/pdf")
+    def pdf(id: str):
+        d = desk.docs.get(id); path = d.get("path") if d else None
+        if not path or not Path(path).exists(): return Response("This PDF is not on the computer that runs the page.", status_code=404, media_type="text/plain")
+        return FileResponse(path, media_type="application/pdf", headers={"Cache-Control": "no-store"})
     @app.get("/undoc-results.zip")
     def results(): return Response(desk.export(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="undoc-results.zip"', "Cache-Control": "no-store"})
     return app

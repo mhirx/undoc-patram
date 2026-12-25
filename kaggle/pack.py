@@ -5,7 +5,7 @@ python kaggle/pack.py
 import base64, io, json, re, textwrap, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; NOTEBOOK = ROOT / "kaggle/undoc-page.ipynb"
-FILES = "app.py link.py page.html prompts.py patram.py read_circular.py undoc_check.py evaluate.py timeline.py damage.py archive.csv rbi-circulars-answer-key.csv rbi-changes-answer-key.csv".split()
+FILES = "app.py link.py page.html prompts.py patram.py read_circular.py review.py undoc_check.py evaluate.py timeline.py damage.py archive.csv rbi-circulars-answer-key.csv rbi-changes-answer-key.csv".split()
 
 buffer = io.BytesIO()
 with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
