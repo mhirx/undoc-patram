@@ -174,3 +174,25 @@ The circulars that we had seen are **not a fair test** of these two files. The f
 | strict.py | 3f8a22a452be00bea831a7fa49a6a8c2a40767a751e5c85cc07ee42b22dd17e7 |
 
 All other files are the same as before.
+
+## Version 4: five more answers
+
+Locked at: 26 Dec 2026, 18:41 IST.
+
+Patram answers five more questions about every circular (`more_fields.py`): the department that issued it, the Act and section behind it, a deadline, who does not have to follow it, and a number that it changes from an old value to a new one. Plain rules in `undoc_check4.py` decide accept, review or abstain. `more_score.py` compares the answers with `more-answer-key.csv`.
+
+This is the order in which it was made:
+
+1. We wrote the questions and the first rules, and tried the rules on the 459 other circulars.
+2. Patram answered the new questions about the 9 practice circulars. With those answers we changed the rules: Patram often gives the start date as a deadline, it repeats an Act that is only mentioned, and "except" can leave a bank out of one rule without leaving it out of the whole circular.
+3. At 18:34 IST Patram began to read the 41 other circulars with the same questions: the 28 test circulars, the 12 new ones and the one of 24 December. The questions have not changed since then.
+4. While it read, we wrote the key for these 41 from the text of the circulars, as for every other key. Then we locked the rules, the score and the key, before anyone opened Patram's answers about them.
+
+Two choices in the key: in RBI/DoS/2026-27/468, two ways to write who is exempt count as right. In RBI/2026-27/07, every pair of old and new limits from its table counts.
+
+| File | SHA-256 |
+|---|---|
+| more_fields.py | 6b0d37e9c41475b36d085d46d0e0cef02ec09b318758719e5c69ac441e9ece3d |
+| undoc_check4.py | 05d2b53db22b73dc23685f06c1c9d0c23faa457ff2807e39217c962188b4e13e |
+| more_score.py | 43bfbaa8fde7187b6914b81df9f84a3954e86004148d329492936f9154ad4eca |
+| more-answer-key.csv | 0472ac357bb14f6b54acf351175fdc1bdad5f1451722fa74ee3fe648e655cd3b |

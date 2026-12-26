@@ -258,6 +258,32 @@ def test_two_days_old():
     assert asked(r) == {"applies_to", "amends"} and {x["field"] for x in r["fields"] if x["status"] == ABSTAIN} == {"replaces"}, r["fields"]
     assert asked(strict(r)) == {"applies_to", "amends", "replaces"}
 
+def test_version_4_rules():
+    """The plain rules for the five more answers (undoc_check4.py), on sentences from the practice circulars and made-up ones."""
+    from undoc_check4 import act_problem, act_value, deadline_problem, department_code, exempt_problem, letters_code, limit_problem
+    assert act_value("in exercise of the powers conferred by Section 35A of the Banking Regulation Act, 1949 and pursuant to Section 42 of the Reserve Bank of India Act, 1934 and Sections 18 and 24, read with section 56 (AACS), of Banking Regulation Act, 1949") == "Banking Regulation Act, 1949; Reserve Bank of India Act, 1934 (sections 18, 24, 35A, 42, 56)"
+    assert act_value("The directions contained in this circular have been issued under sections 10(4), 11(1) and 11(2) of the Foreign Exchange Management Act, 1999") == "Foreign Exchange Management Act, 1999 (sections 10, 11)"
+    assert act_value("in exercise of the powers conferred by Section 45(L) and Section 45(JA) under Chapter IIIB of the Reserve Bank of India Act, 1934") == "Reserve Bank of India Act, 1934 (sections 45JA, 45L)"
+    assert act_problem("Urban Co-operative Banks shall mean Primary Co-operative Banks as defined under section 5(ccv) read with Section 56 of Banking Regulation Act, 1949.", "").startswith("the sentence only mentions")
+    assert act_problem("in exercise of the powers conferred by Section 35A of the Banking Regulation Act, 1934", "") == "the year of the Act is not right"
+    assert deadline_problem("In respect of any SNFA outstanding in the books of a bank as on September 30, 2026, compliance with these Directions shall be achieved latest by September 30, 2027.", "September 30, 2027") == ""
+    assert deadline_problem("A bank shall dispose of the SNFA within the maximum period of disposal as envisaged in the bank's policy, subject to a maximum period of seven years.", "seven years") == ""
+    assert deadline_problem("The above amendments shall come into force from April 01, 2027.", "April 01, 2027") == "this is when the circular starts, not a deadline"
+    assert deadline_problem("Fresh deposits mobilized by the banks till September 30, 2026 will be exempted from maintenance of CRR and SLR.", "September 30, 2026").startswith("the sentence does not say")
+    assert exempt_problem("These Directions shall not apply to Regional Rural Banks.", "Regional Rural Banks") == ""
+    assert exempt_problem("The provisions of paragraph 5 shall not apply to Regional Rural Banks.", "Regional Rural Banks").startswith("the sentence leaves them out of one rule")
+    assert exempt_problem("The licensed UCBs (except Salary Earners' Banks), which are in compliance with the criteria, may apply for inclusion in the Second Schedule.", "Salary Earners' Banks").startswith("the sentence leaves them out of one rule")
+    assert limit_problem(dict(old="₹5,000", new="₹10,000", line="The limit has been enhanced from ₹5,000 to ₹10,000 per transaction.")) == ""
+    assert limit_problem(dict(old="16 per cent", new="16.98 per cent", line="Overall, the bank's capital ratio improves from 16 per cent to 16.98 per cent.")) == "the sentence describes numbers, it does not change a rule"
+    assert limit_problem(dict(old="three years", new="five years", line="deposits of minimum tenor of three years and maximum tenor of five years")) == "the old or the new value is not one number"
+    assert (department_code("Department of Regulation, Central Office"), letters_code("DoS.CO.ARG.21/08.91.021/2026-27"), letters_code("A.P. (DIR Series) Circular No. 02"), letters_code("CO.DPSS.POLC.No.S1/02-10-007/2026-2027")) == ("DOR", "DOS", "FED", "DPSS")
+
+def test_version_4_practice():
+    """The five more answers on the 9 practice circulars, as in README.md."""
+    from more_score import score
+    total, docs = score([ROOT / "results/more-practice.jsonl", ROOT / "results/practice.jsonl"]); t = {k: sum(c[k] for c in total["practice"].values()) for k in ("alone_right", "alone_wrong", "right", "wrong", "review")}
+    assert len(docs) == 9 and t == dict(alone_right=26, alone_wrong=19, right=36, wrong=0, review=9), t
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores

@@ -5,6 +5,8 @@ python app.py --open                          the same, and opens it in the brow
 python app.py results/practice.jsonl          start with saved results, no GPU needed (also several files, and results/wording-*.jsonl)
 python app.py --patram                        with Patram on this computer (needs a GPU and HF_TOKEN)
 python app.py --no-wording                    Patram reads the circulars, but does not copy the new wordings (version 3)
+
+After a circular is read, Patram also answers five more questions about it (version 4, more_fields.py): department, Act, deadline, who is exempt, changed numbers.
 """
 import csv, importlib.util, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
 from functools import lru_cache
@@ -19,6 +21,8 @@ from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
 from every_change import add_lines
+from more_fields import read_more
+from more_score import LABELS4, judged as judge_more, keys as more_keys
 from new_circulars import lists
 from newest import with_both_keys
 from quoted_names import add_wording, missing_page, read_on
@@ -78,6 +82,8 @@ class Desk:
         self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = with_both_keys(Judge), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
         self.words, self.gave_up, self.whole, self.copying, self.right_words = {}, set(), set(), None, with_both_keys(Wordings)        # version 3: Patram's copies of the new wordings
+        self.more_file, self.more, self.more_skip, self.asking, self.more_key = self.folder / "more.jsonl", {}, set(), None, more_keys()     # version 4: five more answers
+        if self.more_file.exists(): self.open_more(self.more_file.read_text(encoding="utf-8").splitlines())
         if self.word_file.exists(): self.open_wordings(self.word_file.read_text(encoding="utf-8").splitlines())
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():
@@ -123,7 +129,7 @@ class Desk:
             try: z = zipfile.ZipFile(io.BytesIO(data)); inside = [i for i in z.infolist() if not i.is_dir() and not Path(i.filename).name.startswith((".", "_")) and "__MACOSX" not in i.filename]
             except zipfile.BadZipFile: return [f"{name} is damaged. Make the ZIP again and drop it here."]
             saved = [i for i in inside if i.filename.lower().endswith("raw_answers.jsonl")]; pdfs = [i for i in inside if i.filename.lower().endswith(".pdf")]
-            more = [i for n in ("wording.jsonl", "reviews.jsonl") for i in inside if i.filename.lower().endswith(n) and i.file_size]
+            more = [i for n in ("wording.jsonl", "reviews.jsonl", "more.jsonl") for i in inside if i.filename.lower().endswith(n) and i.file_size]
             if saved: return self.add("raw_answers.jsonl", z.read(saved[0])) + [m for i in more for m in self.add(i.filename.rsplit("/", 1)[-1], z.read(i))]
             if not pdfs: return [f"{name} has no PDFs in it."]
             if sum(i.file_size for i in pdfs) > 400e6: return [f"{name} is too big. Split it into smaller ZIPs."]
@@ -133,6 +139,7 @@ class Desk:
                 lines = data.decode("utf-8").splitlines(); first = json.loads(next((l for l in lines if l.strip()), "{}"))
                 if isinstance(first, dict) and "shown" in first: return [f"Opened {self.open_reviews(lines)} answers checked by a person."]
                 if isinstance(first, dict) and "reading" in first: return [f"Opened the new wordings of {self.open_wordings(lines)} circulars."]
+                if isinstance(first, dict) and first.get("prompt") in ("more", "act_again", "limits_again"): return [f"Opened the five more answers of {self.open_more(lines)} circulars."]
                 n = self.open_results(lines)
             except (ValueError, KeyError, TypeError): return [f"{name} is not a results file from Undoc."]
             return [f"Opened saved results for {n} circulars."]                # the page counts these separately
@@ -177,6 +184,15 @@ class Desk:
                 if d and d["status"] == "done": d.update(self._judged(d["file"], self.raw[k], a)); self._touch(d)
             self._save_words()
         return len(groups)
+    def open_more(self, lines):
+        """Patram's answers to the five more questions, saved earlier (version 4)."""
+        groups = read_raw(lines)
+        with self.lock:
+            for (name, variant), a in groups.items():
+                k = f"clean/{ident(name)}"; self.more[k] = a; d = self.docs.get(k)
+                if d and d["status"] == "done": d.update(self._judged(d["file"], self.raw[k], self.words.get(k, ()))); self._touch(d)
+            self._save_more()
+        return len(groups)
     def _judged(self, name, raw, copied=()):
         """The verdicts of version 2, the new wordings next to the rule changes (version 3), and an extra line for every change that is not in the list (version 2.1).
         Next to them the result of the fair test: "first" with version 1 for the 28 test circulars, "fair" with version 2 for the new ones on the capital rule. The later checks were written after those tests."""
@@ -187,6 +203,8 @@ class Desk:
         if copied and key: r, missing = self.right_words(key, r); r["wording_score"] = dict(count(r, missing))
         for w in (w for c in r["changes"] for w in c["wordings"]):                     # what Patram left out or added when it was asked for the new text itself
             if w["status"] == ACCEPT and w["alone"] and not same(w["alone"], w["text"]): w["against"] = changed_words(w["alone"], w["text"])
+        extra = self.more.get(f"clean/{ident(name)}") if all(a.get("variant", "clean") == "clean" for a in raw) else None      # version 4, only for the clean pages that Patram read
+        r["more"] = judge_more(extra, two, self.more_key.get(key["rbi_number"] if key else two["number"])) if extra else []
         return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None, fair=recount(two, raw, rows) if r["group"] == "timeline" else None)
     def _result(self, d):
         """The verdicts that count now. The strict switch changes them, but never what Patram said."""
@@ -236,7 +254,7 @@ class Desk:
         while True:
             with self.lock: d = next((d for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "waiting"), None) if self.ask or self.far and self.patram == "ready" else None
             if not d:
-                if not self._copy_wording(): time.sleep(0.5)                   # nothing to read: Patram copies new wordings
+                if not self._ask_more() and not self._copy_wording(): time.sleep(0.5)          # nothing to read: Patram answers the five more questions, then copies new wordings
                 continue
             with self.lock: d["status"] = "reading"; self._touch(d)
             t = time.time()
@@ -275,6 +293,26 @@ class Desk:
                 if self.far is far: self.patram, self.note = "lost", str(e)
         except Exception as e: self.gave_up.add(d["id"]); print(f"The new wording in {d['file']} was not copied. {type(e).__name__}: {str(e)[:300]}")
         self.copying, self.step = None, ""; return True
+    def _ask_more(self):
+        """Version 4: Patram answers five more questions about the next circular that was read. False when there is nothing to do."""
+        far = self.far; ask = self.ask or (far.ask if far and self.patram == "ready" and far.asks else None); d = None
+        with self.lock:
+            d = next((x for x in sorted(self.docs.values(), key=lambda d: d["order"]) if ask and x["variant"] == "clean" and x["status"] == "done" and x.get("path") and x["id"] not in self.more and x["id"] not in self.more_skip), None)
+        if not d: return False
+        self.asking = d["id"]
+        try:
+            got = [dict(a, file=d["file"], variant="clean") for a in read_more(pdf_pages(d["path"]), ask, lambda m: setattr(self, "step", m))]
+            if all(a["answer"].startswith("ERROR") for a in got): raise RuntimeError(got[0]["answer"])
+            with self.lock: self.more[d["id"]] = got; d.update(self._judged(d["file"], self.raw[d["id"]], self.words.get(d["id"], ()))); self._touch(d); self._save_more()
+        except LinkLost as e:                                                  # it goes on when Kaggle answers again
+            with self.lock:
+                if self.far is far: self.patram, self.note = "lost", str(e)
+        except Exception as e: self.more_skip.add(d["id"]); print(f"The five more answers about {d['file']} were not read. {type(e).__name__}: {str(e)[:300]}")
+        self.asking, self.step = None, ""; return True
+    def _save_more(self):
+        with self.lock: text = self._mores()
+        part = self.more_file.with_suffix(".part"); part.write_text(text, encoding="utf-8"); part.replace(self.more_file)
+    def _mores(self): return "".join(json.dumps(a, ensure_ascii=False) + "\n" for lines in self.more.values() for a in lines)
     def _save_words(self):
         with self.lock: text = self._wordings()
         part = self.word_file.with_suffix(".part"); part.write_text(text, encoding="utf-8"); part.replace(self.word_file)
@@ -286,14 +324,14 @@ class Desk:
     # ---------- showing ----------
     def state(self, since, boot):
         with self.lock:
-            docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None) or self.docs.get(self.copying)
+            docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None) or self.docs.get(self.copying) or self.docs.get(self.asking)
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
             merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
             show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, loading=self.loading(), far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(self._result(d), variant=d["variant"]) for d in done]),
-                        reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), fair=evaluation([dict(d["fair"], variant=d["variant"]) for d in done if d.get("fair")]), strict=self.strict, pictures=True)
+                        reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), fair=evaluation([dict(d["fair"], variant=d["variant"]) for d in done if d.get("fair")]), strict=self.strict, pictures=True, labels4=LABELS4)
     def timeline(self, day):
         with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
         return timelines(done, day, self.strict)                            # made with a person's answers where Undoc asked for one
@@ -303,7 +341,7 @@ class Desk:
         yes = lambda v: "" if v is None else "right" if v else "wrong"
         with self.lock:
             done = [dict(self._merged(d), file=d["file"], variant=d["variant"]) for d in self.docs.values() if d["status"] == "done"]
-            raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r); reviews, copied = self._reviews(), self._wordings()
+            raw = "".join(json.dumps(a, ensure_ascii=False) + "\n" for r in self.raw.values() for a in r); reviews, copied, asked = self._reviews(), self._wordings(), self._mores()
         person = lambda x: x.get("person") or dict(kind="", answer=None, ok=None)
         said = lambda x: "" if not person(x)["kind"] else person(x)["answer"] or "not stated"
         place = lambda c, k: (person(c)["answer"] or {}).get(k, "")
@@ -321,6 +359,10 @@ class Desk:
                        [[d["file"], CONDITIONS[d["variant"]], d["number"], LABELS[x["field"]], x["status"], x["value"], x["reason"], x["quote"], yes(x["ok"]), x["alone"], yes(x["alone_ok"]), person(x)["kind"], said(x), yes(person(x)["ok"])] for d in done for x in d["fields"]]))
             z.writestr("changes.csv", sheet(["file", "condition", "rbi_number", "where", "action", "undoc_status", "reason", "proof", "right", "person", "person_where", "person_action", "person_right"],
                        [[d["file"], CONDITIONS[d["variant"]], d["number"], c["where"], c["action"], c["status"], c["reason"], c["quote"], yes(c["ok"]), person(c)["kind"], place(c, "where"), place(c, "action"), yes(person(c)["ok"])] for d in done for c in d["changes"]]))
+            if asked:
+                z.writestr("more.jsonl", asked)
+                z.writestr("more.csv", sheet(["file", "rbi_number", "question", "undoc_status", "undoc_answer", "reason", "proof", "undoc_right", "patram_alone", "patram_right"],
+                           [[d["file"], d["number"], LABELS4[x["field"]], x["status"], x["value"], x["reason"], x["quote"], yes(x["ok"]), x["alone"], yes(x["alone_ok"])] for d in done if d["variant"] == "clean" for x in d.get("more", [])]))
             z.writestr("evaluation.json", json.dumps(score, indent=1))
         return b.getvalue()
 

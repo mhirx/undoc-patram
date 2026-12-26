@@ -25,8 +25,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 ## Rules for anyone working on this code, including AI assistants
 
 1. Patram does the reading. Never read the text inside the PDF, and never use another AI model.
-2. The checks are plain rules in `undoc_check.py`, `every_change.py`, `strict.py`, `undoc_check3.py`, `line_ends.py` and `quoted_names.py`. No AI there.
-3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py`, `new_circulars.py`, `every_change.py`, `strict.py` and all answer keys (`rbi-*.csv` and `newest-*.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes.
+2. The checks are plain rules in `undoc_check.py`, `every_change.py`, `strict.py`, `undoc_check3.py`, `line_ends.py`, `quoted_names.py` and `undoc_check4.py`. No AI there.
+3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py`, `new_circulars.py`, `every_change.py`, `strict.py`, `more_fields.py`, `undoc_check4.py`, `more_score.py` and all answer keys (`rbi-*.csv`, `newest-*.csv` and `more-answer-key.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes.
 4. Never adjust a check to fix a mistake seen in the 28 test circulars or the 12 new ones. Use the 9 practice circulars and the 459 other circulars for that.
 5. When in doubt, send the answer to review. A review costs a minute. A silent error costs trust.
 6. Report every number as it is, including failures.
@@ -40,6 +40,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 - `undoc_check.py`: the checks (version 2). `undoc_check_v1.py`: version 1
 - `every_change.py`: version 2.1, a line for every rule change that is not in the list. `strict.py`: the strict checks. All scores: `python versions.py`
 - `wording.py`, `undoc_check3.py`, `wording_score.py`: the exact new text of a changed rule (version 3). `line_ends.py`: version 3.1. `quoted_names.py`: version 3.2. All scores: `python new_texts.py`
+- `more_fields.py`, `undoc_check4.py`, `more_score.py`: five more answers (version 4): department, Act, deadline, who is exempt, changed numbers. Score: `python more_score.py results/more-test.jsonl results/test.jsonl results/timeline.jsonl results/december.jsonl`
 - `timeline.py`: which version of a rule applies on a given day. `timeline_score.py`: is it right on every day?
 - `new_circulars.py`: the fair test of version 2, all new circulars counted strictly
 - `newest.py`: the two circulars on the capital rule that are newer than the locked answer key

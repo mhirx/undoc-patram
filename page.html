@@ -311,7 +311,7 @@ function drawResults(all) {
     h('div', { class: 'where' }, h('p', {}, t.circulars ? [h('b', {}, many(t.circulars, 'circular')), `, ${t.answers} answers${t.c.total ? ` and ${many(t.c.total, 'rule change')}` : ''}, checked against the answer key`] : [h('b', {}, many(list.length, 'circular')), list.some(d => d.result) ? ', not in the answer key' : ', not read yet']),
       groups.length > 1 ? pick([['all', 'All'], ...groups.map(g => [g, GROUP[g]])], group, k => { group = k; }, 'Which circulars') : null,
       conditions.length > 1 ? pick(conditions.map(v => [v, S.conditions[v]]), variant, k => { variant = k; }, 'How the page looked') : null),
-    ...[wall(list, t, intro), story(list, t), exact(t), stress(all), numbers(list, t)].filter(Boolean));
+    ...[wall(list, t, intro), story(list, t), exact(t), stress(all), numbers(list, t), fiveMore(list)].filter(Boolean));
 }
 async function careful(on) { if (on !== S.strict) { await fetch(`strict?on=${on}`, { method: 'POST' }); try { await load(); } catch {} } }
 const modes = () => h('div', { class: 'tabs modes', role: 'group', 'aria-label': 'How careful the checks are' }, [[false, 'Normal checks'], [true, 'Strict checks']].map(([on, name]) => h('button', { type: 'button', 'aria-pressed': String(on === S.strict), onclick: () => careful(on) }, name)));
@@ -384,6 +384,16 @@ function numbers(list, t) {
     h('tbody', {}, Object.entries(t.fields).map(([f, x]) => h('tr', {}, h('td', {}, S.labels[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All questions'), cells(t)), t.c.total || t.c.aWrong ? h('tr', {}, h('td', {}, `Rule changes (${t.c.total} in the key)`), cells(t.c)) : null)))));
 }
 
+/* version 4: the five more answers of the circulars in view, against their own answer key */
+function fiveMore(list) {
+  const all = list.filter(d => d.variant === 'clean' && d.result && d.result.more && d.result.more.some(x => x.ok !== null)); if (!all.length) return null;
+  const n = {}; for (const d of all) for (const x of d.result.more) { const c = n[x.field] = n[x.field] || { aRight: 0, aWrong: 0, right: 0, review: 0, wrong: 0 }; if (x.ok === null) continue; c[x.alone_ok ? 'aRight' : 'aWrong']++; c[x.status === 'review' ? 'review' : x.ok ? 'right' : 'wrong']++; }
+  const sum = k => Object.values(n).reduce((a, c) => a + c[k], 0), cells = x => [h('td', { class: 'start' }, String(x.aRight)), h('td', { class: x.aWrong ? 'bad' : '' }, String(x.aWrong)), h('td', { class: 'start' }, String(x.right)), h('td', {}, String(x.review)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong))];
+  return h('section', { class: 'block' }, h('details', { class: 'numbers' }, h('summary', {}, `Five more answers, version 4: ${many(all.length, 'circular')}`), h('p', { class: 'soft' }, 'Department, Act, deadline, who does not have to follow it, and a number that changes. Written after all other tests, and locked before Patram read the test circulars for them.'),
+    h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', { class: 'up' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc')), h('tr', {}, h('th', {}, 'Question'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'To a person'), h('th', {}, 'Wrong'))),
+      h('tbody', {}, Object.entries(n).map(([f, x]) => h('tr', {}, h('td', {}, S.labels4[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All five'), cells({ aRight: sum('aRight'), aWrong: sum('aWrong'), right: sum('right'), review: sum('review'), wrong: sum('wrong') })))))));
+}
+
 /* ---------- one circular ---------- */
 const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') + lost(d) > 0] };
 let stay = new Set(), place = { id: '', page: 1 };
@@ -412,7 +422,7 @@ function drawCase(d, list) {
   const right = r ? r.fields.filter(x => x.alone_ok).length : 0, wrong = r ? r.fields.filter(x => x.alone_ok === false).length : 0;
   const old = box.querySelector('.look'), pane = same && old && !step ? old : look(d, !!step);
   box.replaceChildren(h('div', { class: 'title' }, h('div', {}, h('a', { class: 'back', href: '#/circulars' }, 'All circulars'), h('h1', { class: nameOf(d) === d.file ? 'file' : '' }, nameOf(d)), known(d) ? h('p', {}, known(d).title) : null, h('p', { class: 'soft' }, [d.variant === 'clean' ? '' : S.conditions[d.variant], r && r.date ? nice(r.date) : '', many(d.pages, 'page'), r && d.seconds ? `read by Patram in ${d.seconds} seconds` : ''].filter(Boolean).join(', '))), h('div', { class: 'turn' }, turn(i - 1, 'Circular before this one', 'back'), turn(i + 1, 'Next circular', 'on'))),
-    h('div', { class: 'three' }, pane, h('div', { class: 'answers' }, h('div', { class: 'a caps' }, h('div', { class: 'p' }, h('h3', {}, 'Patram read'), r && r.scored ? h('span', {}, `${right} right`, wrong ? [', ', h('b', { class: 'note' }, `${wrong} wrong`)] : null) : null), h('div', { class: 't' }), h('div', { class: 'u' }, h('h3', {}, 'Undoc checked'), r ? h('span', {}, words) : null)), r ? [r.fields.map(x => answer(d, x)), changes(d), after(d, list)] : waiting(d, step))));
+    h('div', { class: 'three' }, pane, h('div', { class: 'answers' }, h('div', { class: 'a caps' }, h('div', { class: 'p' }, h('h3', {}, 'Patram read'), r && r.scored ? h('span', {}, `${right} right`, wrong ? [', ', h('b', { class: 'note' }, `${wrong} wrong`)] : null) : null), h('div', { class: 't' }), h('div', { class: 'u' }, h('h3', {}, 'Undoc checked'), r ? h('span', {}, words) : null)), r ? [r.fields.map(x => answer(d, x)), changes(d), more(d), after(d, list)] : waiting(d, step))));
   if (same) scrollTo(0, at); else if (!target) scrollTo(0, 0);
   focusRow(d);
 }
@@ -490,6 +500,18 @@ function changes(d) {
     return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, strictly(c) ? 'This is wrong, and the normal checks accept it. The strict checks ask a person.' : c.extra ? 'The answer key has no change like this. A person can take the line out.' : 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
   };
   return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not in this list')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, `The answer key has this change, but it is not in the list above.${lost(d) ? ' Nobody was warned.' : ''}`)]) : null];
+}
+/* version 4: five more answers. Patram answered one more question about every page, and plain rules decided. A person checks a review in the PDF next to it */
+function more(d) {
+  const m = d.result.more; if (!m || !m.length) return null;
+  const sub = h('div', { class: 'a sub' }, h('div', { class: 'p' }, h('h3', {}, 'Five more answers')), h('div', { class: 't' }), h('div', { class: 'u' }));
+  return [sub, m.map(x => {
+    const k = x.ok === false && x.status !== 'review' ? 'wrong' : x.status, word = { accept: 'Accept', review: 'Review', abstain: 'Abstain' }[x.status];
+    const why = x.status === 'abstain' && x.reason === 'not stated' ? 'The circular does not say.' : cap(x.reason) + '.';
+    return row(d, 'more-' + x.field, x.page, k, say(S.labels4[x.field], x.alone_ok, x.alone, d.pages > 1 && x.page ? x.page[0] : 0),
+      [h('p', { class: 'v ' + x.status }, word), x.value && x.status !== 'abstain' ? h('p', { class: 'got' }, firm(x.value.replace(/\b20\d\d-\d\d-\d\d\b/g, nice))) : null, proof(x.quote), h('p', { class: 'why soft' }, why),
+       k === 'wrong' ? h('p', { class: 'tale bad' }, 'This does not match the answer key, and nobody was warned.') : x.status === 'review' ? h('p', { class: 'tale calm' }, 'A person checks this in the PDF next to it.') : x.alone_ok === false && x.ok ? h('p', { class: 'tale good' }, 'Patram\u2019s own answer was not right. Undoc\u2019s answer is.') : null]);
+  })];
 }
 const firstOpen = d => { const r = d.result, x = r.fields.find(pending), i = r.changes.findIndex(pending); return x ? x.field : i > 0 ? 'change' + i : 'change'; };
 function after(d, list) {

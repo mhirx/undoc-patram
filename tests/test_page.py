@@ -47,6 +47,17 @@ def test_strict_checks_on_the_page():
     shown_now = [v for p in rule["paragraphs"] for v in p["all_now"] if v["number"] == "RBI/2025-26/238"]; assert shown_now and all(v["wordings"] for v in shown_now)          # note (b) and Table 16 each stand there once, with their text
     again = app.Desk(folder / "strict-session"); assert again.strict and again.timeline("2026-12-26") == other.timeline("2026-12-26"); again.switch(False); assert not app.Desk(folder / "strict-session").strict and again.state(0, "")["evaluation"] == normal
 
+def test_five_more_answers():
+    """Version 4 on the page: five more answers for each practice circular, the same as more_score.py, in the ZIP, and back after a restart."""
+    import csv, zipfile
+    from more_score import score
+    other = app.Desk(folder / "more-session"); add(other, "practice", "more-practice"); docs = [d for d in other.docs.values() if d["status"] == "done"]
+    assert len(docs) == 9 and all([x["field"] for x in d["result"]["more"]] == ["department", "act", "deadline", "exempt", "limits"] for d in docs)
+    total, _ = score([ROOT / "results/more-practice.jsonl", ROOT / "results/practice.jsonl"]); want = [sum(c[k] for c in total["practice"].values()) for k in ("right", "wrong", "review")]
+    got = Counter("review" if x["status"] == "review" else "right" if x["ok"] else "wrong" for d in docs for x in d["result"]["more"]); assert [got["right"], got["wrong"], got["review"]] == want == [36, 0, 9]
+    z = zipfile.ZipFile(io.BytesIO(other.export())); assert "more.jsonl" in z.namelist() and len(list(csv.reader(io.StringIO(z.read("more.csv").decode("utf-8-sig"))))) == 46
+    again = app.Desk(folder / "more-session"); assert sum(len(d["result"]["more"]) for d in again.docs.values() if d["status"] == "done") == 45
+
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""
     k = app.ident(PDFS[0].name); looks = {v: picture(f"{v}/{k}") for v in ("clean", *DAMAGE)}; assert all(r.status_code == 200 and r.headers["content-type"] == "image/jpeg" for r in looks.values())

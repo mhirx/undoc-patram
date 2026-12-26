@@ -1,0 +1,51 @@
+set,rbi_number,department,act,deadline,exempt,limits,note
+practice,RBI/2026-27/186,DOR,none,none,none,none,no sentence says under which Act it is issued
+practice,RBI/2025-26/221,FED,"sections 10(4), 11(1) and 11(2) of the Foreign Exchange Management Act, 1999",none,none,none,
+practice,RBI/DOR/2025-26/269,DOR,none,none,none,none,"no sentence says under which Act it is issued. 'except Salary Earners' Banks' is about one rule, not the whole circular"
+practice,RBI/2026-27/164,DOR,"sections 45JA, 45K, 45L and 45M of the Reserve Bank of India Act, 1934, section 3 read with section 31A and section 6 of the Factoring Regulation Act, 2011, and sections 30, 30A, 32 and 33 of the National Housing Bank Act, 1987",none,none,none,the earlier sentence about Chapter IIIB is about the Directions that it changes
+practice,RBI/2026-27/147,DOR,"Section 35A of the Banking Regulation Act, 1949 and pursuant to Section 42 of the Reserve Bank of India Act, 1934 and Sections 18 and 24, read with section 56 (AACS), of Banking Regulation Act, 1949",none,none,none,the deposits that are exempt from CRR are not a kind of bank
+practice,RBI/2026-27/104,DOR,"Section 35A of the Banking Regulation Act, 1949 and pursuant to Section 42 of the Reserve Bank of India Act, 1934 and Sections 18 and 24, read with section 56 (AACS), of Banking Regulation Act, 1949",none,none,none,the deposits that are exempt from CRR are not a kind of bank
+practice,RBI/2026-27/187,DOR,"sections 21 and 35A of the Banking Regulation Act, 1949",2027-09-30; 7 years,none,none,"compliance for legacy SNFAs latest by September 30, 2027, and an SNFA must be sold within at most seven years"
+practice,RBI/DOR/2025-26/138,DOR,"Section 45(L) and Section 45(JA) under Chapter IIIB of the Reserve Bank of India Act, 1934",none,none,none,
+practice,RBI/2026-27/29,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/2026-27/03,FED,"sections 10(4), 11(1) and 11(2) of the Foreign Exchange Management Act, 1999",none,none,none,
+test,RBI/2025-26/100,DOR,none,none,none,none,"it withdraws circulars, and no sentence names an Act"
+test,RBI/2026-27/98,FED,"section 10(4) and 11(2) of the Foreign Exchange Management Act, 1999",none,none,none,'by the fifth of the succeeding month' describes the earlier circular
+test,RBI/DOR/2025-26/380,DOR,"Section 35A of the Banking Regulation Act, 1949",30 days,Small Finance Banks; Payment Banks; Local Area Banks,none,'Commercial Banks' are defined without them
+test,RBI/2025-26/128,DOR,"sections 21 and 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/DoS/2026-27/427,DOS,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/DoS/2026-27/445,DOS,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/DoS/2026-27/468,DOS,"Section 45MA of the Reserve Bank of India Act, 1934",5 working days; December 31 of the same year,non-banking financial companies exempted under section 45NC | companies exempted under section 45NC,none,two ways to write who is exempt
+test,RBI/2025-26/99,FED,"sections 10(4) and 11(1) of the Foreign Exchange Management Act, 1999",none,none,none,
+test,RBI/2026-27/02,FED,"sections 10(4), 11(1) and 11(2) of the Foreign Exchange Management Act, 1999",30 days,none,none,returns within thirty calendar days from the end of the quarter
+test,RBI/2026-27/05,FED,"sections 10(4) and 11(1) of the Foreign Exchange Management Act, 1999",none,none,none,
+test,RBI/2026-2027/231,DOR,"Section 30A of the National Housing Bank Act, 1987",none,none,none,"the list after 'excluding' is about the instructions for NBFCs, not about this circular"
+test,RBI/2026-27/30,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/2026-27/90,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/2026-27/01,DOR,none,none,none,none,Section 51A of UAPA is only mentioned
+test,RBI/2026-27/07,FMRD,"sections 10(4) and 11(1) of the Foreign Exchange Management Act, 1999",none,none,"2,89,488 -> 2,96,745; 2,96,745 -> 3,04,003; 2,89,488 -> 3,04,003; 1,58,488 -> 1,65,745; 1,65,745 -> 1,73,003; 1,58,488 -> 1,73,003; 1,34,744 -> 1,45,943; 1,45,943 -> 1,57,142; 1,34,744 -> 1,57,142; 8,80,835 -> 9,36,113; 9,36,113 -> 9,91,392; 8,80,835 -> 9,91,392; 14,70,655 -> 15,51,646; 15,51,646 -> 16,32,640; 14,70,655 -> 16,32,640","the table gives the current limits and the limits for both half years, in crore; every pair counts"
+test,RBI/2026-27/10,FMRD,"sections 10(4) and 11(1) of the Foreign Exchange Management Act, 1999",none,none,none,
+test,RBI/DOR/2025-26/119,DOR,"Section 11 of the Credit Information Companies (Regulation) Act, 2005",5th day of the next month; 4 days; 10th day of the next month,none,none,"only '4 days' can be compared, the other two are days of the month"
+test,RBI/DOR/2025-26/121,DOR,none,none,none,none,a repeal with no Act named
+test,RBI/2026-27/137,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,"'within thirty days' is about a guarantee payment, not about the bank"
+test,RBI/DOR/2025-26/139,DOR,"Section 45(L) and Section 45(JA) under Chapter IIIB of the Reserve Bank of India Act, 1934",15 days,none,none,
+test,RBI/2025-26/156,DPSS,"Section 10 (2) read with Section 18 of Payment and Settlement Systems Act, 2007",none,none,none,the new session times have no old values on the page
+test,RBI/2026-27/181,DOR,"sections 21 and 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/DOR/2026-27/207,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/DOR/2026-27/208,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+test,RBI/2025-26/251,DOR,none,none,none,none,Section 51A of UAPA is only mentioned
+test,RBI/2025-26/264,FIDD,none,none,none,none,
+test,RBI/2026-27/77,DOR,none,none,none,none,a repeal with no Act named
+new,RBI/2025-26/189,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2025-26/213,DOR,"section 21 and 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2025-26/238,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,the new Table 16 has no old values on the page
+new,RBI/2025-26/256,DOR,"section 21 and 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2026-27/33,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2026-27/79,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2026-27/111,DOR,"Sections 21 and 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2026-27/132,DOR,"section 35A of the Banking Regulation Act, 1949",none,none,none,"'within thirty days' is about a guarantee payment, not about the bank"
+new,RBI/2026-27/155,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,the numbers that go 'from ... to' are an illustration
+new,RBI/2026-27/204,DOR,"Section 35A of the Banking Regulation Act, 1949",7 working days; 4 months,none,none,'within five weeks' is in an example
+new,RBI/2026-27/297,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+new,RBI/2026-27/286,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+december,RBI/DPSS/2026-27/485,DPSS,"Section 18 read with Section 10(2) of the Payment and Settlement Systems (PSS) Act, 2007",7 days; the same business day,none,none,'excluding Payment Banks and Regional Rural Banks' is about one facility. It repeals 10 circulars
