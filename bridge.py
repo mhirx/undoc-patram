@@ -97,9 +97,9 @@ def serve(port=7870):
 
 def load_patram(desk, token):
     """For a page or a reader on the same computer as Patram."""
-    desk.patram = "loading"
+    desk.patram, desk.note = "loading", ""
     try: import patram; patram.load(token); desk.ask, desk.patram = patram.ask, "ready"
-    except Exception as e: desk.patram, desk.note = "failed", f"{type(e).__name__}: {str(e)[:300]}"; raise
+    except BaseException as e: desk.patram, desk.note = "failed", "Loading was stopped." if isinstance(e, KeyboardInterrupt) else f"{type(e).__name__}: {str(e)[:300]}"; raise
 
 def keep_running(desk):
     """Keeps the Kaggle session busy, so it does not stop while Patram is reading. Shows one line per finished circular."""
