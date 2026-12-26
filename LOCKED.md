@@ -139,3 +139,17 @@ The 18 told us where to look, so **they are not a fair test of version 3.2**. No
 | quoted_names.py | b29ee1684db3aed8e5228daa9dbd967dd55e6b3de59f77ebe17b6870307a2ae5 |
 
 `wording.py`, `undoc_check3.py`, `wording_score.py` and `line_ends.py` are the same as before.
+
+## The strict count of the new circulars
+
+Locked at: 26 Dec 2026, 15:27 IST.
+
+`new_circulars.py` counts the fair test of version 2. The checks and the answer keys are the same as before. Two things are different from `evaluate.py`: a rule change that is not in Undoc's list is a silent error, unless Undoc warns that changes may be missing, and the same right change listed twice is no mistake.
+
+Why there is a new count: in RBI/2025-26/238, Undoc took two changes in paragraph 85(2) for one, so one of them is not in its list. `evaluate.py` does not count this. On the first 10 new circulars the new count gives 11 silent errors for Patram alone and 2 with Undoc. The old count gives 13 and 1.
+
+We wrote it after we had seen the first 10 circulars. Patram had already read the last 2, RBI/2026-27/204 and RBI/2026-27/297, but nobody had looked at its answers about them. In all other tests both counts give the same numbers.
+
+| File | SHA-256 |
+|---|---|
+| new_circulars.py | 5bcb1ecdc919b9ef7e4ed20d75c07938adb1ba4ccce3f816afd325f2e1975118 |

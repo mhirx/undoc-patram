@@ -8,7 +8,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 | # | Target | How we check it | Now |
 |---|---|---|---|
-| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks, on 10 new circulars: **1** (Patram alone: 13). Two more new circulars are still to come |
+| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks, on 10 new circulars: **2** (Patram alone: 11). Two more new circulars are still to come |
 | 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice) |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | **Missed:** phone photo 12, old fax 10, office stamp 11 (Patram alone: 46, 42 and 45). No wrong number or date got through |
 | 4 | A score on a public benchmark | beat-the-giant: RBI circulars, with answers written by someone else | **Done, on a part of it:** 28 of its 101 test documents, because 71 others helped to write the checks. Silent errors: Patram alone 33, with Undoc 8. The best GPT there: 3 |
@@ -29,7 +29,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 1. Patram does the reading. Never read the text inside the PDF, and never use another AI model.
 2. The checks are plain rules in `undoc_check.py`, `undoc_check3.py`, `line_ends.py` and `quoted_names.py`. No AI there.
-3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py` and all answer keys (`rbi-*.csv` and `newest-*.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes. Version 2 (`undoc_check.py`) must not change before the 12 new circulars are scored.
+3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py`, `new_circulars.py` and all answer keys (`rbi-*.csv` and `newest-*.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes. Version 2 (`undoc_check.py`) must not change before the 12 new circulars are scored.
 4. Never adjust a check to fix a mistake seen in the 28 test circulars or the 12 new ones. Use the 9 practice circulars and the 459 other circulars for that.
 5. When in doubt, send the answer to review. A review costs a minute. A silent error costs trust.
 6. Report every number as it is, including failures.
@@ -43,6 +43,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 - `undoc_check.py`: the checks (version 2). `undoc_check_v1.py`: version 1
 - `wording.py`, `undoc_check3.py`, `wording_score.py`: the exact new text of a changed rule (version 3). `line_ends.py`: version 3.1. `quoted_names.py`: version 3.2. All scores: `python new_texts.py`
 - `timeline.py`: which version of a rule applies on a given day. `timeline_score.py`: is it right on every day?
+- `new_circulars.py`: the fair test of version 2, all new circulars counted strictly
 - `newest.py`: the two circulars on the capital rule that are newer than the locked answer key
 - `review.py`: a person confirms or corrects what Undoc sent to review. Undoc's own score stays as it is
 - `benchmark.py`: our score on the public benchmark beat-the-giant

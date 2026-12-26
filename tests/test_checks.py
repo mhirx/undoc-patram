@@ -214,6 +214,19 @@ def test_newest():
     both, locked = with_both_keys(Judge), Judge()                    # the page knows both keys, and the locked key stays as it was
     assert both.key_for("RBI/2026-27/286")["set"] == "timeline" and len(both.by_number) == len(locked.by_number) + 2 and not locked.key_for("RBI/2026-27/286")
 
+def test_new_circulars():
+    """The strict count of the new circulars. A right change that is listed twice is no mistake. A change that is not in the list at all is one, unless there is a warning."""
+    from new_circulars import compare, score
+    from undoc_check import places
+    want = [dict(at=[places(w)], action="replaced", name=w) for w in ("paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90")]; line = lambda w, act="replaced": (w, act)
+    names = lambda lines: (lambda verdicts, lost: (verdicts, [w["name"] for w in lost]))(*compare(lines, want))
+    assert names([line("paragraph 90"), line("paragraph 90"), line("Table 16 in paragraph 85(2)")]) == (["right", "again", "right"], ["paragraph 85(2), note (b)"])
+    assert names([line("paragraph 90"), line("paragraph 7"), line("Table 16 in paragraph 85(2)")]) == (["right", "wrong", "right"], [])                   # a wrong line stands for one change
+    assert names([line("paragraph 90"), ("", "")]) == (["right", "wrong"], []) and names([]) == ([], ["paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90"])
+    circulars, total, errors = score([ROOT / "results/timeline.jsonl"]); a, u = total["alone"], total["undoc"]
+    assert (circulars, a["answers"], a["changes"]) == (10, 80, 21) and (a["wrong answers"], a["wrong changes"], a["lost changes"], a["again changes"], a["silent"]) == (8, 3, 0, 2, 11), a
+    assert (u["wrong answers"], u["wrong changes"], u["lost changes"], u["silent"], u["answers for a person"], u["changes for a person"]) == (0, 1, 1, 2, 7, 1) and len(errors) == 2, u
+
 def test_new_texts():
     """Every version of the rules on every set of new texts, with the mistakes of the fair tests. As in README.md."""
     import subprocess

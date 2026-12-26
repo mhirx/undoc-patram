@@ -4,7 +4,7 @@
 
 On 28 RBI circulars kept aside for the test, Patram alone gave **40** wrong answers without any warning. With Undoc, **9** got through. The goal was 0. [All 9 are listed below](#the-9-that-got-through), and the checks were locked before the test.
 
-We learned from these 9, locked version 2 of the checks, and tested it on 10 new circulars. Patram alone gave **13** wrong answers without any warning. With Undoc, **1** got through.
+We learned from these 9, locked version 2 of the checks, and tested it on 10 new circulars. Patram alone gave **11** wrong answers without any warning. With Undoc, **2** got through.
 
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
@@ -117,7 +117,7 @@ A silent error is a wrong answer or a wrong rule change that nobody is warned ab
 | The same as an old fax | 28 circulars | 42 | 10 | version 1 |
 | The same with an office stamp | 28 circulars | 45 | 11 | version 1 |
 | Public benchmark beat-the-giant | 28 circulars | 33 | 8 | version 1 |
-| **New circulars on the capital rule** | 10 circulars | 13 | **1** | version 2 |
+| **New circulars on the capital rule** | 10 circulars | 11 | **2** | version 2 |
 | New texts, word for word: test circulars | 17 texts | 6 | 3 | version 3 |
 | New texts, word for word: first 10 new circulars | 18 texts | 7 | 3 | version 3.1 |
 
@@ -195,18 +195,30 @@ RBI changed the capital rule for commercial banks 13 times in 2026. One of these
 
 The locked answer key does not have RBI/2026-27/286 (the Twelfth Amendment, 7 October), because it is newer. We wrote its correct answers on 26 December, after Patram had read it (`newest-*.csv`).
 
-| | Answers: Patram alone | Answers: Patram + Undoc | Rule changes: Patram alone | Rule changes: Patram + Undoc |
-|---|---|---|---|---|
-| 9 circulars in the locked key: 72 answers, 18 rule changes | 65 right, 7 wrong | 66 right, 0 wrong, 6 to a person | 17 right, 3 wrong | 16 right, 0 wrong, 1 to a person |
-| RBI/2026-27/286, newer than the locked key: 8 answers, 3 rule changes | 7 right, 1 wrong | 7 right, 0 wrong, 1 to a person | 1 right, 2 wrong | 2 right, 1 wrong, 0 to a person |
+| 10 circulars: 80 answers, 21 rule changes | Patram alone | Patram + Undoc |
+|---|---|---|
+| Right answers | 72 | 73 |
+| Right rule changes | 18 | 18 |
+| Sent to a person | 0 | 7 answers, 1 rule change |
+| Wrong answers, no warning | 8 | 0 |
+| Wrong rule changes, no warning | 3 | 1 |
+| Rule changes that are not in the list, no warning | 0 | 1 |
+| **Silent errors** | **11** | **2** |
 
-"Wrong" means wrong without a warning. Of the 80 answers, 91% needed no person, and all of those were right.
+91% of the answers needed no person, and all of those were right.
 
-**The one that got through:** RBI/2026-27/286 says "Paragraph 213 (2) (iv) (c), (d), and (e) shall be deleted". Patram copied this sentence correctly. Undoc took only the first of the three places from it, showed "213(2)(iv)(c) deleted", and accepted it. This is Undoc's own mistake. The page shows the full sentence next to it, but nothing warns the reader. We did not change the check after we saw this.
+**The 2 that got through** are both mistakes of Undoc, not of Patram:
 
-Two limits. These circulars all change the same rule, so they are more alike than the 28. And Patram did not list one change (note (b) in paragraph 85(2), in RBI/2025-26/238). Undoc cannot warn about something that Patram does not list.
+- RBI/2026-27/286 says "Paragraph 213 (2) (iv) (c), (d), and (e) shall be deleted". Patram copied this sentence correctly. Undoc took only the first of the three places from it, showed "213(2)(iv)(c) deleted", and accepted it. The page shows the full sentence next to it, but nothing warns the reader.
+- RBI/2025-26/238 replaces Table 16 and note (b), both in paragraph 85(2). Patram listed both. Undoc took them for one change, so note (b) is not in its list. The page shows the new text of both, but nothing says that they are two changes.
 
-To repeat it: `python evaluate.py results/timeline.jsonl` and `python newest.py results/timeline.jsonl`
+We did not change the checks after we saw this.
+
+**How we count here.** The first test did not look for rule changes that are not in the list. Here they are silent errors, unless Undoc warns that changes may be missing. And when Patram lists the same right change twice, that is no mistake. With the count of the first test it would be 13 and 1. We wrote the new count after we had seen the first 10 circulars, and before we looked at the last 2 ([`LOCKED.md`](LOCKED.md)). In all other tests both counts give the same numbers.
+
+One limit: these circulars all change the same rule, so they are more alike than the 28.
+
+To repeat it: `python new_circulars.py results/timeline.jsonl`
 
 ### The timeline with Patram's own answers
 
@@ -359,7 +371,8 @@ The last five use the circulars in [beat-the-giant](https://github.com/BiplawSin
 | `quoted_names.py` | Version 3.2: the name of a chapter in quotes is not the new text |
 | `evaluate.py` | Judges and scores saved answers |
 | `wording_score.py`, `new_texts.py` | Is the new text the same as on RBI's website, letter by letter? `new_texts.py` shows every version on every set |
-| `newest.py`, `newest-*.csv` | The two newest circulars on the capital rule, scored with their own answer key |
+| `new_circulars.py` | The strict count of all new circulars on the capital rule |
+| `newest.py`, `newest-*.csv` | The two newest circulars on the capital rule, with their own answer key |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
 | `timeline.py` | Which version of a rule applies on a given day |

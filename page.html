@@ -222,7 +222,7 @@ if (HERE) $('losttext').innerHTML = '<b>Undoc has stopped on this computer.</b> 
 /* what happened to one answer: Undoc's verdict, "wrong" if a wrong answer was accepted, "person" or "mistake" once somebody has decided */
 const kind = x => x.person ? (x.person.ok === false ? 'mistake' : 'person') : x.ok === false && x.status !== 'review' ? 'wrong' : x.status;
 const pending = x => x.status === 'review' && !x.person, slipped = x => kind(x) === 'wrong';
-const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [];
+const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], lost = d => d.result && d.result.lost ? d.result.lost.length : 0;   // lost: rule changes that are not in the list at all
 const worded = (d, what) => d.result ? d.result.changes.flatMap(c => (c.wordings || []).filter(w => wordy(c, w) === what)).length : 0;     // new wordings (version 3)
 
 /* ---------- state ---------- */
@@ -280,7 +280,7 @@ function drawLive(all, open) {
 }
 
 /* ---------- results ---------- */
-/* the same counting as evaluate.py */
+/* the same counting as evaluate.py, and as new_circulars.py for the rule changes */
 function score(list) {
   const t = { circulars: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, fixed: 0, caught: 0, through: 0, spared: 0, settled: 0, badly: 0, fields: {}, c: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 }, w: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, missed: 0 } };
   for (const f of Object.keys(S.labels)) t.fields[f] = { right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 };
@@ -329,17 +329,17 @@ function wall(list, t, intro) {
   const has = list.some(d => d.result && (d.result.changes.length || d.result.change_score && d.result.change_score.alone_wrong)), C = t.c;
   const tails = has ? tri('line changes', h('div', { class: 'cells sky', style: gap, role: 'img', 'aria-label': `Rule changes, Patram alone: ${C.aRight} right, ${C.aWrong} wrong` }, list.map((d, i) => { const s = d.result && d.result.change_score, r = s ? s.alone_right : d.result ? d.result.changes.length : 0; return h('span', {}, Array.from({ length: r + (s ? s.alone_wrong : 0) }, (_, j) => cell(j < r ? 'said' + loose(d) : 'wrong', d, 'change', i))); })),
     [keyed ? n(C.aWrong) : h('span'), h('span', {}, 'Rule changes'), keyed ? h('span', { class: 'n' + (C.wrong ? '' : C.aWrong ? ' done' : ' ok') }, String(C.wrong)) : h('span')],
-    h('div', { class: 'cells sky', style: gap, role: 'img', 'aria-label': `Rule changes, with Undoc: ${C.right} right, ${C.review} sent to a person, ${C.wrong} wrong` }, list.map((d, i) => h('span', {}, d.result ? d.result.changes.map(c => cell(kind(c) + loose(d), d, 'change', i)) : null)))) : null;
+    h('div', { class: 'cells sky', style: gap, role: 'img', 'aria-label': `Rule changes, with Undoc: ${C.right} right, ${C.review} sent to a person, ${C.wrong} wrong` }, list.map((d, i) => h('span', {}, d.result ? [d.result.changes.map(c => cell(kind(c) + loose(d), d, 'change', i)), Array.from({ length: lost(d) }, () => cell('wrong', d, 'missed', i))] : null)))) : null;
   const every = list.filter(d => d.result).flatMap(items), count = k => every.filter(x => kind(x) === k).length, key = (cls, name) => h('span', {}, h('i', { class: cls }), name);
   const left = keyed ? [h('h2', {}, 'Patram alone'), h('p', {}, t.alone ? `${split(t.aWrong, C.aWrong)} ${t.alone === 1 ? 'is' : 'are'} wrong. Nothing tells you which.` : 'No wrong answers here.')] : [h('h2', {}, 'Patram alone'), h('p', {}, 'Patram gives every answer in the same way. Nothing tells you which ones are wrong.')];
-  const open = t.sent - t.decided, right = keyed ? [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${t.silent ? `${split(t.wrong, C.wrong)} ${t.silent === 1 ? 'is' : 'are'} still wrong. ` : 'No wrong answer got through. '}${t.sent ? `${t.sent} ${t.sent === 1 ? 'goes' : 'go'} to a person, with the reason.` : ''}${!t.decided ? '' : open ? ` ${t.decided} of them ${t.decided === 1 ? 'is' : 'are'} checked, ${open} to go.` : ' All of them are checked.'}`),
+  const open = t.sent - t.decided, right = keyed ? [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${t.silent ? `${split(t.wrong, C.wrong)} ${t.silent === 1 ? 'is' : 'are'} still wrong${list.some(lost) ? ' or missing' : ''}. ` : 'No wrong answer got through. '}${t.sent ? `${t.sent} ${t.sent === 1 ? 'goes' : 'go'} to a person, with the reason.` : ''}${!t.decided ? '' : open ? ` ${t.decided} of them ${t.decided === 1 ? 'is' : 'are'} checked, ${open} to go.` : ' All of them are checked.'}`),
       F && group !== 'timeline' && group !== 'practice' ? h('p', { class: 'first' }, `First run on the ${F.circulars} test circulars, with version 1 of the checks: ${many(F.total.wrong + F.changes.wrong, 'silent error')}, ${F.total.review + F.changes.review} to a person. Version 2 was written after it, so its score on them is not a fair test.`) : null]
     : [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${many(count('accept'), 'answer has', 'answers have')} proof. ${many(every.filter(pending).length, 'goes', 'go')} to a person, with the reason. There is no answer key for these circulars, so there is no score.`)];
   return h('div', { class: 'split' + (intro ? ' intro' : '') },
     !every.length ? tri('heads', h('div', { class: 'say' }, h('h2', {}, 'Patram alone'), h('p', {}, 'Its answers appear here, circular by circular.')), ['Reading', h('small', {}, `0 of ${many(list.length, 'circular')} done`)], h('div', { class: 'say' }, h('h2', {}, 'Patram with Undoc'), h('p', {}, 'Undoc checks a circular as soon as Patram has read all of it.')))
     : tri('heads', [h('div', { class: 'say' }, left), h('p', { class: 'big' + (keyed ? '' : ' calm') }, String(keyed ? t.alone : every.length))], keyed ? ['Silent errors', h('small', {}, 'wrong answers that nobody is warned about')] : ['Answers', h('small', {}, 'left: all of them, right: with proof')], [h('p', { class: 'big' + (keyed && !t.silent ? ' zero' : '') }, String(keyed ? t.silent : count('accept'))), h('div', { class: 'say' }, right)]),
     lines, tails, tri('keys', h('div', { class: 'legend' }, key('said', 'Answer from Patram'), keyed && t.alone ? key('wrong', 'Wrong') : null, keyed && list.some(d => d.result && (d.result.fields.some(x => x.alone_ok == null) || !d.result.change_score && d.result.changes.length)) ? key('said pale', 'Pale: no answer in the key, not counted') : null, list.some(d => !d.result) ? key('wait', 'Not read yet') : null), null,
-      h('div', { class: 'legend' }, key('accept', 'Accept'), key('review', 'Review'), key('abstain', 'Abstain: not in the circular'), count('wrong') ? key('wrong', 'Wrong, no warning') : null, count('person') ? key('person', 'Checked by a person') : null, count('mistake') ? key('mistake', 'Wrong, checked by a person') : null)));
+      h('div', { class: 'legend' }, key('accept', 'Accept'), key('review', 'Review'), key('abstain', 'Abstain: not in the circular'), count('wrong') || list.some(lost) ? key('wrong', 'Wrong, no warning') : null, count('person') ? key('person', 'Checked by a person') : null, count('mistake') ? key('mistake', 'Wrong, checked by a person') : null)));
 }
 function story(list, t) {
   if (!t.aWrong) return null;
@@ -373,7 +373,7 @@ function numbers(list, t) {
 }
 
 /* ---------- one circular ---------- */
-const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') > 0] };
+const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') + lost(d) > 0] };
 let stay = new Set(), place = { id: '', page: 1 };
 function drawDesk(all) {
   const mine = of(variant), words = find.toLowerCase().split(/\s+/).filter(Boolean), fits = d => !words.length || words.every(w => `${d.file} ${nameOf(d)} ${known(d) ? known(d).title : ''}`.toLowerCase().includes(w));
@@ -388,7 +388,7 @@ function drawDesk(all) {
   $('circulars').classList.toggle('open', /^#\/circulars\/./.test(location.hash)); drawCase(docs.get(current), list);
 }
 function entry(d) {
-  const r = d.result, n = items(d).filter(pending).length, w = items(d).filter(slipped).length + worded(d, 'wrong'), u = worded(d, 'review');
+  const r = d.result, n = items(d).filter(pending).length, w = items(d).filter(slipped).length + worded(d, 'wrong') + lost(d), u = worded(d, 'review');
   return h('li', {}, h('a', { href: `#/circulars/${encodeURIComponent(d.id)}`, 'aria-current': d.id === current ? 'true' : null }, h('span', { class: 'head' }, h('b', {}, nameOf(d)), h('small', {}, r ? nice(r.date).replace(/^(\d+ \w{3})\w*/, '$1') : many(d.pages, 'page'))), known(d) ? h('span', { class: 'name clip' }, known(d).title) : null,
     h('span', { class: 'strip' }, r ? r.fields.map(x => h('i', { class: kind(x) })) : null, w ? h('span', { class: 'bad' }, many(w, 'silent error')) : n ? h('span', {}, `${n} to review`) : u ? h('span', {}, `${many(u, 'wording')} to check`) : r ? h('span', { class: 'ok' }, 'Done') : h('span', { class: d.status === 'failed' ? 'bad' : 'soft' }, d.status === 'failed' ? 'Failed' : d.status === 'reading' ? 'Patram is reading' : 'Waiting'))));
 }
@@ -396,7 +396,7 @@ function drawCase(d, list) {
   const step = S.now && S.now.id === d.id ? S.now.step : ''; if (!fresh('case', d.id, d.rev, step, list.map(x => x.id))) return focusRow(d);
   const box = $('case'), r = d.result, at = scrollY, same = place.id === d.id, i = list.indexOf(d), turn = (n, name, k) => h('button', { type: 'button', 'aria-label': name, title: name, disabled: !list[n], onclick: () => go(list[n].id) }, icon(k));
   if (!same) place = { id: d.id, page: 1 }; if (step) place.page = +(step.match(/page (\d+)/) || [, place.page])[1];
-  const count = k => items(d).filter(x => kind(x) === k).length, words = [[count('accept'), 'accept'], [count('review'), 'review'], [count('abstain'), 'abstain'], [count('person') + count('mistake'), 'by a person'], [count('wrong') + worded(d, 'wrong'), 'wrong'], [worded(d, 'review'), worded(d, 'review') === 1 ? 'wording to check' : 'wordings to check']].filter(p => p[0]).map(p => p.join(' ')).join(', ');
+  const count = k => items(d).filter(x => kind(x) === k).length, words = [[count('accept'), 'accept'], [count('review'), 'review'], [count('abstain'), 'abstain'], [count('person') + count('mistake'), 'by a person'], [count('wrong') + worded(d, 'wrong') + lost(d), 'wrong'], [worded(d, 'review'), worded(d, 'review') === 1 ? 'wording to check' : 'wordings to check']].filter(p => p[0]).map(p => p.join(' ')).join(', ');
   const right = r ? r.fields.filter(x => x.alone_ok).length : 0, wrong = r ? r.fields.filter(x => x.alone_ok === false).length : 0;
   const old = box.querySelector('.look'), pane = same && old && !step ? old : look(d, !!step);
   box.replaceChildren(h('div', { class: 'title' }, h('div', {}, h('a', { class: 'back', href: '#/circulars' }, 'All circulars'), h('h1', { class: nameOf(d) === d.file ? 'file' : '' }, nameOf(d)), known(d) ? h('p', {}, known(d).title) : null, h('p', { class: 'soft' }, [d.variant === 'clean' ? '' : S.conditions[d.variant], r && r.date ? nice(r.date) : '', many(d.pages, 'page'), r && d.seconds ? `read by Patram in ${d.seconds} seconds` : ''].filter(Boolean).join(', '))), h('div', { class: 'turn' }, turn(i - 1, 'Circular before this one', 'back'), turn(i + 1, 'Next circular', 'on'))),
@@ -476,7 +476,7 @@ function changes(d) {
     if (p) return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + k }, missing && p.kind === 'removed' ? 'Checked by a person' : HOW[p.kind]), h('p', { class: 'got' }, a ? `${a.where}, ${a.action}` : missing ? 'No change is missing' : 'This is not a rule change'), p.kind === 'confirmed' ? proof(real(c.quote) ? c.quote : '') : null, off(p), undo(d, c)]);
     return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
   };
-  return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not in this list')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, 'The answer key has this change, but it is not in the list above.')]) : null];
+  return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not in this list')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, `The answer key has this change, but it is not in the list above.${lost(d) ? ' Nobody was warned.' : ''}`)]) : null];
 }
 const firstOpen = d => { const r = d.result, x = r.fields.find(pending), i = r.changes.findIndex(pending); return x ? x.field : i > 0 ? 'change' + i : 'change'; };
 function after(d, list) {
@@ -581,7 +581,7 @@ function point(e) {
   const d = docs.get(c.dataset.d), r = d && d.result; if (!r) return tip.hidden = true; const f = c.dataset.k, x = r.fields.find(x => x.field === f), W = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Accepted, but wrong', person: 'Checked by a person', mistake: 'Checked by a person, but wrong' };
   for (const x of document.querySelectorAll(`.cells i[data-d="${CSS.escape(d.id)}"][data-k="${f}"]`)) x.classList.add('on');
   tip.replaceChildren(h('div', { class: 'top' }, r.number, h('small', { class: 'clip', style: '-webkit-line-clamp:2' }, r.title)), ...(x ? [h('div', { class: 'from' }, h('small', {}, `${S.labels[f]}, from Patram${x.alone_ok === false ? ': wrong' : ''}`), h('br'), h('b', { class: 'clip' }, x.alone || 'Nothing found')), h('div', {}, h('b', {}, W[kind(x)]), !x.person && x.status !== 'abstain' && !alike(x) ? `: ${told(x.value)}` : '', x.reason && !x.person ? h('small', { style: 'display:block' }, cap(dates(x.reason)) + '.') : null)]
-    : [h('div', {}, h('b', {}, many(r.changes.length, 'rule change')), h('small', { style: 'display:block' }, r.changes.slice(0, 4).map(c => `${c.where || 'No place'} ${c.action}: ${W[kind(c)].toLowerCase()}`).join('. ') + (r.changes.length > 4 ? ` and ${r.changes.length - 4} more` : '') + '.'))]));
+    : [h('div', {}, h('b', {}, many(r.changes.length, 'rule change')), h('small', { style: 'display:block' }, r.changes.slice(0, 4).map(c => `${c.where || 'No place'} ${c.action}: ${W[kind(c)].toLowerCase()}`).join('. ') + (r.changes.length > 4 ? ` and ${r.changes.length - 4} more` : '') + '.' + (lost(d) ? ` Not in the list, and nobody was warned: ${r.lost.join(', ')}.` : '')))]));
   const b = c.getBoundingClientRect(); tip.hidden = false; const w = tip.offsetWidth, t = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px'; tip.style.top = (b.bottom + t + 12 < innerHeight ? b.bottom + 9 : Math.max(8, b.top - t - 9)) + 'px';
 }
 addEventListener('mouseover', point); addEventListener('scroll', () => tip.hidden = true, { passive: true });

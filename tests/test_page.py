@@ -23,6 +23,12 @@ def test_only_test_circulars_have_a_first_result():
     """Version 2 was written before Patram read the new circulars, so they are judged with version 2 alone. Practice is no test at all."""
     other = app.Desk(folder / "practice-session"); other.add("raw_answers.jsonl", (ROOT / "results/practice.jsonl").read_bytes()); s = other.state(0, ""); assert s["evaluation"]["clean"]["circulars"] == 9 and s["first"] == {}
 
+def test_new_circulars_on_the_page():
+    """The page counts the new circulars as new_circulars.py does. The count of the test circulars is the same with and without it (see above)."""
+    from new_circulars import score
+    other = app.Desk(folder / "new-session"); other.add("raw_answers.jsonl", (ROOT / "results/timeline.jsonl").read_bytes()); _, total, _ = score([ROOT / "results/timeline.jsonl"])
+    assert silent(other.state(0, "")["evaluation"]["clean"]) == (total["alone"]["silent"], total["undoc"]["silent"]); lost = [n for d in other.docs.values() for n in d["result"].get("lost", [])]; assert len(lost) == total["undoc"]["lost changes"]
+
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""
     k = app.ident(PDFS[0].name); looks = {v: picture(f"{v}/{k}") for v in ("clean", *DAMAGE)}; assert all(r.status_code == 200 and r.headers["content-type"] == "image/jpeg" for r in looks.values())

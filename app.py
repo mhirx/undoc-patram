@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
+from new_circulars import lists
 from newest import with_both_keys
 from quoted_names import add_wording, missing_page, read_on
 from read_circular import PDF, page_count, pdf_pages
@@ -31,6 +32,13 @@ from wording_score import Wordings, count
 def ident(name): return stem(name) if name.lower().endswith(".pdf") else re.sub(r"[^a-z0-9]", "", name.lower())   # old results have the RBI number, not a file name
 LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference number", issue_date="Issue date", subject="Title", applies_to="Who must follow it",
                             amends="Changes this document", replaces="Replaces this document", start_date="Starts on")
+
+def recount(r, raw, rows):
+    """The score of the rule changes, counted as in new_circulars.py: the same right change listed twice is no mistake, and a change that is not in the list at all is one. r["lost"] has their names."""
+    if not r["change_score"]: return r
+    (said, gone), (verdicts, lost), _ = lists(r, raw, rows); r["lost"] = [w["name"] for w in lost]
+    for c, v in zip(r["changes"], verdicts): c["ok"] = v != "wrong"
+    r["change_score"].update(alone_wrong=said.count("wrong") + len(gone), wrong=sum(c["status"] == ACCEPT and not c["ok"] for c in r["changes"]) + len(lost)); return r
 
 def first_judge():
     """The same judge with version 1 of the checks, which gave the first result on the 28 test circulars. The page shows both scores."""
@@ -159,7 +167,7 @@ class Desk:
     def _judged(self, name, raw, copied=()):
         """The verdicts, with the new wordings (version 3) next to the rule changes.
         For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
-        r = add_wording(look_up(self.judge(name, raw), raw), raw, copied); key = self.judge.key_for(name, r["number"])
+        r = add_wording(look_up(self.judge(name, raw), raw), raw, copied); key = self.judge.key_for(name, r["number"]); r = recount(r, raw, self.judge.changes.get(key["rbi_number"], []) if key else [])
         if copied and key: r, missing = self.right_words(key, r); r["wording_score"] = dict(count(r, missing))
         for w in (w for c in r["changes"] for w in c["wordings"]):                     # what Patram left out or added when it was asked for the new text itself
             if w["status"] == ACCEPT and w["alone"] and not same(w["alone"], w["text"]): w["against"] = changed_words(w["alone"], w["text"])
