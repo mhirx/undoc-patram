@@ -2,6 +2,7 @@
 __pycache__/
 undoc-session/
 *.pdf
+!docs/write-up.pdf
 *.zip
 .env
 beat-the-giant/
