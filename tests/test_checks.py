@@ -152,6 +152,26 @@ def test_which_pages_are_copied():
     line = lambda reading, answer: dict(prompt="page", reading=reading, page=1, pages=1, answer=answer); assert copies([line(1, page), line(2, page + "\n" + "and so on " * 40)])[0][2] == [] == copies([line(1, page), line(2, "ERROR CUDA out of memory")])[0][2] and copies([line(1, page)])[0][1]                                     # Patram got stuck
     assert direct_text('{"new_wording": "49. A\\nB"}') == "49. A\nB" == direct_text('```json\n{"new_wording": "49. A\\nB') == direct_text('"49. A\\nB"') == direct_text("49. A\nB") and direct_text('"The “bank” or "lender" pays"') == 'The “bank” or "lender" pays' and direct_text('{"new_wording": "not stated"}') == "" == direct_text("ERROR x")
 
+def test_line_ends():
+    """Version 3.1: a copy that keeps the printed line ends gives the same new text as one that does not. The sentences are made up."""
+    import textwrap
+    from line_ends import doubt, mark, missing_page, repaired, unwrap
+    from undoc_check3 import check_wording, copies, next_page
+    long = ("49. A bank shall review every exposure to a company that is not listed on a stock exchange at least once in a quarter, and it shall report the result to its board.\n(1) The report shall name each borrower whose rating has changed since the last review, the "
+            "reason for the change (i.e. the event behind it), and the amount that is outstanding on the day of the report, as laid down in paragraph 12(3) and\n(2) A bank that does not have a board shall send the same report to the head of its local office in India, or to the Reserve Bank.")
+    order = "(ii) The paragraph 49 of the Reserve Bank of India (Commercial Banks – Model Portfolio) Directions, 2025 shall be substituted by the following, namely:"; after = "xxviii. In paragraph 50, the word “quarter” shall be substituted with “year”."
+    page = f"RBI/2026-27/900\n{order}\n“{long}”\n{after}\n4. The above amendments shall come into force from April 1, 2027.\n(A. Name)\nChief General Manager"; o = dict(where="Paragraph 49", action="replaced", quote=order, begins=[], proven=True, pages=[1])
+    answer = lambda text, n=1, total=1: [dict(prompt="page", reading=r, page=n, pages=total, answer=text) for r in (1, 2)]; judged = lambda raw: check_wording(o, [copies(raw)[0][1], copies(raw)[0][2]])
+    for width in range(60, 110):
+        printed = "\n".join(p for l in page.split("\n") for p in textwrap.wrap(l, width)); status, new, why, _ = judged(repaired(answer(printed + "\n7")))                 # 7 is the page number
+        assert status == ACCEPT and new.split() == long.split(), (width, why, new)
+    assert judged(repaired(answer(page)))[:2] == (ACCEPT, long) and unwrap(page.split("\n")) == page.split("\n")                                                       # nothing to put together
+    head = "\n".join(p for l in page.split("(2) A bank")[0].split("\n") for p in textwrap.wrap(l, 80)); assert missing_page([o], answer(head, 1, 2)) == 2 and missing_page([o], answer(head, 1, 2) + answer("(2) A bank" + page.split("(2) A bank")[1], 2, 2)) is None        # the text goes on over the page
+    assert unwrap(["Asset class | Risk", "weight in per cent | 20"]) == ["Asset class | Risk", "weight in per cent | 20"] and mark("xxviii. In") and mark("(ii) at any time") and not mark("(i.e., the event)")
+    assert "go on after" in doubt("Paragraph 9 of these Directions shall be replaced by the", "the") and "go on after" in doubt("(ii) Paragraph 7 shall be modified to insert items (1A), (2A),", "insert items (1A), (2A)") and not doubt("Paragraph 13B shall be inserted as under", "13B. A bank")
+    assert "next order" in doubt("(7) Paragraph 4 shall be replaced as under:", "4. One\n(8) In Chapter IV, the section C.") and not doubt("(7) Paragraph 4 shall be replaced as under:", "4. One\n(8) A bank shall pay.")
+    assert "begins in the order" in doubt("In paragraph 20, the following shall be inserted “7. A deposit is exempt.", "The exemption ends on June 30.") and not doubt("In paragraph 20, the following shall be inserted: “7. A deposit is exempt.", "7. A deposit is exempt.\nThe exemption ends.")
+
 def test_wording_score():
     """Every letter and number counts. Only a list mark that RBI's website drops is forgiven."""
     from wording_score import right
@@ -177,6 +197,12 @@ def test_newest():
     assert [(x["field"], x["status"]) for x in d["fields"] if not x["ok"]] == [("applies_to", REVIEW)]
     both, locked = with_both_keys(Judge), Judge()                    # the page knows both keys, and the locked key stays as it was
     assert both.key_for("RBI/2026-27/286")["set"] == "timeline" and len(both.by_number) == len(locked.by_number) + 2 and not locked.key_for("RBI/2026-27/286")
+
+def test_new_texts_of_the_test():
+    """The first result of version 3 on the 17 texts of the test circulars, with its 3 mistakes, and the same copies with version 3.1. As in README.md."""
+    import subprocess
+    run = lambda script: [[int(n) for n in re.findall(r"\d+", l[14:])] for l in subprocess.run([sys.executable, "-X", "utf8", str(ROOT / script), str(ROOT / "results/test.jsonl"), str(ROOT / "results/wording-test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()[3:5]]
+    assert run("wording_score.py") == [[11, 6, 0], [13, 3, 1, 0]] and run("wording_score_31.py") == [[11, 6, 0], [17, 0, 0, 0]]
 
 def test_words_of_a_day():
     """A circular that changes two parts of one paragraph: both count. An older wording of the same part is shown with its differences."""

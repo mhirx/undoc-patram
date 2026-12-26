@@ -18,12 +18,13 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
+from line_ends import add_wording, missing_page, read_on
 from newest import with_both_keys
 from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import changed_words, timelines
 from undoc_check import ACCEPT, FIELDS, REVIEW
-from undoc_check3 import add_wording, same
+from undoc_check3 import same
 from wording import orders_of, read_wording
 from wording_score import Wordings, count
 
@@ -55,7 +56,7 @@ class Desk:
         self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.word_file, self.review_file, self.link_file = (self.folder / n for n in ("raw_answers.jsonl", "wording.jsonl", "reviews.jsonl", "link.txt"))
         self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = with_both_keys(Judge), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
-        self.words, self.gave_up, self.copying, self.right_words = {}, set(), None, with_both_keys(Wordings)        # version 3: Patram's copies of the new wordings
+        self.words, self.gave_up, self.whole, self.copying, self.right_words = {}, set(), set(), None, with_both_keys(Wordings)        # version 3: Patram's copies of the new wordings
         if self.word_file.exists(): self.open_wordings(self.word_file.read_text(encoding="utf-8").splitlines())
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():
@@ -148,7 +149,7 @@ class Desk:
         groups = read_raw(lines)
         with self.lock:
             for (name, variant), a in groups.items():
-                k = f"{variant}/{ident(name)}"; self.words[k] = a; d = self.docs.get(k)
+                k = f"{variant}/{ident(name)}"; self.words[k] = a; self.whole.discard(k); d = self.docs.get(k)
                 if d and d["status"] == "done": d.update(self._judged(d["file"], self.raw[k], a)); self._touch(d)
             self._save_words()
         return len(groups)
@@ -223,16 +224,17 @@ class Desk:
         far = self.far; ask = (self.ask or (far.ask if far and self.patram == "ready" and far.asks else None)) if self.copy else None; d, orders = None, []
         with self.lock:
             for x in sorted(self.docs.values(), key=lambda d: d["order"]) if ask else []:
-                if x["variant"] != "clean" or x["status"] != "done" or x["id"] in self.words or x["id"] in self.gave_up or not x.get("path"): continue
-                orders = orders_of(self.raw[x["id"]], x["result"]["changes"])
-                if orders: d = x; break
-                self.words[x["id"]] = []                                       # it orders no new wording
+                if x["variant"] != "clean" or x["status"] != "done" or x["id"] in self.whole or x["id"] in self.gave_up or not x.get("path"): continue
+                orders = orders_of(self.raw[x["id"]], x["result"]["changes"]); old = self.words.get(x["id"])
+                if orders and (not old or missing_page(orders, old)): d = x; break
+                self.words.setdefault(x["id"], []); self.whole.add(x["id"])    # it orders no new wording, or every page with a new wording is copied
         if not d: return False
         self.copying = d["id"]
         try:
-            got = [dict(a, file=d["file"], variant="clean") for a in read_wording(pdf_pages(d["path"]), orders, ask, lambda m: setattr(self, "step", m))]
+            pages, say = pdf_pages(d["path"]), lambda m: setattr(self, "step", m); old = self.words.get(d["id"]) or read_wording(pages, orders, ask, say)
+            got = [dict(a, file=d["file"], variant="clean") for a in old + read_on(pages, orders, ask, old, say)]
             if all(a["answer"].startswith("ERROR") for a in got): raise RuntimeError(got[0]["answer"])
-            with self.lock: self.words[d["id"]] = got; d.update(self._judged(d["file"], self.raw[d["id"]], got)); self._touch(d); self._save_words()
+            with self.lock: self.words[d["id"]] = got; self.whole.add(d["id"]); d.update(self._judged(d["file"], self.raw[d["id"]], got)); self._touch(d); self._save_words()
         except LinkLost as e:                                                  # it goes on when Kaggle answers again
             with self.lock:
                 if self.far is far: self.patram, self.note = "lost", str(e)

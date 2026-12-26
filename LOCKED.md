@@ -103,3 +103,21 @@ Built with: the 13 practice texts, and the text on RBI's website of 305 other am
 | wording_score.py | c3353e58ccc93175f49168f5ce04f49eb38233a076c912fd0522acbfb40a91e4 |
 
 Known before the lock: whoever wrote the rules also made the answer key, so they had seen all 51 texts on RBI's website. They had not seen how Patram copies any of the other 38.
+
+### Version 3.1: printed line ends
+
+Locked at: 26 Dec 2026, 12:33 IST.
+
+Why there is a version 3.1: on the 17 texts of the test circulars, version 3 let 3 wrong ones through (`python wording_score.py results/test.jsonl results/wording-test.jsonl`). All 3 are in RBI/DOR/2025-26/119. On page 2 Patram also copied the printed line ends, so the sentence with the order stood on two lines, and the rules took the word "the" for the new text. This is a mistake of our rules, not of Patram.
+
+Then we broke the lines of the 305 other amendments as on a printed page, and found the same kind of mistake there. We wrote `line_ends.py` from those. It puts the lines of a paragraph together again before the locked rules look at them, and it has three more reasons to ask a person. With five different line widths, version 3 lets 227 to 249 of 915 wrong texts through, and version 3.1 none. 93 of the 915 go to a person when the lines are not broken (83 with version 3), and 105 to 109 when they are.
+
+`python tests/line_ends_on_archive.py beat-the-giant/data` shows this. On the 13 practice texts nothing changes: 11 right, 0 wrong, 2 to a person.
+
+The 17 told us where to look, so **they are not a fair test of version 3.1**. No sentence from them was used to write a rule or a test. The fair test is the new texts in the circulars on the capital rule. Patram was already copying them when version 3.1 was locked, but nobody had looked at those copies or at their score.
+
+| File | SHA-256 |
+|---|---|
+| line_ends.py | 3e084b6149782a99d661fc0243afe7505e0b9f1e6ec73a35aaf2468a8092fa4c |
+
+`wording.py`, `undoc_check3.py` and `wording_score.py` are the same as before.
