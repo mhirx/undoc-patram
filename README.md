@@ -4,7 +4,7 @@
 
 On 28 RBI circulars kept aside for the test, Patram alone gave **40** wrong answers without any warning. With Undoc, **9** got through. The goal was 0. [All 9 are listed below](#the-9-that-got-through), and the checks were locked before the test.
 
-We learned from these 9, locked version 2 of the checks, and tested it on 10 new circulars. Patram alone gave **11** wrong answers without any warning. With Undoc, **2** got through.
+We learned from these 9, locked version 2 of the checks, and tested it on 12 new circulars. Patram alone gave **18** wrong answers without any warning. With Undoc, **3** got through.
 
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
@@ -117,9 +117,10 @@ A silent error is a wrong answer or a wrong rule change that nobody is warned ab
 | The same as an old fax | 28 circulars | 42 | 10 | version 1 |
 | The same with an office stamp | 28 circulars | 45 | 11 | version 1 |
 | Public benchmark beat-the-giant | 28 circulars | 33 | 8 | version 1 |
-| **New circulars on the capital rule** | 10 circulars | 11 | **2** | version 2 |
+| **New circulars on the capital rule** | 12 circulars | 18 | **3** | version 2 |
 | New texts, word for word: test circulars | 17 texts | 6 | 3 | version 3 |
 | New texts, word for word: first 10 new circulars | 18 texts | 7 | 3 | version 3.1 |
+| New texts, word for word: last 2 new circulars | 12 texts | 7 | 0 | version 3.2 |
 
 ### The first test
 
@@ -189,32 +190,33 @@ On the 28 test circulars, version 2 lets 3 through instead of 9, and 88.1% of th
 
 To repeat it: `python evaluate.py results/test.jsonl`
 
-### The fair test of version 2: 10 new circulars
+### The fair test of version 2: 12 new circulars
 
 RBI changed the capital rule for commercial banks 13 times in 2026. One of these circulars is among the 28 above. Patram read the others only after version 2 was locked.
 
-The locked answer key does not have RBI/2026-27/286 (the Twelfth Amendment, 7 October), because it is newer. We wrote its correct answers on 26 December, after Patram had read it (`newest-*.csv`).
+The locked answer key does not have RBI/2026-27/286 (the Twelfth Amendment, 7 October) and RBI/2026-27/297 (the Eleventh, 23 October), because they are newer. We wrote their correct answers on 26 December: for 286 after Patram had read it, for 297 before (`newest-*.csv`).
 
-| 10 circulars: 80 answers, 21 rule changes | Patram alone | Patram + Undoc |
+| 12 circulars: 96 answers, 37 rule changes | Patram alone | Patram + Undoc |
 |---|---|---|
-| Right answers | 72 | 73 |
-| Right rule changes | 18 | 18 |
-| Sent to a person | 0 | 7 answers, 1 rule change |
-| Wrong answers, no warning | 8 | 0 |
-| Wrong rule changes, no warning | 3 | 1 |
-| Rule changes that are not in the list, no warning | 0 | 1 |
-| **Silent errors** | **11** | **2** |
+| Right answers | 85 | 88 |
+| Right rule changes | 30 | 32 |
+| Sent to a person | 0 | 8 answers, 5 rule changes |
+| Wrong answers, no warning | 11 | 0 |
+| Wrong rule changes, no warning | 7 | 1 |
+| Rule changes that are not in the list, no warning | 0 | 2 |
+| **Silent errors** | **18** | **3** |
 
-91% of the answers needed no person, and all of those were right.
+92% of the answers needed no person, and all of those were right.
 
-**The 2 that got through** are both mistakes of Undoc, not of Patram:
+**The 3 that got through** are all rule changes. No wrong answer got through.
 
 - RBI/2026-27/286 says "Paragraph 213 (2) (iv) (c), (d), and (e) shall be deleted". Patram copied this sentence correctly. Undoc took only the first of the three places from it, showed "213(2)(iv)(c) deleted", and accepted it. The page shows the full sentence next to it, but nothing warns the reader.
-- RBI/2025-26/238 replaces Table 16 and note (b), both in paragraph 85(2). Patram listed both. Undoc took them for one change, so note (b) is not in its list. The page shows the new text of both, but nothing says that they are two changes.
+- RBI/2025-26/238 replaces Table 16 and note (b), both in paragraph 85(2). Patram listed both. Undoc took them for one change, so note (b) is not in its list.
+- RBI/2026-27/297 replaces sub-paragraph (1) of paragraph 263. Patram listed this sentence, but gave the number of the order, 4(2), as the place. Undoc took it for the same change as "Paragraph 4 of Annex III", so it is not in its list either.
 
 We did not change the checks after we saw this.
 
-**How we count here.** The first test did not look for rule changes that are not in the list. Here they are silent errors, unless Undoc warns that changes may be missing. And when Patram lists the same right change twice, that is no mistake. With the count of the first test it would be 13 and 1. We wrote the new count after we had seen the first 10 circulars, and before we looked at the last 2 ([`LOCKED.md`](LOCKED.md)). In all other tests both counts give the same numbers.
+**How we count here.** The first test did not look for rule changes that are not in the list. Here they are silent errors, unless Undoc warns that changes may be missing. And when Patram lists the same right change twice, that is no mistake. With the count of the first test it would be 20 and 1. We wrote the new count before we looked at the last 2 circulars. After the score we found that it had missed paragraph 263(1), and made it stricter: 3 instead of 2 ([`LOCKED.md`](LOCKED.md)). In all other tests every count gives the same numbers.
 
 One limit: these circulars all change the same rule, so they are more alike than the 28.
 
@@ -228,9 +230,9 @@ For each of the 448 days from 9 January 2026 to 1 April 2027 we compare the time
 |---|---|---|---|
 | Patram alone | 35 | 413 | 0 |
 | Patram + Undoc | 35 | 0 | 413 |
-| After a person has settled 8 answers | 129 | 0 | 319 |
+| After a person has settled 11 answers | 448 | 0 | 0 |
 
-So Undoc never shows a wrong day as right, but on most days it first needs a person. 8 answers in 6 circulars are enough. In this table the person's answers come from the answer key.
+So Undoc never shows a wrong day as right, but on most days it first needs a person. When a person has settled 11 answers in 7 circulars, every day is right. In this table the person's answers come from the answer key. It has the 11 circulars in the locked key, without the two newest.
 
 To repeat it: `python timeline_score.py results/timeline.jsonl results/test.jsonl`
 
@@ -248,14 +250,18 @@ Version 2 tells a bank *which* paragraph changed. Version 3 also shows the new t
 | | **Patram + Undoc, version 3** | **13** | **3** | **1** |
 | Test 2: 18 texts in the first 10 new circulars | Patram alone | 11 | 7 | 0 |
 | | **Patram + Undoc, version 3.1** | **15** | **3** | **0** |
+| Test 3: 12 texts in the last 2 new circulars | Patram alone | 4 | 7 | 0 |
+| | **Patram + Undoc, version 3.2** | **5** | **0** | **6** |
 
-All three tests are fair: each version was locked before anyone had looked at Patram's copies of those circulars. After test 1 and test 2 we repaired the mistake with the text of 305 other amendments, never with the circulars of the test, and went on with circulars that the new version had not seen. Test 3 is still running: 12 texts in the last 2 new circulars.
+All three tests are fair: each version was locked before anyone had looked at Patram's copies of those circulars. After test 1 and test 2 we repaired the mistake with the text of 305 other amendments, never with the circulars of the test, and went on with circulars that the new version had not seen.
 
 **The 3 that got through in test 1** are all on one page of RBI/DOR/2025-26/119. There Patram also copied the printed line ends, so the order stood on two lines: "... shall be substituted by the" and "following, namely:". Our rules read only the first line and took the word "the" for the new text. Version 3.1 first puts the lines of a paragraph together again.
 
 **The 3 that got through in test 2** are in RBI/2025-26/213, RBI/2025-26/256 and RBI/2026-27/111. RBI puts the name of the chapter in quotes there: "modify paragraph 84(6) in 'Chapter IV - Risk weighted assets (RWAs)' of the Directions as under:". Our rules took that name for the new text. In the 305 other amendments the same mistake was there 13 times, and we had not seen it. Version 3.2 knows that a name is not a new text.
 
-All 6 are mistakes of our rules. Patram's copies are right. With version 3.2, all 48 texts of practice, test 1 and test 2 together give 45 right, 0 wrong and 3 for a person. **That is not a fair test**, because these texts showed us where to look.
+**In test 3 nothing got through.** Undoc accepted 5 of the 12 texts, and all 5 are right. 6 went to a person. Most of them are long, up to 4,169 words with many tables, and the rules did not find a safe beginning or end. The last one is paragraph 263(1): its change is not in Undoc's list (see above), so there is no text either.
+
+The 6 wrong texts of test 1 and test 2 are mistakes of our rules. Patram's copies of them are right. With version 3.2, all 48 texts of practice, test 1 and test 2 together give 46 right, 0 wrong and 2 for a person. **That is not a fair test**, because these texts showed us where to look.
 
 **Our first way failed too.** On the practice circulars we first asked Patram for the new text itself, twice, and accepted it when both answers were the same. 6 of the 13 texts were wrong and got through. Patram copies almost every letter right, but it often stops too early or leaves out the number of the paragraph, and it does so both times. So now Patram only copies, and the rules decide where a text begins and ends.
 

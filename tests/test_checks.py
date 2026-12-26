@@ -218,22 +218,24 @@ def test_new_circulars():
     """The strict count of the new circulars. A right change that is listed twice is no mistake. A change that is not in the list at all is one, unless there is a warning."""
     from new_circulars import compare, score
     from undoc_check import places
-    want = [dict(at=[places(w)], action="replaced", name=w) for w in ("paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90")]; line = lambda w, act="replaced": (w, act)
+    want = [dict(at=[places(w)], action="replaced", name=w) for w in ("paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90")]; line = lambda w, sentence="": (w, "replaced", sentence)
     names = lambda lines: (lambda verdicts, lost: (verdicts, [w["name"] for w in lost]))(*compare(lines, want))
     assert names([line("paragraph 90"), line("paragraph 90"), line("Table 16 in paragraph 85(2)")]) == (["right", "again", "right"], ["paragraph 85(2), note (b)"])
-    assert names([line("paragraph 90"), line("paragraph 7"), line("Table 16 in paragraph 85(2)")]) == (["right", "wrong", "right"], [])                   # a wrong line stands for one change
-    assert names([line("paragraph 90"), ("", "")]) == (["right", "wrong"], []) and names([]) == ([], ["paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90"])
+    wrong = lambda sentence: names([line("paragraph 90"), line("4(5)", sentence), line("Table 16 in paragraph 85(2)")]); note = ["paragraph 85(2), note (b)"]
+    assert wrong("4(5) Note (b) in paragraph 85(2) shall be replaced") == wrong("4(5)") == (["right", "wrong", "right"], [])                              # a wrong place, but the change is not lost
+    assert wrong("4(5) After paragraph 267, a paragraph shall be inserted") == (["right", "wrong", "right"], note)                                          # this line is about another change
+    assert names([line("paragraph 90"), ("", "", "")]) == (["right", "wrong"], []) and names([]) == ([], ["paragraph 85(2), Table 16", "paragraph 85(2), note (b)", "paragraph 90"])
     circulars, total, errors = score([ROOT / "results/timeline.jsonl"]); a, u = total["alone"], total["undoc"]
-    assert (circulars, a["answers"], a["changes"]) == (10, 80, 21) and (a["wrong answers"], a["wrong changes"], a["lost changes"], a["again changes"], a["silent"]) == (8, 3, 0, 2, 11), a
-    assert (u["wrong answers"], u["wrong changes"], u["lost changes"], u["silent"], u["answers for a person"], u["changes for a person"]) == (0, 1, 1, 2, 7, 1) and len(errors) == 2, u
+    assert (circulars, a["answers"], a["changes"]) == (12, 96, 37) and (a["wrong answers"], a["wrong changes"], a["lost changes"], a["again changes"], a["silent"]) == (11, 7, 0, 2, 18), a
+    assert (u["wrong answers"], u["wrong changes"], u["lost changes"], u["silent"], u["answers for a person"], u["changes for a person"]) == (0, 1, 2, 3, 8, 5) and len(errors) == 3, u
 
 def test_new_texts():
     """Every version of the rules on every set of new texts, with the mistakes of the fair tests. As in README.md."""
     import subprocess
     from new_texts import scores
-    got = {title: [(n["right"], n["wrong"], n["review"]) for n in total.values()] for title, _, total, _ in scores()}; alone = {title: (n["alone_right"], n["alone_wrong"]) for title, _, total, _ in scores() for n in [total["version 3"]]}
-    assert got["Practice circulars"] == [(11, 0, 2)] * 3 and got["Test circulars"] == [(13, 3, 1), (17, 0, 0), (17, 0, 0)] and got["New circulars, the first 10"] == [(13, 5, 0), (15, 3, 0), (17, 0, 1)], got
-    assert alone["Test circulars"] == (11, 6) and alone["New circulars, the first 10"] == (11, 7), alone
+    got = {title: [(n["right"], n["wrong"], n["review"]) for n in total.values()] for title, _, total, _ in scores()}; alone = {title: (n["alone_right"], n["alone_wrong"]) for title, fair, total, _ in scores() for n in [total[fair or "version 3"]]}
+    assert got["Practice circulars"] == [(11, 0, 2)] * 3 and got["Test circulars"] == [(13, 3, 1), (17, 0, 0), (17, 0, 0)] and got["New circulars, the first 10"] == [(13, 5, 0), (15, 3, 0), (18, 0, 0)] and got["New circulars, the last 2"] == [(5, 0, 5), (5, 0, 6), (5, 0, 6)], got
+    assert alone["Test circulars"] == (11, 6) and alone["New circulars, the first 10"] == (11, 7) and alone["New circulars, the last 2"] == (4, 7), alone
     out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "wording_score.py"), str(ROOT / "results/test.jsonl"), str(ROOT / "results/wording-test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
     assert [[int(n) for n in re.findall(r"\d+", l[14:])] for l in out[3:5]] == [[11, 6, 0], [13, 3, 1, 0]]                   # the locked scorer of version 3 says the same
 

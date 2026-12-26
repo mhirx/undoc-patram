@@ -38,7 +38,7 @@ def scores(folder=HERE / "results"):
 if __name__ == "__main__":
     print(f"{'':42s}{'right':>7s}{'wrong, no warning':>20s}{'to a person':>14s}")
     for title, fair, total, notes in scores():
-        n = next(iter(total.values())); print(f"\n{title}: {n['total']} new texts\n{'  Patram alone':42s}{n['alone_right']:7d}{n['alone_wrong']:20d}{0:14d}")
+        n = total[fair or "version 3"]; print(f"\n{title}: {n['total']} new texts\n{'  Patram alone':42s}{n['alone_right']:7d}{n['alone_wrong']:20d}{0:14d}")
         for version, n in total.items(): print(f"{'  Patram + Undoc, ' + version + (' (fair test)' if version == fair else ''):42s}{n['right']:7d}{n['wrong']:20d}{n['review']:14d}")
-        if n["missed"]: print(f"  {n['missed']} of them belong to a change that Patram did not find")
+        if n["missed"]: print(f"  {n['missed']} more: the change is not in Undoc's list")
         if "show" in sys.argv: print(*("      " + x for x in notes), sep="\n")

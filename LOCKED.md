@@ -142,14 +142,16 @@ The 18 told us where to look, so **they are not a fair test of version 3.2**. No
 
 ## The strict count of the new circulars
 
-Locked at: 26 Dec 2026, 15:27 IST.
+First locked at: 26 Dec 2026, 15:27 IST. Corrected at: 26 Dec 2026, 15:38 IST, after the score.
 
 `new_circulars.py` counts the fair test of version 2. The checks and the answer keys are the same as before. Two things are different from `evaluate.py`: a rule change that is not in Undoc's list is a silent error, unless Undoc warns that changes may be missing, and the same right change listed twice is no mistake.
 
-Why there is a new count: in RBI/2025-26/238, Undoc took two changes in paragraph 85(2) for one, so one of them is not in its list. `evaluate.py` does not count this. On the first 10 new circulars the new count gives 11 silent errors for Patram alone and 2 with Undoc. The old count gives 13 and 1.
+Why there is a new count: in RBI/2025-26/238, Undoc took two changes in paragraph 85(2) for one, so one of them is not in its list. `evaluate.py` does not count this. We wrote the new count after we had seen the first 10 circulars. Patram had already read the last 2, RBI/2026-27/204 and RBI/2026-27/297, but nobody had looked at its answers about them.
 
-We wrote it after we had seen the first 10 circulars. Patram had already read the last 2, RBI/2026-27/204 and RBI/2026-27/297, but nobody had looked at its answers about them. In all other tests both counts give the same numbers.
+**We corrected it after the score.** The first form (SHA-256 5bcb1ecdc919b9ef7e4ed20d75c07938adb1ba4ccce3f816afd325f2e1975118) gave 18 silent errors for Patram alone and 2 with Undoc. Then we compared the lists line by line and found a third one: the change of paragraph 263(1) in RBI/2026-27/297 is not in Undoc's list, and the first form let a line about paragraph 267 stand for it. Now a line only stands for a missing change when its sentence can be about it. This gives 18 and **3**.
+
+In all other tests, all three ways to count give the same numbers.
 
 | File | SHA-256 |
 |---|---|
-| new_circulars.py | 5bcb1ecdc919b9ef7e4ed20d75c07938adb1ba4ccce3f816afd325f2e1975118 |
+| new_circulars.py | d0ba69ead742592d82d164b44d3feedf2f7434df6943ab45bce5ed31739df17b |

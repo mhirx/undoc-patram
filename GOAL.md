@@ -12,18 +12,16 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 | 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice) |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | **Missed:** phone photo 12, old fax 10, office stamp 11 (Patram alone: 46, 42 and 45). No wrong number or date got through |
 | 4 | A score on a public benchmark | beat-the-giant: RBI circulars, with answers written by someone else | **Done, on a part of it:** 28 of its 101 test documents, because 71 others helped to write the checks. Silent errors: Patram alone 33, with Undoc 8. The best GPT there: 3 |
-| 5 | The new text of a changed rule, word for word (version 3) | 38 new texts scored with the locked rules: 17 in the test circulars, 21 in the circulars on the capital rule | **Missed twice:** 3 of 17 in the test circulars (Patram alone: 6), and with version 3.1 again 3 of 18 in the first 10 new circulars (Patram alone: 7). Both times one mistake of our rules, repaired with other circulars. Version 3.2 is locked. Its fair test is the 12 texts in the last 2 new circulars |
-| 6 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | The page works (`timeline.py`), and it never showed a wrong day as right. Patram still has to read the Seventh and the Eleventh Amendment |
-| 7 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | Write-up and repo wait for the last results. The video is to do |
+| 5 | The new text of a changed rule, word for word (version 3) | 47 new texts scored with the locked rules: 17 in the test circulars, 30 in the 12 new circulars | **Missed twice:** 3 of 17 in the test circulars (Patram alone: 6), and with version 3.1 again 3 of 18 in the first 10 new circulars (Patram alone: 7). Both times one mistake of our rules, repaired with other circulars. **Version 3.2 passed:** 0 of the 12 texts in the last 2 new circulars (Patram alone: 7). 6 long texts went to a person |
+| 6 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | **Done:** Undoc never shows a wrong day as right, and when a person has settled 11 answers, all 448 days are right |
+| 7 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results are final. The write-up needs them, then the repo goes public. The video is to do |
 
 ## Plan for today
 
-1. Patram reads the two long circulars, the Seventh and the Eleventh Amendment, and copies their 12 new texts.
-2. Score them once with versions 2 and 3.2.
-3. Put the results into `README.md`, the write-up and the video text.
-4. Publish the repo.
-5. Record the video.
-6. Submit.
+1. Put the final results into the write-up and the video text.
+2. Publish the repo.
+3. Record the video.
+4. Submit.
 
 ## Rules for anyone working on this code, including AI assistants
 
