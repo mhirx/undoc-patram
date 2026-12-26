@@ -73,6 +73,7 @@ Every answer in **Review** has buttons:
 
 - **Confirm:** the answer is right.
 - **Correct:** give the right answer. For a rule change, give the place and the kind of change, or say that it is not a change.
+- **Take Patram's answer:** when page 1 says nothing, but Patram found an answer on a later page.
 - **Undo:** take the decision back.
 
 Click an answer, and the picture next to it turns to the page where Patram read it.
@@ -260,6 +261,22 @@ All 3 mistakes are in the list of rule changes. So we made Undoc more careful in
 Those 305 amendments have 1,140 orders. Version 2 puts some of them together, and version 2.1 adds 17 lines there: 15 real changes and 2 headings. To see them: `python tests/every_change_on_archive.py beat-the-giant/data`
 
 To repeat the table: `python versions.py`
+
+### One more circular, two days old
+
+On 26 December, when all checks were fixed, we dropped the newest circular we had on the page: RBI/DPSS/2026-27/485 of 24 December 2026, 15 pages, about payment systems. Patram read it in 5 minutes. We compared the 8 answers with the pages ourselves:
+
+| | Patram alone | Undoc today | Strict checks |
+|---|---|---|---|
+| Right | 6 | 5 | 5 |
+| Sent to a person | 0 | 2 | 3 |
+| **Silent errors** | **2** | **1** | **0** |
+
+**The mistake that got through is a new kind.** Page 13 says "the following circulars and guidelines issued by Reserve Bank stand repealed", and a table names 10 of them. Patram read this page and found nothing. Undoc believed that and showed "The circular does not say". Our rules check what Patram says. They do not notice what it overlooks. In the 49 circulars before, Patram never overlooked a replaced document that our key names.
+
+The strict checks send this answer to a person. For the normal checks we have not repaired it. The way to do it is known: ask Patram again when it finds nothing, as we already do for the start date, and test that on other circulars.
+
+One circular is an example, not a score. Patram's answers are in `results/december.jsonl`. Drop that file on the page to see it.
 
 ### The timeline with Patram's own answers
 

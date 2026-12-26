@@ -249,6 +249,15 @@ def test_strict_checks():
     assert ALWAYS == ("applies_to", "amends", "replaces") and [f["status"] for f in s["fields"]] == [REVIEW] * 3 + [ACCEPT] and s["changes"][0]["status"] == REVIEW
     assert [f["reason"] for f in s["fields"]] == ["in strict mode a person always checks this", "not stated", "the title names a different reader", ""] and [f["value"] for f in s["fields"]] == ["v"] * 4 and r["fields"][0]["status"] == ACCEPT
 
+def test_two_days_old():
+    """The circular of 24 December 2026, as in README.md: Patram overlooks 10 repealed circulars and Undoc does not notice it, but the strict checks ask a person."""
+    from strict import strict
+    with open(ROOT / "results/december.jsonl", encoding="utf-8") as f: ((name, _), raw), = read_raw(f).items()
+    r = Judge()(name, raw); asked = lambda r: {x["field"] for x in r["fields"] if x["status"] == REVIEW}
+    assert (r["number"], r["date"], len(r["changes"])) == ("RBI/DPSS/2026-27/485", "2026-12-24", 0), r
+    assert asked(r) == {"applies_to", "amends"} and {x["field"] for x in r["fields"] if x["status"] == ABSTAIN} == {"replaces"}, r["fields"]
+    assert asked(strict(r)) == {"applies_to", "amends", "replaces"}
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores

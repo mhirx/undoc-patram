@@ -8,7 +8,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 | # | Target | How we check it | Now |
 |---|---|---|---|
-| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks, on 12 new circulars: **3** (Patram alone: 18). Version 2.1 leaves 1 of these 3, and the strict checks leave none, but only the last 2 circulars are a fair test of those two |
+| 1 | 0 silent errors on 28 new circulars | `undoc-results.zip` scored with the locked checks | **Missed: 9** (5 answers, 4 rule changes). Patram alone: 40. All 9 are listed in `README.md`. Version 2 of the checks, on 12 new circulars: **3** (Patram alone: 18). Version 2.1 leaves 1 of these 3, and the strict checks leave none, but only the last 2 circulars are a fair test of those two. One more circular, of 24 December: **1** (Patram alone: 2), and none with the strict checks |
 | 2 | At least 90% of answers need no person | Same file | **Just missed: 89.5%** (95.8% on practice, 92% on the 12 new circulars). With the strict checks only about 60% |
 | 3 | 0 silent errors on bad copies | Stress test: phone photo, old fax, office stamp | **Missed:** phone photo 12, old fax 10, office stamp 11 (Patram alone: 46, 42 and 45). No wrong number or date got through |
 | 4 | A score on a public benchmark | beat-the-giant: RBI circulars, with answers written by someone else | **Done, on a part of it:** 28 of its 101 test documents, because 71 others helped to write the checks. Silent errors: Patram alone 33, with Undoc 8. The best GPT there: 3 |
