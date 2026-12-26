@@ -61,7 +61,7 @@ def merge(result, said, key=None, rows=()):
         a = p["answer"]; kind = "removed" if a is None else "confirmed" if a in can or a == "" and blank(x["value"]) else "corrected"
         return dict(x, shown=shown(x), offers=can, person=dict(answer=a, kind=kind, ok=right(x, a, kind), at=p.get("at", "")))
     def change_right(c, a, kind):
-        if c["ok"] is None or kind == "confirmed": return c["ok"]
+        if c["ok"] is None or kind == "confirmed" or c.get("again"): return c["ok"]         # "again": the same right change stands twice in the list, so taking one out is right too
         if c["where"] or c["action"]: return not c["ok"]                                    # taking out a wrong change is right, taking out a right one is wrong
         return not result["change_score"]["missed"]                                        # "changes may be missing": right when none is missing
     fields = [add(x, lambda x, a, kind: correct(x["field"], key, a) if key else None) for x in result["fields"]]

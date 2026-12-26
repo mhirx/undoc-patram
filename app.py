@@ -18,13 +18,15 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
+from every_change import add_lines
 from new_circulars import lists
 from newest import with_both_keys
 from quoted_names import add_wording, missing_page, read_on
 from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
+from strict import strict
 from timeline import changed_words, timelines
-from undoc_check import ACCEPT, FIELDS, REVIEW
+from undoc_check import ACCEPT, FIELDS, REVIEW, flat
 from undoc_check3 import same
 from wording import orders_of, read_wording
 from wording_score import Wordings, count
@@ -36,9 +38,19 @@ LIMIT_MB, LABELS = 60, dict(rbi_number="RBI number", reference_number="Reference
 def recount(r, raw, rows):
     """The score of the rule changes, counted as in new_circulars.py: the same right change listed twice is no mistake, and a change that is not in the list at all is one. r["lost"] has their names."""
     if not r["change_score"]: return r
-    (said, gone), (verdicts, lost), _ = lists(r, raw, rows); r["lost"] = [w["name"] for w in lost]
-    for c, v in zip(r["changes"], verdicts): c["ok"] = v != "wrong"
-    r["change_score"].update(alone_wrong=said.count("wrong") + len(gone), wrong=sum(c["status"] == ACCEPT and not c["ok"] for c in r["changes"]) + len(lost)); return r
+    (said, gone), (verdicts, lost), _ = lists(r, raw, rows); changes, missed = [dict(c, ok=v != "wrong", again=v == "again") for c, v in zip(r["changes"], verdicts)], [k for k in rows if k["change_no"] != "0"]
+    for c in (c for c, v in zip(changes, verdicts) if v == "right"): hit = next(k for k in missed if lists(dict(changes=[c]), (), [k])[1][0] == ["right"]); missed = [k for k in missed if k is not hit]          # every line is one change
+    return dict(r, changes=changes, lost=[w["name"] for w in lost], change_score=dict(r["change_score"], alone_wrong=said.count("wrong") + len(gone), wrong=sum(c["status"] == ACCEPT and not c["ok"] for c in changes) + len(lost),
+                                                                                      review=sum(c["status"] == REVIEW for c in changes), missed=[f"{k['where']} {k['action']}" for k in missed]))
+def strictly(r):
+    """The result with the strict switch on (strict.py), and the score that belongs to it: no rule change and no new text is accepted without a person."""
+    s, n = strict(r), r.get("wording_score")
+    if r["change_score"]: s["change_score"] = dict(r["change_score"], right=0, wrong=len(r["lost"]), review=len(r["changes"]))
+    if n: s["wording_score"] = dict(n, right=0, wrong=0, review=n["total"] - n["missed"])
+    return s
+def copied_from(line, copied):
+    """The page of a sentence that stands only in Patram's copies of the pages: [first, last]."""
+    return next(([a["page"]] * 2 for a in copied if a["prompt"] == "page" and flat(line) in flat(a["answer"])), None)
 
 def first_judge():
     """The same judge with version 1 of the checks, which gave the first result on the 28 test circulars. The page shows both scores."""
@@ -62,6 +74,7 @@ class Desk:
     def __init__(self, folder, copy=True):
         self.copy = copy
         self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.word_file, self.review_file, self.link_file = (self.folder / n for n in ("raw_answers.jsonl", "wording.jsonl", "reviews.jsonl", "link.txt"))
+        self.strict_file = self.folder / "strict.txt"; self.strict = self.strict_file.exists() and self.strict_file.read_text(encoding="utf-8").strip() == "on"
         self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = with_both_keys(Judge), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
         self.words, self.gave_up, self.whole, self.copying, self.right_words = {}, set(), set(), None, with_both_keys(Wordings)        # version 3: Patram's copies of the new wordings
@@ -165,13 +178,24 @@ class Desk:
             self._save_words()
         return len(groups)
     def _judged(self, name, raw, copied=()):
-        """The verdicts, with the new wordings (version 3) next to the rule changes.
-        For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
-        r = add_wording(look_up(self.judge(name, raw), raw), raw, copied); key = self.judge.key_for(name, r["number"]); r = recount(r, raw, self.judge.changes.get(key["rbi_number"], []) if key else [])
+        """The verdicts of version 2, the new wordings next to the rule changes (version 3), and an extra line for every change that is not in the list (version 2.1).
+        Next to them the result of the fair test: "first" with version 1 for the 28 test circulars, "fair" with version 2 for the new ones on the capital rule. The later checks were written after those tests."""
+        two = look_up(self.judge(name, raw), raw); key = self.judge.key_for(name, two["number"]); rows = self.judge.changes.get(key["rbi_number"], []) if key else []
+        r = look_up(add_lines(add_wording(two, raw, copied), raw, copied), raw)
+        for c in r["changes"][len(two["changes"]):]: c.update(extra=True, wordings=[], page=c["page"] or copied_from(c["quote"], copied))
+        r = recount(r, raw, rows)
         if copied and key: r, missing = self.right_words(key, r); r["wording_score"] = dict(count(r, missing))
         for w in (w for c in r["changes"] for w in c["wordings"]):                     # what Patram left out or added when it was asked for the new text itself
             if w["status"] == ACCEPT and w["alone"] and not same(w["alone"], w["text"]): w["against"] = changed_words(w["alone"], w["text"])
-        return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None)
+        return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None, fair=recount(two, raw, rows) if r["group"] == "timeline" else None)
+    def _result(self, d):
+        """The verdicts that count now. The strict switch changes them, but never what Patram said."""
+        return strictly(d["result"]) if self.strict and d["result"] else d["result"]
+    def switch(self, on):
+        """The strict switch: the answers that were wrong most often always go to a person. It is still on after a restart."""
+        with self.lock:
+            self.strict = bool(on); self.strict_file.write_text("on" if on else "off", encoding="utf-8")
+            for d in self.docs.values(): self._touch(d)
     def path_of(self, d):
         """The PDF of a circular. A bad copy has the same PDF as the clean one."""
         path = d.get("path") or self.docs.get(f"clean/{ident(d['file'])}", {}).get("path"); return path if path and Path(path).exists() else None
@@ -189,7 +213,7 @@ class Desk:
     def review(self, ask):
         """A person confirms or corrects one answer that Undoc sent to review, or takes that back. Returns "" when it is saved, else what is wrong, in words the page can show."""
         with self.lock:
-            d = self.docs.get(str(ask.get("id"))); r = d.get("result") if d else None
+            d = self.docs.get(str(ask.get("id"))); r = self._result(d) if d and d.get("result") else None
             x = next((x for x in r["fields"] + r["changes"] if x["status"] == REVIEW and name_of(x) == ask.get("item") and shown(x) == ask.get("shown")), None) if r else None
             if not x: return "This answer has changed since the page showed it. Reload the page and try again."
             mine = [p for p in self.said.get(d["id"], []) if (p["item"], p["shown"]) != (name_of(x), shown(x))]
@@ -204,7 +228,7 @@ class Desk:
     def _reviews(self): return "".join(json.dumps(p, ensure_ascii=False) + "\n" for k in sorted(self.said) for p in self.said[k])
     def _merged(self, d):
         """The result as the page shows it: Undoc's verdicts, and a person's answers next to them."""
-        r = d["result"]; key = self.judge.key_for(d["file"], r["number"])
+        r = self._result(d); key = self.judge.key_for(d["file"], r["number"])
         return merge(r, self.said.get(d["id"], []), key, self.judge.changes.get(key["rbi_number"], []) if key else [])
 
     # ---------- reading ----------
@@ -236,7 +260,7 @@ class Desk:
         with self.lock:
             for x in sorted(self.docs.values(), key=lambda d: d["order"]) if ask else []:
                 if x["variant"] != "clean" or x["status"] != "done" or x["id"] in self.whole or x["id"] in self.gave_up or not x.get("path"): continue
-                orders = orders_of(self.raw[x["id"]], x["result"]["changes"]); old = self.words.get(x["id"])
+                orders = orders_of(self.raw[x["id"]], [c for c in x["result"]["changes"] if not c.get("extra")]); old = self.words.get(x["id"])
                 if orders and (not old or missing_page(orders, old)): d = x; break
                 self.words.setdefault(x["id"], []); self.whole.add(x["id"])    # it orders no new wording, or every page with a new wording is copied
         if not d: return False
@@ -268,11 +292,11 @@ class Desk:
             show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, loading=self.loading(), far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
-                        can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]),
-                        reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), pictures=True)
+                        can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(self._result(d), variant=d["variant"]) for d in done]),
+                        reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), fair=evaluation([dict(d["fair"], variant=d["variant"]) for d in done if d.get("fair")]), strict=self.strict, pictures=True)
     def timeline(self, day):
         with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
-        return timelines(done, day)                                         # made with a person's answers where Undoc asked for one
+        return timelines(done, day, self.strict)                            # made with a person's answers where Undoc asked for one
     def export(self):
         """Everything in one ZIP: raw answers, every verdict, every rule change, the scores, and what a person decided (reviews.jsonl, and the person_ columns)."""
         def sheet(head, rows): f = io.StringIO(); w = csv.writer(f); w.writerow(head); w.writerows(rows); return "\ufeff" + f.getvalue()
@@ -284,7 +308,7 @@ class Desk:
         said = lambda x: "" if not person(x)["kind"] else person(x)["answer"] or "not stated"
         place = lambda c, k: (person(c)["answer"] or {}).get(k, "")
         score = evaluation(done)
-        for v, t in tally(done).items(): score[v]["person"] = t
+        for v, t in tally(done).items(): score[v].update(person=t, strict=self.strict)
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("raw_answers.jsonl", raw)
@@ -316,6 +340,8 @@ def make_app(desk):
         return dict(added=0 if messages and messages[0].startswith("Opened") else desk.count() - before, messages=messages)
     @app.post("/again")
     def again(variant: str): return dict(added=desk.again(variant) if variant in DAMAGE else 0)
+    @app.post("/strict")
+    def strict_switch(on: bool): desk.switch(on); return dict(strict=desk.strict)
     @app.post("/stop")
     def stop(): desk.stop(); return dict(ok=True)
     @app.post("/connect")

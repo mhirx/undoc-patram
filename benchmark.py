@@ -3,6 +3,7 @@
 git clone https://github.com/BiplawSingh/beat-the-giant
 python benchmark.py beat-the-giant              with version 1 of the checks, locked before any answer about these 28 was seen
 python benchmark.py beat-the-giant version-2    with version 2, written after the first result: not a fair test
+python benchmark.py beat-the-giant strict       with version 2 and the strict checks: not a fair test either
 
 This is a part of the benchmark, not all of it. It has 101 test documents. 9 of them are our practice circulars and 62 are among the
 459 circulars that helped to build the checks, so those cannot be scored. 2 are in our timeline set, which Patram has not read yet.
@@ -14,8 +15,10 @@ import csv, json, re, sys
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace as Record
-if __name__ == "__main__" and "version-2" not in sys.argv: import undoc_check_v1; sys.modules["undoc_check"] = undoc_check_v1          # as in evaluate_v1.py
+MODE = next((a for a in sys.argv[1:] if a in ("version-2", "strict")), "")
+if __name__ == "__main__" and not MODE: import undoc_check_v1; sys.modules["undoc_check"] = undoc_check_v1          # as in evaluate_v1.py
 from evaluate import HERE, Judge, flat, read_raw
+from strict import strict
 from undoc_check import REVIEW, blank
 
 QUESTIONS = {"applies_to": "Who must follow it", "amends": "Changes this document", "replaces": "Replaces this document", "start_date": "Starts on"}
@@ -53,7 +56,7 @@ def record(line):
     except (KeyError, ValueError): return None
 
 if __name__ == "__main__":
-    B = Path(next((a for a in sys.argv[1:] if a != "version-2"), "beat-the-giant"))
+    B = Path(next((a for a in sys.argv[1:] if a != MODE), "beat-the-giant"))
     if not (B / "scorer.py").is_file(): sys.exit(f"The benchmark is not in the folder {B}. Get it first: git clone https://github.com/BiplawSingh/beat-the-giant")
     sys.path.append(str(B)); import entities, scorer, task                              # its own names for banks, its scorer and its rules for titles and dates
     lines = lambda p: [json.loads(l) for l in open(B / p, encoding="utf-8") if l.strip()]
@@ -62,7 +65,7 @@ if __name__ == "__main__":
     judge = Judge(); rows = {"Patram alone": {}, "Patram + Undoc": {}}; seen, silent, asked = [], [], []
     with open(HERE / "results/test.jsonl", encoding="utf-8") as f: groups = read_raw(f)
     for (name, _), raw in groups.items():
-        d = judge(name, raw); key = judge.key_for(name, d["number"]); n = flat(key["rbi_number"]); assert key["set"] == "test" and n in gold; seen.append(n)
+        d = judge(name, raw); d = strict(d) if MODE == "strict" else d; key = judge.key_for(name, d["number"]); n = flat(key["rbi_number"]); assert key["set"] == "test" and n in gold; seen.append(n)
         for x in d["fields"]:
             q = x["field"]
             if q not in QUESTIONS: continue
@@ -74,7 +77,7 @@ if __name__ == "__main__":
     for model, name in MODELS.items():                                                                             # saved answers of other models, for the same 28
         said = {flat(r["number"]): record(r) for r in lines(f"data/bench/{model}.jsonl")}
         rows[name] = {(n, q): "right" if said.get(n) and right(q, gold[n], said[n], issued[n]) else "wrong" for n in seen for q in QUESTIONS}
-    print(f"{len(seen)} of the {len(gold)} test documents in beat-the-giant, {len(seen) * len(QUESTIONS)} answers, checks version {2 if 'version-2' in sys.argv else 1}\n")
+    print(f"{len(seen)} of the {len(gold)} test documents in beat-the-giant, {len(seen) * len(QUESTIONS)} answers, checks version {2 if MODE else 1}{', strict' if MODE == 'strict' else ''}\n")
     print(f"{'':28s}{'right':>7s}{'wrong, no warning':>19s}{'to a person':>13s}")
     for name, r in rows.items(): c = Counter(r.values()); print(f"{name:28s}{c['right']:7d}{c['wrong']:19d}{c['review']:13d}")
     print(f"\n{'by question':28s}{'Patram alone':>26s}{'Patram + Undoc':>30s}\n{'':28s}{'right   wrong':>26s}{'right   wrong   to a person':>30s}")

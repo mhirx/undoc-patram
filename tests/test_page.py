@@ -12,6 +12,8 @@ import app, standin
 from damage import DAMAGE
 PORT = 7872; folder = Path(tempfile.mkdtemp(prefix="undoc-page-")); standin.make_pdfs(folder); PDFS = sorted((folder / "test").glob("*"))
 desk = app.start(folder / "session", PORT); desk.add("raw_answers.jsonl", (ROOT / "results/test.jsonl").read_bytes()); desk.add(PDFS[0].name, PDFS[0].read_bytes())
+def add(desk, *names):
+    for n in names: desk.add("wording.jsonl" if n.startswith("wording") else "raw_answers.jsonl", (ROOT / f"results/{n}.jsonl").read_bytes())
 silent = lambda e: (e["total"]["alone_wrong"] + e["changes"]["alone_wrong"], e["total"]["wrong"] + e["changes"]["wrong"])
 def picture(id, page=1): return requests.get(f"http://127.0.0.1:{PORT}/picture", params=dict(id=id, page=page), timeout=20)
 
@@ -24,10 +26,26 @@ def test_only_test_circulars_have_a_first_result():
     other = app.Desk(folder / "practice-session"); other.add("raw_answers.jsonl", (ROOT / "results/practice.jsonl").read_bytes()); s = other.state(0, ""); assert s["evaluation"]["clean"]["circulars"] == 9 and s["first"] == {}
 
 def test_new_circulars_on_the_page():
-    """The page counts the new circulars as new_circulars.py does. The count of the test circulars is the same with and without it (see above)."""
+    """The fair test on the page has the numbers of new_circulars.py. The score of today is with version 2.1, which adds a line for each of the 2 lost changes."""
     from new_circulars import score
-    other = app.Desk(folder / "new-session"); other.add("raw_answers.jsonl", (ROOT / "results/timeline.jsonl").read_bytes()); _, total, _ = score([ROOT / "results/timeline.jsonl"])
-    assert silent(other.state(0, "")["evaluation"]["clean"]) == (total["alone"]["silent"], total["undoc"]["silent"]); lost = [n for d in other.docs.values() for n in d["result"].get("lost", [])]; assert len(lost) == total["undoc"]["lost changes"]
+    other = app.Desk(folder / "new-session"); add(other, "wording-timeline", "timeline"); _, total, _ = score([ROOT / "results/timeline.jsonl"]); s = other.state(0, "")
+    assert silent(s["fair"]["clean"]) == (total["alone"]["silent"], total["undoc"]["silent"]) == (18, 3) and silent(s["evaluation"]["clean"]) == (18, 1) and s["first"] == {}
+    assert [len(d["fair"]["lost"]) for d in other.docs.values()].count(1) == total["undoc"]["lost changes"] == 2 and not any(d["result"]["lost"] or [c for c in d["result"]["changes"] if c.get("extra") and not c["page"]] for d in other.docs.values())
+
+def test_strict_checks_on_the_page():
+    """The strict switch: no silent error in any saved test, a restart keeps it, and it can be switched off again. A person settles everything, and the timeline of the capital rule is complete."""
+    other = app.Desk(folder / "strict-session"); add(other, "wording-timeline", "test", "stress", "timeline"); normal = other.state(0, "")["evaluation"]; assert not other.strict and other.timeline("2026-12-26")[0]["counts"]["in_force"] == 6
+    assert requests.post(f"http://127.0.0.1:{PORT}/strict", params=dict(on="true"), timeout=20).json() == {"strict": True} and desk.strict; desk.switch(False)
+    other.switch(True); s = other.state(0, ""); assert s["strict"] and set(s["evaluation"]) == {"clean", "photo", "fax", "stamp"} and all(silent(e)[1] == 0 and e["changes"]["right"] == 0 for e in s["evaluation"].values())
+    rule = next(t for t in other.timeline("2026-12-26") if "Capital Adequacy" in t["document"]); assert rule["counts"]["check"] == 13 and not rule["trusted"]
+    for d in [d for d in other.docs.values() if d["variant"] == "clean" and any(e["id"] == d["id"] for e in rule["circulars"])]:
+        key = other.judge.key_for(d["file"], d["result"]["number"]); r = other._merged(d)
+        for x in [x for x in r["fields"] + r["changes"] if x["status"] == app.REVIEW]:
+            answer = (dict(where=x["where"], action=x["action"]) if x["ok"] else None) if "field" not in x else {"none": "", "": x["value"]}.get(key[x["field"]], key[x["field"]]) if x["field"] != "start_date" else key["start_date"]
+            assert other.review(dict(id=d["id"], item=x.get("field", "change"), shown=app.shown(x), answer=answer)) == ""
+    rule = next(t for t in other.timeline("2026-12-26") if "Capital Adequacy" in t["document"]); assert (rule["counts"]["in_force"], rule["counts"]["later"], rule["counts"]["replaced"], rule["trusted"]) == (8, 4, 1, True), rule["problems"]
+    shown_now = [v for p in rule["paragraphs"] for v in p["all_now"] if v["number"] == "RBI/2025-26/238"]; assert shown_now and all(v["wordings"] for v in shown_now)          # note (b) and Table 16 each stand there once, with their text
+    again = app.Desk(folder / "strict-session"); assert again.strict and again.timeline("2026-12-26") == other.timeline("2026-12-26"); again.switch(False); assert not app.Desk(folder / "strict-session").strict and again.state(0, "")["evaluation"] == normal
 
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""

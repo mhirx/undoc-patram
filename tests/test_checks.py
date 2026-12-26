@@ -229,6 +229,34 @@ def test_new_circulars():
     assert (circulars, a["answers"], a["changes"]) == (12, 96, 37) and (a["wrong answers"], a["wrong changes"], a["lost changes"], a["again changes"], a["silent"]) == (11, 7, 0, 2, 18), a
     assert (u["wrong answers"], u["wrong changes"], u["lost changes"], u["silent"], u["answers for a person"], u["changes for a person"]) == (0, 1, 2, 3, 8, 5) and len(errors) == 3, u
 
+def test_every_change_has_a_line():
+    """Version 2.1: two changes in one paragraph are two lines, and the extra one goes to a person. The sentences are made up."""
+    import json
+    from every_change import add_lines
+    def lines(*orders, copied=()):
+        raw = [dict(prompt="changes", page=1, answer=json.dumps({"changes": [dict(where=w, action=a, order_line=q, new_text="x") for w, a, q in orders]}))]
+        found = [dict(status=s, where=w, action=a, reason=r, quote=q, ok=None) for s, w, a, r, q in check_changes([read_json(raw[0]["answer"])])]; return [(c["status"], c["where"], c["reason"]) for c in add_lines(dict(fields=[], changes=found), raw, copied)["changes"]]
+    a, b = (("paragraph 31(2)", "replaced", f"{part} in paragraph 31(2) shall be substituted by the following, namely:") for part in ("Table 4", "Note (c)")); copy = lambda *text: [dict(prompt="page", reading=r, page=1, pages=1, answer="\n".join(text)) for r in (1, 2)]
+    one, = lines(a); assert one[0] == ACCEPT and lines(a, a) == [one]                                                       # the same sentence twice is one change
+    first, extra = lines(a, b); assert first[0] == ACCEPT and extra == (REVIEW, "Note (c), paragraph 31(2)", "this is another change in the same paragraph")
+    first, extra = lines(a, copied=copy(a[2], "Table 4: 5 per cent", "(2) Paragraph 40 shall be deleted.")); assert first == one and extra[:2] == (REVIEW, "Paragraph 40") and "did not list" in extra[2]
+    assert lines(a, copied=copy(a[2], "Table 4: 5 per cent")) == [one] and lines(("paragraph 31(2)", "replaced", "not stated"), b)[-1][0] != ""
+
+def test_strict_checks():
+    """The strict checks only take away "accept": they change no answer, and what already goes to a person keeps its reason."""
+    from strict import ALWAYS, strict
+    x = lambda f, status, reason="": dict(field=f, value="v", status=status, reason=reason); r = dict(fields=[x("amends", ACCEPT), x("replaces", ABSTAIN, "not stated"), x("applies_to", REVIEW, "the title names a different reader"), x("start_date", ACCEPT)], changes=[dict(where="1", action="deleted", status=ACCEPT, reason="")]); s = strict(r)
+    assert ALWAYS == ("applies_to", "amends", "replaces") and [f["status"] for f in s["fields"]] == [REVIEW] * 3 + [ACCEPT] and s["changes"][0]["status"] == REVIEW
+    assert [f["reason"] for f in s["fields"]] == ["in strict mode a person always checks this", "not stated", "the title names a different reader", ""] and [f["value"] for f in s["fields"]] == ["v"] * 4 and r["fields"][0]["status"] == ACCEPT
+
+def test_every_version():
+    """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
+    from versions import NAMES, scores
+    got = {title: [(n["silent"], n["answers for a person"], n["changes for a person"]) for n in (total[k] for k in NAMES)] for title, total, _ in scores()}; zero = lambda n: (n, 0, 0)
+    assert got == {"Practice circulars": [zero(14), (0, 3, 3), (0, 3, 3), (0, 27, 17)], "Test circulars": [zero(40), (3, 26, 3), (3, 26, 3), (0, 85, 24)], "The same as a phone photo": [zero(46), (6, 27, 5), (6, 27, 5), (0, 85, 23)],
+                   "The same as an old fax": [zero(42), (6, 26, 1), (6, 26, 1), (0, 85, 22)], "The same with an office stamp": [zero(45), (4, 29, 3), (4, 29, 3), (0, 86, 23)], "New circulars, the first 10": [zero(11), (2, 7, 1), (1, 7, 2), (0, 32, 21)],
+                   "New circulars, the last 2 (fair test)": [zero(7), (1, 1, 4), (0, 1, 9), (0, 6, 23)]}, got
+
 def test_new_texts():
     """Every version of the rules on every set of new texts, with the mistakes of the fair tests. As in README.md."""
     import subprocess

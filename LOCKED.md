@@ -155,3 +155,22 @@ In all other tests, all three ways to count give the same numbers.
 | File | SHA-256 |
 |---|---|
 | new_circulars.py | d0ba69ead742592d82d164b44d3feedf2f7434df6943ab45bce5ed31739df17b |
+
+## Version 2.1 and the strict checks
+
+Fixed at: 26 Dec 2026, 15:34 IST, after we had seen the first 10 new circulars, and before anyone had looked at Patram's answers about the last 2, RBI/2026-27/204 and RBI/2026-27/297. Both files came into this folder at 17:40 IST, without a change.
+
+Why there is a version 2.1: in RBI/2025-26/238, version 2 took two changes in one paragraph for one, so the second was not in its list, and nobody was warned. We found the same mistake in the 305 other amendments, and wrote `every_change.py` with those. Every sentence that orders a change now needs its own line in the list. If it has none, it gets one for a person. This never accepts anything, and it changes nothing that version 2 decided.
+
+`python tests/every_change_on_archive.py beat-the-giant/data` shows the 17 lines that it adds there: 15 real changes and 2 headings.
+
+Why there are strict checks: for everyone who wants no weak answer without a person. `strict.py` sends 3 of the 8 questions and every rule change to a person, always. We chose them because wrong answers got through there in our earlier tests.
+
+The circulars that we had seen are **not a fair test** of these two files. The fair test is the last 2: version 2 lets 1 silent error through. With version 2.1 it is 0, with 5 extra lines for a person. With the strict checks it is 0 too, and 6 of the 16 answers and all rule changes go to a person. `python versions.py` shows every test.
+
+| File | SHA-256 |
+|---|---|
+| every_change.py | f3a27d53760eae5699dcf545aaf2b8a37061b3d8ca9654b9e5666effbcd76039 |
+| strict.py | 3f8a22a452be00bea831a7fa49a6a8c2a40767a751e5c85cc07ee42b22dd17e7 |
+
+All other files are the same as before.

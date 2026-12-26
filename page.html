@@ -63,7 +63,7 @@ progress::-webkit-progress-bar { background: #333a6e; } progress::-webkit-progre
 .tri { display: grid; grid-template-columns: minmax(0, 1fr) var(--thread) minmax(0, 1fr); align-items: center; }
 .tri > .l { padding: 0 1rem 0 var(--edge); } .tri > .r { padding: 0 var(--edge) 0 1rem; } .tri > .b { color: #fff; }
 .heads { padding: 1.5rem 0 1.4rem; } .heads > .l, .heads > .r { display: flex; align-items: center; gap: 1.25rem; } .heads > .l { justify-content: flex-end; text-align: right; } .heads > .b { text-align: center; font-size: 1.45rem; font-weight: 650; line-height: 1.15; padding: 0 1.25rem; } .heads > .b small { display: block; margin-top: .4rem; font-size: 1rem; font-weight: 400; line-height: 1.3; color: #b9c2ea; }
-.heads h2 { font-size: 1.45rem; } .heads .say { max-width: 21rem; } .heads .say p { margin-top: .3rem; } .heads .first { color: var(--soft); font-size: .925rem; line-height: 1.35; }
+.heads h2 { font-size: 1.45rem; } .heads .say { max-width: 21rem; } .heads .say p { margin-top: .3rem; } .heads .first { color: var(--soft); font-size: .925rem; line-height: 1.35; } .modes { margin-top: .75rem; }
 .big { font-size: clamp(4.5rem, 9vw, 8rem); line-height: .8; font-weight: 800; font-stretch: 88%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .l .big { color: var(--bad); } .r .big { color: var(--ink); } .r .big.zero { color: var(--good); } .l .big.calm { color: var(--blue); }
 .line { min-height: 1.75rem; } .line > .b { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem; align-items: center; text-align: center; font-size: 1rem; line-height: 1.15; } .line .n { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: #ff9aa7; } .line .n.ok { color: #6d77ad; font-weight: 400; } .line .n.done { color: #5be39a; font-weight: 700; }
 .cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1.5rem); gap: var(--gap, 3px); height: 1.4rem; } .l .cells { justify-content: end; } .r .cells { justify-content: start; }
@@ -177,6 +177,7 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
 </header>
 <form id="linker" class="notice" hidden><p><b id="linkhead"></b> <span id="linktext"></span></p><input type="text" id="address" placeholder="https://…trycloudflare.com/?key=…" aria-label="Link from Kaggle" autocomplete="off" spellcheck="false"><button class="main" id="connect">Connect</button><button type="button" class="plain" id="hide">Hide</button><p class="note" id="linknote" role="status"></p></form>
 <div id="lost" class="notice bad" hidden><p id="losttext"><b>The connection to Kaggle is lost.</b> Check that the Kaggle tab is still open and running. Everything read so far is kept in this page.</p><button type="button" id="rescue">Download results</button></div>
+<div id="strictly" class="notice said" role="status" hidden><p><b>Strict checks are on.</b> Who must follow a circular, which documents it changes or replaces, and every rule change always go to a person, also when the checks accept them.</p><button type="button" id="relax">Back to the normal checks</button></div>
 <div id="messages" class="notice said" role="status" hidden></div>
 <div id="live" hidden><div class="words"><p id="doing" role="status"></p><p><span id="done"></span></p><button type="button" id="stop">Stop after this one</button></div><progress id="progress" max="1" value="0" aria-label="Circulars read"></progress></div>
 <main>
@@ -223,6 +224,7 @@ if (HERE) $('losttext').innerHTML = '<b>Undoc has stopped on this computer.</b> 
 const kind = x => x.person ? (x.person.ok === false ? 'mistake' : 'person') : x.ok === false && x.status !== 'review' ? 'wrong' : x.status;
 const pending = x => x.status === 'review' && !x.person, slipped = x => kind(x) === 'wrong';
 const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], lost = d => d.result && d.result.lost ? d.result.lost.length : 0;   // lost: rule changes that are not in the list at all
+const strictly = x => S.strict && x.status === 'review' && /^(in strict mode|not stated$)/.test(x.reason);              // the checks accept it, and only the strict switch sends it to a person
 const worded = (d, what) => d.result ? d.result.changes.flatMap(c => (c.wordings || []).filter(w => wordy(c, w) === what)).length : 0;     // new wordings (version 3)
 
 /* ---------- state ---------- */
@@ -263,6 +265,7 @@ function draw() {
   $('patram').textContent = P[S.patram]; $('patram').className = S.patram === 'lost' ? 'failed' : S.patram; $('patram').title = S.note || 'Connection to Patram';
   const off = slow || ['absent', 'lost', 'failed'].includes(S.patram); if (!off) hidden = false; $('linker').hidden = !off || hidden; $('linkhead').textContent = P[S.patram] + '.';
   $('linktext').textContent = slow ? 'It usually takes 8. Step 2 of the notebook on Kaggle has to keep running. If it stopped, run it again and paste its new link here.' : S.patram === 'absent' ? 'Start the notebook undoc-model.ipynb on Kaggle, copy the link it shows, and paste it here.' : `${S.note ? S.note + ' ' : ''}${S.patram === 'lost' ? 'This page keeps trying. ' : ''}If you started the notebook again, paste its new link here.`;
+  $('strictly').hidden = !S.strict || !done.length;
   $('count').textContent = all.length ? new Set(all.map(d => d.file)).size : ''; $('download').hidden = !done.length;
   drawLive(all, open);
   for (const v of ['results', 'circulars', 'timeline']) { $(v).hidden = !all.length || view !== v; document.querySelector(`nav a[href="#/${v}"]`).toggleAttribute('aria-current', view === v); }
@@ -301,7 +304,7 @@ const GROUP = { test: 'Test circulars', practice: 'Practice', timeline: 'New cir
 const split = (a, b) => and([a ? many(a, 'answer') : '', b ? many(b, 'rule change') : ''].filter(Boolean));
 function drawResults(all) {
   const mine = of(variant), groups = [...new Set(mine.filter(d => d.result).map(d => d.result.group))]; if (group !== 'all' && !groups.includes(group)) group = 'all';
-  if (!fresh('results', variant, group, S.now && S.now.id, S.first, all.map(d => [d.id, d.status, d.rev]))) return;
+  if (!fresh('results', variant, group, S.now && S.now.id, S.first, S.fair, S.strict, all.map(d => [d.id, d.status, d.rev]))) return;
   const list = mine.filter(d => group === 'all' || d.result && d.result.group === group), t = score(list), box = $('results'), conditions = Object.keys(S.conditions).filter(v => of(v).length), intro = !played && list.some(d => d.result); if (intro) played = true;
   const pick = (names, now, set, label) => h('div', { class: 'tabs', role: 'group', 'aria-label': label }, names.map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(k === now), onclick: () => { set(k); draw(); } }, name)));
   box.replaceChildren(
@@ -309,6 +312,15 @@ function drawResults(all) {
       groups.length > 1 ? pick([['all', 'All'], ...groups.map(g => [g, GROUP[g]])], group, k => { group = k; }, 'Which circulars') : null,
       conditions.length > 1 ? pick(conditions.map(v => [v, S.conditions[v]]), variant, k => { variant = k; }, 'How the page looked') : null),
     ...[wall(list, t, intro), story(list, t), exact(t), stress(all), numbers(list, t)].filter(Boolean));
+}
+async function careful(on) { if (on !== S.strict) { await fetch(`strict?on=${on}`, { method: 'POST' }); try { await load(); } catch {} } }
+const modes = () => h('div', { class: 'tabs modes', role: 'group', 'aria-label': 'How careful the checks are' }, [[false, 'Normal checks'], [true, 'Strict checks']].map(([on, name]) => h('button', { type: 'button', 'aria-pressed': String(on === S.strict), onclick: () => careful(on) }, name)));
+/* the score on this page is from the checks of today. They were written after the fair tests, so the results of those stand next to it */
+function fairly() {
+  const F = group !== 'timeline' && group !== 'practice' ? (S.first || {})[variant] : null, N = group === 'all' || group === 'timeline' ? (S.fair || {})[variant] : null, errors = e => e.total.wrong + e.changes.wrong, sent = e => e.total.review + e.changes.review;
+  return F && N ? `Our fair tests: ${many(errors(F), 'silent error')} on the ${F.circulars} test circulars, with version 1 of the checks, and ${errors(N)} on the ${N.circulars} new circulars, with version 2. The checks of today were written after them, so the score above is not a fair test.`
+    : F ? `First run on the ${F.circulars} test circulars, with version 1 of the checks: ${many(errors(F), 'silent error')}, ${sent(F)} to a person. ${S.strict ? 'Version 2 and the strict checks were' : 'Version 2 was'} written after it, so ${S.strict ? 'this score is' : 'its score on them is'} not a fair test.`
+    : N ? `The fair test of these ${N.circulars === 1 ? 'circulars' : N.circulars + ' circulars'}, with version 2 of the checks: ${many(errors(N), 'silent error')}, ${sent(N)} to a person. ${S.strict ? 'Version 2.1 and the strict checks were' : 'Version 2.1, which also looks for changes that are not in the list, was'} written after we had seen most of them.` : null;
 }
 function exact({ w }) {
   if (!w.total) return null; const bit = (n, name, cls) => h('span', {}, h('b', { class: cls }, String(n)), ` ${name}`);
@@ -318,7 +330,7 @@ function exact({ w }) {
 }
 const cell = (cls, d, key, c) => h('i', { class: cls, 'data-d': d.result ? d.id : null, 'data-k': key, style: `--c:${c}` });
 function wall(list, t, intro) {
-  const gap = list.length > 60 ? '--gap:1px' : list.length > 40 ? '--gap:2px' : '', keyed = t.circulars > 0, F = (S.first || {})[variant];
+  const gap = list.length > 60 ? '--gap:1px' : list.length > 40 ? '--gap:2px' : '', keyed = t.circulars > 0;
   const tri = (cls, l, b, r) => h('div', { class: 'tri ' + cls }, h('div', { class: 'l' }, l), h('div', { class: 'b' }, b), h('div', { class: 'r' }, r));
   const wait = d => d.status === 'reading' ? 'wait now' : 'wait', field = (d, f) => d.result.fields.find(x => x.field === f), n = v => h('span', { class: 'n' + (v ? '' : ' ok') }, String(v));
   const pale = x => keyed && x.alone_ok == null ? ' pale' : '', loose = d => keyed && !d.result.change_score ? ' pale' : '';
@@ -333,8 +345,8 @@ function wall(list, t, intro) {
   const every = list.filter(d => d.result).flatMap(items), count = k => every.filter(x => kind(x) === k).length, key = (cls, name) => h('span', {}, h('i', { class: cls }), name);
   const left = keyed ? [h('h2', {}, 'Patram alone'), h('p', {}, t.alone ? `${split(t.aWrong, C.aWrong)} ${t.alone === 1 ? 'is' : 'are'} wrong. Nothing tells you which.` : 'No wrong answers here.')] : [h('h2', {}, 'Patram alone'), h('p', {}, 'Patram gives every answer in the same way. Nothing tells you which ones are wrong.')];
   const open = t.sent - t.decided, right = keyed ? [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${t.silent ? `${split(t.wrong, C.wrong)} ${t.silent === 1 ? 'is' : 'are'} still wrong${list.some(lost) ? ' or missing' : ''}. ` : 'No wrong answer got through. '}${t.sent ? `${t.sent} ${t.sent === 1 ? 'goes' : 'go'} to a person, with the reason.` : ''}${!t.decided ? '' : open ? ` ${t.decided} of them ${t.decided === 1 ? 'is' : 'are'} checked, ${open} to go.` : ' All of them are checked.'}`),
-      F && group !== 'timeline' && group !== 'practice' ? h('p', { class: 'first' }, `First run on the ${F.circulars} test circulars, with version 1 of the checks: ${many(F.total.wrong + F.changes.wrong, 'silent error')}, ${F.total.review + F.changes.review} to a person. Version 2 was written after it, so its score on them is not a fair test.`) : null]
-    : [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${many(count('accept'), 'answer has', 'answers have')} proof. ${many(every.filter(pending).length, 'goes', 'go')} to a person, with the reason. There is no answer key for these circulars, so there is no score.`)];
+      fairly() ? h('p', { class: 'first' }, fairly()) : null, modes()]
+    : [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${many(count('accept'), 'answer has', 'answers have')} proof. ${many(every.filter(pending).length, 'goes', 'go')} to a person, with the reason. There is no answer key for these circulars, so there is no score.`), modes()];
   return h('div', { class: 'split' + (intro ? ' intro' : '') },
     !every.length ? tri('heads', h('div', { class: 'say' }, h('h2', {}, 'Patram alone'), h('p', {}, 'Its answers appear here, circular by circular.')), ['Reading', h('small', {}, `0 of ${many(list.length, 'circular')} done`)], h('div', { class: 'say' }, h('h2', {}, 'Patram with Undoc'), h('p', {}, 'Undoc checks a circular as soon as Patram has read all of it.')))
     : tri('heads', [h('div', { class: 'say' }, left), h('p', { class: 'big' + (keyed ? '' : ' calm') }, String(keyed ? t.alone : every.length))], keyed ? ['Silent errors', h('small', {}, 'wrong answers that nobody is warned about')] : ['Answers', h('small', {}, 'left: all of them, right: with proof')], [h('p', { class: 'big' + (keyed && !t.silent ? ' zero' : '') }, String(keyed ? t.silent : count('accept'))), h('div', { class: 'say' }, right)]),
@@ -446,8 +458,8 @@ function answer(d, x) {
   const k = kind(x), p = x.person, other = x.status !== 'abstain' && !alike(x), at = d.pages > 1 && x.page ? x.page[0] : 0, caught = x.alone_ok === false;
   const left = say(S.labels[x.field], x.alone_ok, x.alone, other ? 0 : at);                  // the page is where Undoc's answer comes from: it is Patram's page only when both say the same
   if (p) return row(d, x.field, x.page, k, left, [h('p', { class: 'v ' + k }, HOW[p.kind]), h('p', { class: 'got' }, told(p.answer)), p.kind === 'confirmed' ? proof(x.quote) : x.value ? h('p', { class: 'why soft' }, `Undoc had “${told(x.value)}”.`) : null, off(p), undo(d, x)]);
-  const tale = k === 'wrong' ? ['bad', caught ? 'This does not match the answer key, and nobody was warned.' : 'Patram was right here. Undoc made it wrong, and nobody was warned.'] : !caught ? (x.status === 'review' && x.alone_ok ? ['calm', 'Patram was right here. Undoc asks because nothing proves it.'] : null) : x.status === 'review' ? ['good', 'Patram was wrong, and Undoc caught it.'] : x.value ? ['good', 'Patram was wrong. Undoc found the right answer.'] : ['good', 'Patram was wrong. Undoc did not pass it on.'];
-  const word = { accept: 'Accept', review: 'Review', abstain: 'Abstain' }[x.status], why = x.status === 'abstain' ? (x.reason === 'not stated' ? 'The circular does not say.' : cap(x.reason) + '.') : x.reason ? cap(dates(x.reason)) + '.' : checked(d, x.field);
+  const tale = strictly(x) && x.ok === false ? ['good', 'This is wrong, and the normal checks accept it. The strict checks ask a person.'] : strictly(x) && caught ? ['good', 'Patram was wrong. Undoc\u2019s answer is right, so a person only has to confirm it.'] : strictly(x) && x.alone_ok ? ['calm', 'Patram was right here.'] : k === 'wrong' ? ['bad', caught ? 'This does not match the answer key, and nobody was warned.' : 'Patram was right here. Undoc made it wrong, and nobody was warned.'] : !caught ? (x.status === 'review' && x.alone_ok ? ['calm', 'Patram was right here. Undoc asks because nothing proves it.'] : null) : x.status === 'review' ? ['good', 'Patram was wrong, and Undoc caught it.'] : x.value ? ['good', 'Patram was wrong. Undoc found the right answer.'] : ['good', 'Patram was wrong. Undoc did not pass it on.'];
+  const word = { accept: 'Accept', review: 'Review', abstain: 'Abstain' }[x.status], why = x.status === 'abstain' ? (x.reason === 'not stated' ? 'The circular does not say.' : cap(x.reason) + '.') : strictly(x) && x.reason === 'not stated' ? 'Patram found nothing. In strict mode a person always checks this.' : x.reason ? cap(dates(x.reason)) + '.' : checked(d, x.field);
   return row(d, x.field, x.page, k, left, [other || x.quote ? [h('p', { class: 'v ' + x.status }, word), other ? h('p', { class: 'got' }, x.value ? told(x.value) : 'Nothing found', x.value && at ? h('small', {}, `, page ${at}`) : null) : null, proof(x.quote), h('p', { class: 'why soft' }, why)] : h('p', { class: 'short' }, h('b', { class: 'v ' + x.status }, word), h('span', { class: 'soft' }, why)), tale ? h('p', { class: 'tale ' + tale[0] }, tale[1]) : null, x.status === 'review' ? controls(d, x) : null]);
 }
 const real = s => s && !/^not stated$/i.test(s);
@@ -474,7 +486,7 @@ function changes(d) {
   const one = (c, i) => {
     const k = kind(c), p = c.person, a = p && p.answer, missing = !c.where && !c.action, spot = real(c.where) ? c.where : 'No paragraph given', left = [h('p', { class: 'q' }, h('span', {}, cap(c.action) || 'Change', d.pages > 1 && c.page ? `, page ${c.page[0]}` : '')), h('p', { class: 'say-it' + (missing ? ' nothing' : '') }, missing ? 'The list may not be complete' : spot)];
     if (p) return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + k }, missing && p.kind === 'removed' ? 'Checked by a person' : HOW[p.kind]), h('p', { class: 'got' }, a ? `${a.where}, ${a.action}` : missing ? 'No change is missing' : 'This is not a rule change'), p.kind === 'confirmed' ? proof(real(c.quote) ? c.quote : '') : null, off(p), undo(d, c)]);
-    return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
+    return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, strictly(c) ? 'This is wrong, and the normal checks accept it. The strict checks ask a person.' : c.extra ? 'The answer key has no change like this. A person can take the line out.' : 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
   };
   return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not in this list')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, `The answer key has this change, but it is not in the list above.${lost(d) ? ' Nobody was warned.' : ''}`)]) : null];
 }
@@ -499,8 +511,9 @@ async function decide(d, x, body, out) {
 }
 function controls(d, x) {
   const area = h('div', { class: 'todo' }), out = h('p', { class: 'note', role: 'status' }), send = body => decide(d, x, body, out), put = (...kids) => area.replaceChildren(...kids, out);
+  const none = !x.value && { applies_to: 'It does not say', amends: 'It changes no document', replaces: 'It replaces no document' }[x.field];                          // nothing was found, and that can be right
   const change = !x.field, missing = change && !x.where && !x.action, named = o => x.offers.length > 1 || x.field === 'start_date' ? `Confirm ${told(o)}` : 'Confirm';
-  const buttons = () => put(h('div', { class: 'settle' }, x.offers.map(o => h('button', { type: 'button', onclick: once(() => send({ answer: o })) }, change ? 'Confirm' : named(o))),
+  const buttons = () => put(h('div', { class: 'settle' }, x.offers.map(o => h('button', { type: 'button', onclick: once(() => send({ answer: o })) }, change ? 'Confirm' : named(o))), none ? h('button', { type: 'button', onclick: once(() => send({ answer: '' })) }, none) : null,
     h('button', { type: 'button', onclick: () => { put(form(d, x, send, buttons)); area.querySelector('input, select').focus(); } }, missing ? 'Add the missing change' : 'Correct'),
     change ? h('button', { type: 'button', onclick: once(() => send({ answer: null })) }, missing ? 'Nothing is missing' : 'Not a change') : null));
   buttons(); return area;
@@ -545,7 +558,7 @@ async function drawTimeline(force) {
 /* the rule on that day, word for word: every changed paragraph, with the circular that changed it */
 function says(p, v, later) {
   const W = v.wordings || [], open = W.some(w => w.status !== 'accept'), k = p.check || open ? 'review' : 'accept', gone = v.action === 'deleted';
-  const left = gone ? h('p', { class: 'say-it nothing' }, later ? 'This place is deleted from then on.' : 'This place was deleted.') : !W.length ? h('p', { class: 'say-it nothing' }, 'Patram has not copied the new wording yet.') : W.map(w => [W.length > 1 ? h('p', { class: 'q', style: 'margin-top:.6rem' }, w.order.replace(/^\W*[\divx.]+\)?\W*\s/i, '').slice(0, 110)) : null,
+  const left = gone ? h('p', { class: 'say-it nothing' }, later ? 'This place is deleted from then on.' : 'This place was deleted.') : !W.length ? h('p', { class: 'say-it nothing' }, v.copied ? 'Undoc has no new text for this change. Read it in the PDF.' : 'Patram has not copied the new wording yet.') : W.map(w => [W.length > 1 ? h('p', { class: 'q', style: 'margin-top:.6rem' }, w.order.replace(/^\W*[\divx.]+\)?\W*\s/i, '').slice(0, 110)) : null,
     w.old ? h('p', { class: 'q' }, 'In this place, some words are exchanged:') : null, w.status !== 'accept' ? h('p', { class: 'say-it nothing' }, `Not shown, because ${w.reason}. A person must look at ${w.page ? `page ${w.page}` : 'the PDF'}.`) : w.old ? copied('', [['old', w.old], ['new', w.text]]) : copied(w.text, w.changed && w.changed.some(x => x[0] !== 'same') ? w.changed : null)]);
   const was = W.find(w => w.status === 'accept' && w.changed), at = W.find(w => w.page);
   return h('div', { class: 'a' }, h('div', { class: 'p' }, h('h4', {}, p.place), left), h('div', { class: 't' }, bead(k)), h('div', { class: 'u ' + k }, h('p', { class: 'v ' + k }, k === 'accept' ? 'Accept' : 'Review'), h('p', { class: 'got' }, `${cap(v.action)} by the ${v.name}`), h('p', { class: 'soft' }, `${later ? 'Starts on' : 'In force from'} ${nice(v.start)}.`), p.check ? h('p', { class: 'problem' }, 'A person must check first: another circular may change this place too.') : null,
@@ -604,7 +617,7 @@ $('linker').onsubmit = async e => {
   let a; try { const r = await fetch('connect', { method: 'POST', body: address }); a = r.ok ? await r.json() : { message: 'This page did not accept the link. Reload it and try again.' }; } catch { a = { message: 'Undoc does not answer on this computer. Is it still running?' }; }
   $('connect').disabled = false; $('connect').textContent = 'Connect'; note.textContent = a.message; if (!a.message) { $('address').value = ''; try { await load(); } catch {} }
 };
-$('hide').onclick = () => { hidden = true; $('linker').hidden = true; }; $('patram').onclick = () => { if (S && (S.loading > 12 || ['absent', 'lost', 'failed'].includes(S.patram))) { hidden = false; $('linker').hidden = false; $('address').focus(); } };
+$('relax').onclick = () => careful(false); $('hide').onclick = () => { hidden = true; $('linker').hidden = true; }; $('patram').onclick = () => { if (S && (S.loading > 12 || ['absent', 'lost', 'failed'].includes(S.patram))) { hidden = false; $('linker').hidden = false; $('address').focus(); } };
 $('choose').onclick = $('choose2').onclick = () => $('picker').click(); $('picker').onchange = e => send(e.target.files); $('stop').onclick = () => fetch('stop', { method: 'POST' }); $('rescue').onclick = save; $('download').onclick = async () => { await keep(); save(); };
 $('which').onchange = e => { variant = e.target.value; const d = docs.get(current), t = d && twin(d, variant); if (t) go(t.id); else { current = ''; draw(); } }; $('search').oninput = e => { find = e.target.value; if (S) draw(); };
 let depth = 0; addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('over'); }); addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('over'); } });

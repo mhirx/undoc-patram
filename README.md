@@ -6,6 +6,8 @@ On 28 RBI circulars kept aside for the test, Patram alone gave **40** wrong answ
 
 We learned from these 9, locked version 2 of the checks, and tested it on 12 new circulars. Patram alone gave **18** wrong answers without any warning. With Undoc, **3** got through.
 
+After that we made Undoc more careful. It now also warns about rule changes that are missing in its list, and the page has strict checks, which send every weak question to a person. [This is what they bring, and what they cost](#after-the-fair-test-version-21-and-the-strict-checks).
+
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
 *RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.*
@@ -43,6 +45,9 @@ These are plain rules, no AI:
 4. **Is the changed document really changed?** It must be named in a title that says "Amendment", or in a rule change that has proof. A document that is only mentioned goes to review.
 5. **Does it fit the title?** "Who must follow it" may not name another kind of bank than the title does.
 6. **Is the new text exact and complete?** The rules find the order in Patram's copy ("Paragraph 49 shall be substituted by the following:") and cut out the new text, up to the next order, the start date or the signature. It is only accepted when both copies are the same, letter by letter and number by number, and when nothing seems to be missing.
+7. **Is every change in the list?** Every sentence that orders a change needs its own line in Undoc's list. If one has none, Undoc adds a line for a person (version 2.1).
+
+**Normal or strict checks.** A switch on the page makes Undoc more careful. With the strict checks, a person always looks at who must follow a circular, which documents it changes or replaces, and every rule change, also when the rules above accept them.
 
 ## Which version of a rule applies today?
 
@@ -56,7 +61,7 @@ RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc als
 
 Patram is always on the left, on blue. Undoc is always on the right, on white.
 
-- **Results:** every answer is one small box. On the left is what Patram said, in red if it is wrong. On the right is what Undoc did with it. Point at a box to see both answers, or click it to open the circular. Below that: what happened to Patram's wrong answers, the stress test, and all numbers in a table. For the 28 test circulars the page also shows the first result, with version 1 of the checks.
+- **Results:** every answer is one small box. On the left is what Patram said, in red if it is wrong. On the right is what Undoc did with it. Point at a box to see both answers, or click it to open the circular. Below that: what happened to Patram's wrong answers, the stress test, and all numbers in a table. The big number is the score with the checks of today. The results of our fair tests, with the checks of that time, stand next to it. This is also where you switch to the strict checks.
 - **Circulars:** one circular at a time. You see the page as Patram saw it, every answer from Patram, and what Undoc decided, with the reason and the sentence that proves it.
 - **Rule timeline:** which version of a rule applies on a given day. Drag the line to another day.
 
@@ -214,13 +219,47 @@ The locked answer key does not have RBI/2026-27/286 (the Twelfth Amendment, 7 Oc
 - RBI/2025-26/238 replaces Table 16 and note (b), both in paragraph 85(2). Patram listed both. Undoc took them for one change, so note (b) is not in its list.
 - RBI/2026-27/297 replaces sub-paragraph (1) of paragraph 263. Patram listed this sentence, but gave the number of the order, 4(2), as the place. Undoc took it for the same change as "Paragraph 4 of Annex III", so it is not in its list either.
 
-We did not change the checks after we saw this.
+These are the numbers of version 2, as it was locked. What we added after it comes [below](#after-the-fair-test-version-21-and-the-strict-checks).
 
 **How we count here.** The first test did not look for rule changes that are not in the list. Here they are silent errors, unless Undoc warns that changes may be missing. And when Patram lists the same right change twice, that is no mistake. With the count of the first test it would be 20 and 1. We wrote the new count before we looked at the last 2 circulars. After the score we found that it had missed paragraph 263(1), and made it stricter: 3 instead of 2 ([`LOCKED.md`](LOCKED.md)). In all other tests every count gives the same numbers.
 
 One limit: these circulars all change the same rule, so they are more alike than the 28.
 
 To repeat it: `python new_circulars.py results/timeline.jsonl`
+
+### After the fair test: version 2.1 and the strict checks
+
+All 3 mistakes are in the list of rule changes. So we made Undoc more careful in two ways.
+
+**Version 2.1 looks for lost changes.** It goes again through every sentence that orders a change: those that Patram listed, and those in its copies of the pages (version 3). If a sentence has no line of its own in the list, Undoc adds one for a person. Version 2.1 never accepts anything, and it changes nothing that version 2 decided.
+
+**The strict checks** are a switch on the page. Who must follow a circular, which documents it changes or replaces, and every rule change then always go to a person. These are the questions where wrong answers got through in our earlier tests.
+
+| Silent errors | Patram alone | Version 2 | Version 2.1 | Strict checks |
+|---|---|---|---|---|
+| Practice: 9 circulars | 14 | 0 | 0 | 0 |
+| 28 test circulars | 40 | 3 | 3 | 0 |
+| The same as a phone photo | 46 | 6 | 6 | 0 |
+| The same as an old fax | 42 | 6 | 6 | 0 |
+| The same with an office stamp | 45 | 4 | 4 | 0 |
+| New circulars, the first 10 | 11 | 2 | 1 | 0 |
+| **New circulars, the last 2** | **7** | **1** | **0** | **0** |
+
+**Only the last line is a fair test, and it is a small one:** 16 answers and 16 rule changes. We wrote version 2.1 and the strict checks after we had seen the first 10 new circulars, and before we looked at Patram's answers about the last 2 ([`LOCKED.md`](LOCKED.md)). All the others had shown us where to look.
+
+**What they cost:**
+
+- Version 2.1 adds 6 lines for a person in the 12 new circulars, and none in the other tests. 3 of them are changes that belong in the list. The other 3 are doubles, and a person has to take them out.
+- With the strict checks, 38% to 40% of the answers and every rule change go to a person. With version 2.1 it is 4% to 13% of the answers.
+- On the public benchmark the strict checks also let nothing through, but there 88 of the 112 answers go to a person. Three of its four questions are strict ones.
+
+**The strict 0 is no promise.** We chose these questions because we had seen the mistakes there. All other answers, such as the start date, are still accepted without a person.
+
+**The 1 that is left in version 2.1** is "(c), (d), and (e)" in RBI/2026-27/286. We found no second example like it in the 305 other amendments, so we had nothing to build a repair with, and it stays.
+
+Those 305 amendments have 1,140 orders. Version 2 puts some of them together, and version 2.1 adds 17 lines there: 15 real changes and 2 headings. To see them: `python tests/every_change_on_archive.py beat-the-giant/data`
+
+To repeat the table: `python versions.py`
 
 ### The timeline with Patram's own answers
 
@@ -326,7 +365,7 @@ The 8 that got through:
 - **3 answers where the benchmark says that there is none:** RBI/2025-26/100 ("the Reserve Bank of India" must follow it, and it replaces "9445 circulars listed in the Annex") and RBI/DOR/2025-26/380 (it replaces "the existing Directions, instructions, and guidelines on the subject").
 - **1 difference in wording:** RBI/2025-26/264 is for "Lead Banks", and Patram wrote "Lead Banks Concerned".
 
-With version 2 (not a fair test on these 28): 84 right, 4 wrong, 24 sent to a person.
+With version 2 (not a fair test on these 28): 84 right, 4 wrong, 24 sent to a person. With the strict checks (not a fair test either): 24 right, 0 wrong, 88 sent to a person.
 
 To repeat it:
 
@@ -355,12 +394,13 @@ python tests/test_page.py                                    # the first result 
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
+python tests/every_change_on_archive.py beat-the-giant/data  # which rule changes version 2.1 adds to the list
 python tests/version_3_on_archive.py beat-the-giant/data     # where a new text begins and ends, on 305 of them
 python tests/line_ends_on_archive.py beat-the-giant/data     # the same with printed line ends, version 3 and version 3.1
 python tests/quoted_names_on_archive.py beat-the-giant/data  # what version 3.2 decides differently
 ```
 
-The last five use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+The last six use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
 
 ## Files
 
@@ -371,13 +411,16 @@ The last five use the circulars in [beat-the-giant](https://github.com/BiplawSin
 | `read_circular.py` | Reads one circular, and asks again only when it is needed |
 | `undoc_check.py` | The checks, version 2 |
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
+| `every_change.py` | Version 2.1: an extra line for every rule change that is not in the list |
+| `strict.py` | The strict checks: which answers always go to a person |
 | `wording.py` | Version 3: Patram copies the pages with new texts, twice |
 | `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
 | `line_ends.py` | Version 3.1: puts the lines of a paragraph together again when Patram kept the printed line ends |
 | `quoted_names.py` | Version 3.2: the name of a chapter in quotes is not the new text |
 | `evaluate.py` | Judges and scores saved answers |
 | `wording_score.py`, `new_texts.py` | Is the new text the same as on RBI's website, letter by letter? `new_texts.py` shows every version on every set |
-| `new_circulars.py` | The strict count of all new circulars on the capital rule |
+| `new_circulars.py` | The fair test of version 2: all new circulars on the capital rule, counted strictly |
+| `versions.py` | Version 2, version 2.1 and the strict checks on every saved test |
 | `newest.py`, `newest-*.csv` | The two newest circulars on the capital rule, with their own answer key |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
