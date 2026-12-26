@@ -188,6 +188,8 @@ This is the order in which it was made:
 3. At 18:34 IST Patram began to read the 41 other circulars with the same questions: the 28 test circulars, the 12 new ones and the one of 24 December. The questions have not changed since then.
 4. While it read, we wrote the key for these 41 from the text of the circulars, as for every other key. Then we locked the rules, the score and the key, before anyone opened Patram's answers about them.
 
+The link to Kaggle broke at 19:34 while Patram read the last of the 41, RBI/2026-27/204. The page asked Patram the same locked questions about it again, from 19:38 to 19:52, and we added its answers to `results/more-test.jsonl`.
+
 Two choices in the key: in RBI/DoS/2026-27/468, two ways to write who is exempt count as right. In RBI/2026-27/07, every pair of old and new limits from its table counts.
 
 | File | SHA-256 |

@@ -8,6 +8,8 @@ We learned from these 9, locked version 2 of the checks, and tested it on 12 new
 
 After that we made Undoc more careful. It now also warns about rule changes that are missing in its list, and the page has strict checks, which send every weak question to a person. [This is what they bring, and what they cost](#after-the-fair-test-version-21-and-the-strict-checks).
 
+Last, we added five more answers to every circular: the department, the Act and section behind it, a deadline, who does not have to follow it, and a number that changes. On the 40 test and new circulars, Patram alone gave **52** of 200 answers wrong. With Undoc, **2** got through: one is a mistake of our answer key, the other is a deadline that Patram overlooked in a circular of 86 pages. [Version 4](#version-4-five-more-answers).
+
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
 *RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.*
@@ -28,6 +30,7 @@ Patram 1.5 7B does all the reading, from pictures of the pages. No other AI mode
 2. **Every page:** the same three again, the title, who must follow it, which document it changes, which document it replaces and when it starts, with the sentences that say so.
 3. **Only when it is needed:** Patram looks for the start date again if no sentence proves it yet. If the circular changes another document, it lists every rule change: where, what kind, and the sentence that orders it. Both questions are also asked about page breaks, with the bottom of one page and the top of the next in one picture.
 4. **The new text of a changed rule (version 3):** Patram copies the whole page with the order, letter by letter, and it does this twice: from the page as it is, and from the page without its white edges, so the letters are larger. If the new text goes on, it copies the next page too.
+5. **Five more answers (version 4):** one more question about every page: the department, the Act and section behind the circular, a deadline, who does not have to follow it, and a number that it changes from an old value to a new one, each with the sentence that says so. Patram is asked again about the Act when no page gave a sentence for it, and about a changed number from a second picture of the page.
 
 The 28 test circulars have 83 pages. Steps 1 to 3 took 274 questions and 38 minutes on Kaggle's free GPUs.
 
@@ -46,6 +49,8 @@ These are plain rules, no AI:
 5. **Does it fit the title?** "Who must follow it" may not name another kind of bank than the title does.
 6. **Is the new text exact and complete?** The rules find the order in Patram's copy ("Paragraph 49 shall be substituted by the following:") and cut out the new text, up to the next order, the start date or the signature. It is only accepted when both copies are the same, letter by letter and number by number, and when nothing seems to be missing.
 7. **Is every change in the list?** Every sentence that orders a change needs its own line in Undoc's list. If one has none, Undoc adds a line for a person (version 2.1).
+
+**The five more answers (version 4)** have their own rules: the department must fit the letters in the reference number, the Act must come from a sentence such as "in exercise of the powers conferred by" and be in a list of Acts, a deadline needs a sentence that says the reader must act by then, an exemption must be about the whole circular, and a changed number must be read the same way twice. [What they bring](#version-4-five-more-answers).
 
 **Normal or strict checks.** A switch on the page makes Undoc more careful. With the strict checks, a person always looks at who must follow a circular, which documents it changes or replaces, and every rule change, also when the rules above accept them.
 
@@ -104,7 +109,7 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 2. On Kaggle, import `kaggle/undoc-model.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and click Run All.
 3. The notebook shows a link. Paste it into the page and drop in your PDFs. Patram needs about 8 minutes to load.
 
-Every finished circular is saved on your computer, in `undoc-session/`. If Kaggle stops, run the notebook again and paste its new link: the page goes on where it was. The link holds a secret key, so do not share it.
+After each circular, Patram also answers the five more questions of version 4, about 20 seconds per page, and copies the pages with new texts (version 3). Every finished circular is saved on your computer, in `undoc-session/`. If Kaggle stops, run the notebook again and paste its new link: the page goes on where it was. The link holds a secret key, so do not share it.
 
 **Everything on Kaggle:** import `kaggle/undoc-page.ipynb` in the same way. It shows a link to the page itself.
 
@@ -323,6 +328,44 @@ The 6 wrong texts of test 1 and test 2 are mistakes of our rules. Patram's copie
 
 To repeat it, with every version on every set: `python new_texts.py`
 
+### Version 4: five more answers
+
+We added these last, on 26 December. Patram answers one more question about every page, and plain rules decide ([`undoc_check4.py`](undoc_check4.py)):
+
+| Question | Undoc accepts the answer only when |
+|---|---|
+| Department | it fits the letters in the reference number, such as DOR, DoS or DPSS. If Patram finds no department on the page, the letters decide |
+| Act and section | the quoted sentence says that RBI issues the circular under this Act ("in exercise of the powers conferred by"), and the Act is in a list of 22 Acts, with its year. Undoc takes the Act and the sections from that sentence, not from Patram's short answer |
+| Deadline | the quoted sentence gives the date or the time limit, and says that the reader must do something by then. A start date is no deadline, and an example does not count |
+| Who does not have to follow it | the sentence leaves them out of the whole circular, not out of one rule, and they are a kind of bank or company |
+| Old and new number | the sentence gives both numbers and changes a rule, and a second reading from another picture of the page gives the same numbers |
+
+| Five more answers | Answers | Patram alone: wrong | With Undoc: silent errors | Sent to a person |
+|---|---|---|---|---|
+| Practice: 9 circulars, used to write the rules | 45 | 19 | 0 | 9 |
+| **28 test circulars** | 140 | 34 | **1** | 15 |
+| **12 new circulars** | 60 | 18 | **1** | 9 |
+| The circular of 24 December | 5 | 2 | 0 | 2 |
+
+**This is a fair test.** The questions, the rules and the answer key were locked at 18:41 IST, before anyone opened Patram's answers about these 41 circulars ([`LOCKED.md`](LOCKED.md)). We wrote the key ourselves from the text of the circulars, as for every other key.
+
+**Of the 2 silent errors, one is a mistake of our key.** In RBI/DOR/2025-26/119 Undoc accepted two deadlines, "within four (4) calendar days" and "within three (3) calendar days". Both are in the circular, but our key has only the first, because we overlooked the second. The key stays locked, so it stays in the count.
+
+**The other one is real.** RBI/2026-27/204 has 86 pages and two deadlines: "within a maximum of seven working days" and "within four months of the financial year-end". Patram found neither of them on any page, so Undoc said that the circular does not say. Undoc checks what Patram says, but it cannot see what Patram overlooks. The circular of 24 December showed the same weakness.
+
+**What Undoc caught:**
+
+- In 8 circulars Patram gave the start date as the deadline. Undoc saw that the sentence is about the start, and said that the circular sets no deadline. It was right every time.
+- In 3 circulars Patram said that a risk weight went from 100 per cent to 125 per cent. The page gives only the new value, so all 3 went to a person.
+- As the department, Patram gave something else 7 times: a reference number, "Chief General Manager", the slogan at the top of the page or a part of the title. All 7 went to a person.
+- In the two circulars about UAPA, Patram gave an Act that is only mentioned. Both went to a person.
+
+**What it costs:** 24 of the 200 answers go to a person, and 5 of them were right. Twice Patram copied only half a sentence or wrote a time limit that the rule cannot read. Twice the reference number of the Financial Markets Regulation Department looks like one of the Foreign Exchange Department. And once Patram wrote the right department in a short form ("Financial Inclusion & Development Dept") that Undoc does not know. The other 19 were wrong answers of Patram.
+
+**The limits of this test:** most of these circulars have no deadline, no exemption and no changed number, so "none" is the right answer for most of them. Of the 40, only 6 have a deadline, 2 an exemption and 1 a table of changed limits. "Patram alone" is the first page that gives an answer. For the Act it is often wrong because Patram's own short answer leaves out the sections.
+
+To repeat it: `python more_score.py results/more-test.jsonl results/test.jsonl results/timeline.jsonl results/december.jsonl`, and for practice `python more_score.py results/more-practice.jsonl results/practice.jsonl`
+
 ### About the lock
 
 - Version 1 was locked at 15:00 and, after a bug fix, again at 16:08. Both times it lets the same 9 through. The second lock accepts one more correct rule change.
@@ -404,19 +447,9 @@ python benchmark.py beat-the-giant
 
 ## Next steps
 
-1. **More parameters.** Undoc asks for eight things today. We want to add five more, because plain rules can check them. They are not built yet:
-
-   | Parameter | How Undoc could check it |
-   |---|---|
-   | Deadline to act or to report | A sentence with that date |
-   | Who does not have to follow it | A sentence that says so |
-   | The Act and section behind it | A fixed list of Acts |
-   | Department | It must fit the letters in the reference number, such as DOR or DPSS |
-   | Old and new limit, such as 100% and 75% | The same numbers in both copies of the page |
-
-2. **What Patram overlooks.** Ask again when it finds no replaced document, as we already do for the start date.
-3. **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
-4. **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
+1. **What Patram overlooks.** Ask again when it finds no replaced document, as we already do for the start date.
+2. **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
+3. **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
 
 ## Tests
 
@@ -446,6 +479,9 @@ The last six use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
 | `every_change.py` | Version 2.1: an extra line for every rule change that is not in the list |
 | `strict.py` | The strict checks: which answers always go to a person |
+| `more_fields.py` | Version 4: the five more questions for Patram |
+| `undoc_check4.py` | Version 4: the rules for the five more answers |
+| `more_score.py`, `more-answer-key.csv` | Version 4: are the five more answers right? |
 | `wording.py` | Version 3: Patram copies the pages with new texts, twice |
 | `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
 | `line_ends.py` | Version 3.1: puts the lines of a paragraph together again when Patram kept the printed line ends |

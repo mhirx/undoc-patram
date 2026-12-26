@@ -14,7 +14,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 | 4 | A score on a public benchmark | beat-the-giant: RBI circulars, with answers written by someone else | **Done, on a part of it:** 28 of its 101 test documents, because 71 others helped to write the checks. Silent errors: Patram alone 33, with Undoc 8. The best GPT there: 3 |
 | 5 | The new text of a changed rule, word for word (version 3) | 47 new texts scored with the locked rules: 17 in the test circulars, 30 in the 12 new circulars | **Missed twice:** 3 of 17 in the test circulars (Patram alone: 6), and with version 3.1 again 3 of 18 in the first 10 new circulars (Patram alone: 7). Both times one mistake of our rules, repaired with other circulars. **Version 3.2 passed:** 0 of the 12 texts in the last 2 new circulars (Patram alone: 7). 6 went to a person |
 | 6 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | **Done:** Undoc never shows a wrong day as right, and when a person has settled 11 answers, all 448 days are right |
-| 7 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results and the write-up are final. The repo has to go public, and the video is to do |
+| 7 | Five more answers per circular (version 4): department, Act, deadline, who is exempt, changed numbers | 200 answers in the 40 test and new circulars, scored with the locked key | **Missed: 2** (Patram alone: 52). One is a mistake of our key, the other a deadline that Patram overlooked in a circular of 86 pages. 12% go to a person |
+| 8 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results and the write-up are final. The repo has to go public, and the video is to do |
 
 ## Plan for today
 

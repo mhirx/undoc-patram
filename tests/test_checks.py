@@ -284,6 +284,13 @@ def test_version_4_practice():
     total, docs = score([ROOT / "results/more-practice.jsonl", ROOT / "results/practice.jsonl"]); t = {k: sum(c[k] for c in total["practice"].values()) for k in ("alone_right", "alone_wrong", "right", "wrong", "review")}
     assert len(docs) == 9 and t == dict(alone_right=26, alone_wrong=19, right=36, wrong=0, review=9), t
 
+def test_version_4_fair():
+    """The fair test of version 4: the 28 test circulars, the 12 new ones and the one of 24 December, as in README.md. Patram alone wrong, silent errors, to a person."""
+    from more_score import score
+    total, docs = score([ROOT / "results/more-test.jsonl", ROOT / "results/test.jsonl", ROOT / "results/timeline.jsonl", ROOT / "results/december.jsonl"])
+    t = lambda s: tuple(sum(c[k] for c in total[s].values()) for k in ("alone_wrong", "wrong", "review"))
+    assert len(docs) == 41 and (t("test"), t("new"), t("december")) == ((34, 1, 15), (18, 1, 9), (2, 0, 2)), (t("test"), t("new"), t("december"))
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores
