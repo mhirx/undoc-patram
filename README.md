@@ -24,7 +24,9 @@ Patram 1.5 7B does all the reading, from pictures of the pages. No other AI mode
 2. **Every page:** the same three again, the title, who must follow it, which document it changes, which document it replaces and when it starts, with the sentences that say so.
 3. **Only when it is needed:** Patram looks for the start date again if no sentence proves it yet. If the circular changes another document, it lists every rule change: where, what kind, and the sentence that orders it. Both questions are also asked about page breaks, with the bottom of one page and the top of the next in one picture.
 
-The 28 test circulars have 83 pages. That took 274 questions and 38 minutes on Kaggle's free GPUs.
+4. **The new text of a changed rule (version 3):** Patram copies the whole page with the order, letter by letter, and it does this twice: from the page as it is, and from the page without its white edges, so the letters are larger. If the new text goes on, it copies the next page too.
+
+The 28 test circulars have 83 pages. Steps 1 to 3 took 274 questions and 38 minutes on Kaggle's free GPUs.
 
 ## What Undoc decides
 
@@ -39,10 +41,13 @@ These are plain rules, no AI:
 3. **Is there a sentence that proves it?** A start date, a replaced document or a rule change is only accepted when the quoted sentence really says so. For a rule change, the sentence also decides the place: "A new paragraph 12(10) shall be inserted after paragraph 12(9)" is about 12(10), even if Patram says 12(9).
 4. **Is the changed document really changed?** It must be named in a title that says "Amendment", or in a rule change that has proof. A document that is only mentioned goes to review.
 5. **Does it fit the title?** "Who must follow it" may not name another kind of bank than the title does.
+6. **Is the new text exact and complete?** The rules find the order in Patram's copy ("Paragraph 49 shall be substituted by the following:") and cut out the new text, up to the next order, the start date or the signature. It is only accepted when both copies are the same, letter by letter and number by number, and when nothing seems to be missing.
 
 ## Which version of a rule applies today?
 
 RBI often changes one Direction many times in a year, and some changes start months later. Drop in all the circulars, choose a day, and Undoc shows which changes are in force, which start later and which were replaced, each with the sentence that proves it.
+
+For every changed paragraph the page shows the new text, word for word, and marks what is different from the text before it.
 
 RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc also notices when one is missing. Then the timeline is marked **Review** instead of **Accept**.
 
@@ -168,6 +173,31 @@ On the 28 test circulars, version 2 lets 3 through instead of 9, and 88.1% of th
 
 To repeat it: `python evaluate.py results/test.jsonl`
 
+### Version 3: the new text, word for word
+
+Version 2 tells a bank *which* paragraph changed. Version 3 also shows the new text itself. This is harder: one wrong digit in a text of 500 words makes the whole text wrong. A text only counts as right when every letter and number is the same as on RBI's website.
+
+"Patram alone" is what Patram answers when it is asked for the new text itself.
+
+| New texts | | Right | Wrong, no warning | Sent to a person |
+|---|---|---|---|---|
+| Practice: 13 texts | Patram alone | 9 | 4 | 0 |
+| | **Patram + Undoc** | **11** | **0** | **2** |
+
+The rules were built with these 13. The test is still to come: 17 texts in the test circulars and 21 in the circulars on the capital rule.
+
+**Our first way failed.** On the practice circulars we first asked Patram for the new text itself, twice, and accepted it when both answers were the same. 6 of the 13 texts were wrong and got through. Patram copies almost every letter right, but it often stops too early or leaves out the number of the paragraph, and it does so both times. So now Patram only copies, and the rules decide where a text begins and ends.
+
+Of the 4 texts that Patram alone got wrong, one stops before the "Explanation" that belongs to it, one has no paragraph number, and two go on over the next page. Patram can only look at one page in one question.
+
+To repeat it:
+
+```
+python wording_score.py results/practice.jsonl results/wording-practice.jsonl
+python wording_score.py results/test.jsonl results/wording-test.jsonl
+python wording_score.py results/timeline.jsonl results/wording-timeline.jsonl
+```
+
 ### About the lock
 
 - Version 1 was locked at 15:00 and, after a bug fix, again at 16:08. Both times it lets the same 9 through. The second lock accepts one more correct rule change.
@@ -256,9 +286,10 @@ python tests/test_page.py                                    # the first result 
 python tests/standin.py                                      # try the page without a GPU
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
+python tests/version_3_on_archive.py beat-the-giant/data     # where a new text begins and ends, on 305 of them
 ```
 
-The last two use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+The last three use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
 
 ## Files
 
@@ -269,7 +300,10 @@ The last two use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `read_circular.py` | Reads one circular, and asks again only when it is needed |
 | `undoc_check.py` | The checks, version 2 |
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
+| `wording.py` | Version 3: Patram copies the pages with new texts, twice |
+| `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
 | `evaluate.py` | Judges and scores saved answers |
+| `wording_score.py` | Is the new text the same as on RBI's website, letter by letter? |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
 | `timeline.py` | Which version of a rule applies on a given day |

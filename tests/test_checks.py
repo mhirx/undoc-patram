@@ -116,24 +116,41 @@ def test_timeline_score():
     guess = alone(dict(tenth, fields=[dict(x, alone=first.get(x["field"], x["value"])) for x in tenth["fields"]])); days, off = score([guess if d is tenth else d for d in truth], truth)
     assert days == {"right": len(DAYS) - 281, "wrong": 281} and set(off) == {("RBI/2026-27/155", "in_force", "later")}, (days, set(off))
 
+TEXT = "49. A bank shall apply a risk weight of 125 per cent, if the exposure is above ₹200 crore.\n(1) The limit is 0.50 per cent.\n(2) It applies from April 1, 2027."
+def copied(words, line="(ii) Paragraph 49 shall be substituted by the following:", then="(iii) Paragraph 50 shall be deleted.\n4. These Directions shall come into force with immediate effect.\nYours faithfully,\n(A. Name)\nChief General Manager"):
+    """A made-up page of a circular, as Patram copies it."""
+    return f"RESERVE BANK OF INDIA\nwww.rbi.org.in\nRBI/2026-27/999\n3. The following modifications are made:\n(i) Paragraph 12 shall be deleted.\n{line}\n{words}\n{then}\n\n2"
+
 def test_exact_words():
-    """Version 3: two copies must be the same, whole, and nothing more than the new wording. The sentences are made up."""
-    from undoc_check3 import ACCEPT, REVIEW, check_wording
-    text = "49. A bank shall apply a risk weight of 125 per cent, if the exposure is above ₹200 crore.\n(1) The limit is 0.50 per cent.\n(2) It applies from April 1, 2027."
-    order = dict(where="Paragraph 49", action="replaced", quote="Paragraph 49 shall be substituted by the following:", begins=["49. A bank shall apply a risk weight"], proven=True, pages=[1])
-    copy = lambda w, then="4. These Directions", **more: dict(dict(wording=w, then=then, pages=[1], broken=False, last=False), **more)
-    verdict = lambda a, b=None, **more: check_wording(dict(order, **more), [copy(a) if isinstance(a, str) else a, copy(a if b is None else b) if isinstance(a, str) else b])
-    assert verdict(text) == (ACCEPT, text, "") and verdict(text, text.replace("₹200 crore.", "₹ 200 crore .").replace("\n", " "))[0] == ACCEPT                        # spaces and line ends do not matter
-    for a, b, why in ((text, text.replace("125", "126"), "do not agree: “of 125 per” or “of 126 per”"), (text, text.replace("0.50", "050"), "do not agree"), (text, text.replace("₹", ""), "do not agree"), (text, text.replace(" not", "").replace("above", "below"), "do not agree"),
-                      (text.replace("(1) The limit is 0.50 per cent.\n", "(1) A\n(2) B\n") + "\n(4) D", None, "after item 2 comes item 4"), (text + "\n(2) Paragraph 50 shall be deleted.", None, "more than the new wording"),
-                      (text + "\n4. These Directions shall come into force with immediate effect.", None, "more than the new wording"), ("Another beginning of the wording, 49.", None, "begins with other words"), ("", None, "found no new wording"), (text, "", "only one of the two")):
+    """Version 3: the new text runs from the order to the next order, and both copies must be the same. The sentences are made up."""
+    from undoc_check3 import ACCEPT, REVIEW, check_wording, joined, lines_of
+    order = dict(where="Paragraph 49", action="replaced", quote="Paragraph 49 shall be substituted by the following:", begins=["49. A bank shall apply a risk weight"], proven=True, pages=[1]); pages = lambda *copies: joined({n: lines_of(c) for n, c in enumerate(copies, 1)})
+    verdict = lambda a, b=None, whole=True, **more: check_wording(dict(order, **more), [pages(*([a] if isinstance(a, str) else a)), pages(*([b or a] if isinstance(b or a, str) else b or a))], whole)[:3]; page = copied(TEXT)
+    assert verdict(page) == (ACCEPT, TEXT, "") and verdict(page, page.replace("₹200 crore.", "**₹ 200 crore** .").replace("0.50 per cent.\n", "0.50 per cent.<br>\n\n"))[0] == ACCEPT                 # spaces, line ends and bold print do not matter
+    assert verdict(copied(TEXT, then="4. These Directions shall come into force with immediate effect."))[1] == TEXT == verdict(copied(TEXT, then="Annex I"))[1] == verdict(copied(TEXT, then="Consequential amendments have been made in the other Directions."))[1] == verdict(copied(TEXT, then="(A. Name)\nChief General Manager"))[1]
+    for a, b, why in ((page, page.replace("125", "126"), "do not agree: “of 125 per” or “of 126 per”"), (page, page.replace("0.50", "050"), "do not agree"), (page, page.replace("₹", ""), "do not agree"), (page, page.replace("above", "below"), "do not agree"), (page, page.replace("(2) It applies from April 1, 2027.\n", ""), "do not agree"),
+                      (copied("49. A bank shall lend.\n(1) A\n(2) B\n(4) D"), None, "after item 2 comes item 4"), (page.replace("49. A bank", "49. Another bank"), None, "begins with other words"), (copied(""), None, "no new text follows"), (page, page.replace("Paragraph 49 shall", "Paragraph 48 shall"), "only one of the two copies"),
+                      (page.replace("Paragraph 49 shall", "Paragraph 48 shall"), None, "the order was not found"), (page, copied("").replace("(", "").split("RBI/")[0].replace("R", "").replace("w", "") and "2", "could not be copied"),
+                      (page.replace("(ii)", "(i)").replace("(2) It applies", "(ii) Box 7 shall stand deleted.\n(2) It applies"), None, "looks like the next order"), (copied(TEXT, then="4. These Directions shall come into force with immediate effect.\n(3) One\n(4) Two\n(5) Three\n(6) Four"), None, "after the start date")):
         status, _, reason = verdict(a, b); assert status == REVIEW and why in reason, (why, reason)
-    assert "no clear end" in verdict(copy(text, None), copy(text))[2] and "goes on for more" in verdict(copy(text, "end of page"), copy(text, "end of page"))[2] and verdict(copy(text, "end of page", last=True), copy(text, "end of page", last=True))[0] == ACCEPT
-    from wording import page_ends
-    assert all(map(page_ends, ("", "2", "- 3 -", "end of page", "End of the page."))) and not any(map(page_ends, (None, "4.", "4. These Directions", "Yours faithfully")))
-    assert "could not be read" in verdict(copy(text), copy(text, broken=True))[2] and "does not name this place" in verdict(text, proven=False)[2]
-    assert "every paragraph" in verdict("44. One.\n45. Two.\n47. Four.".replace("47", "46"), where="paragraphs 44-47", begins=[])[2]
-    swap = dict(quote="In paragraph 134, the words “Table DF 4” shall be substituted with “Table CRD”.", begins=[]); assert verdict("Table CRD", **swap)[0] == ACCEPT and "the old words" in verdict("Table DF 4", **swap)[2]
+    first, rest = page.split("(2) It"); two = (first, "(2) It" + rest); assert verdict(two)[:2] == (ACCEPT, TEXT) and verdict((first,), whole=False)[2] == "the end of the new text was not found"                                             # over the end of a page
+    assert verdict((first.split("(1)")[0], "(1) The limit" + first.split("(1) The limit")[1] + "(2) It" + rest))[1] == TEXT and "the end" in check_wording(order, [joined({1: lines_of(first), 3: lines_of("(2) It" + rest)})] * 2)[2]                  # page 2 was not copied
+    it = "The said paragraph shall be substituted by the following:"; assert "does not name this place" in verdict(copied(TEXT, f"(ii) {it}"), proven=False, quote=it)[2] and verdict(copied(TEXT, f"(ii) {it}"), quote=it)[0] == ACCEPT
+    group = copied("44. One.\n45. Two.\n46. Four.", "(ii) Paragraphs 44-47 shall be inserted as under:"); assert "not every paragraph" in verdict(group, where="paragraphs 44-47", action="inserted", quote="Paragraphs 44-47 shall be inserted as under:", begins=[])[2]
+    away = "Paragraph 49 shall be substituted by the text given in Annex I."; assert "another part of the circular" in verdict(copied("", away, "Annex I"), quote=away, begins=[])[2]
+    direct = "3. The Amendment Directions shall modify the paragraph 49 as below:"; assert verdict(copied(TEXT, direct, "4. The above amendments shall come into force from April 01, 2027."), quote=direct) == (ACCEPT, TEXT, "")
+    swap = "In paragraph 134, the words “Table DF 4” shall be substituted with “Table CRD”."; swapped = lambda line: verdict(copied("", line), where="paragraph 134", quote=swap, begins=[]); assert swapped(swap) == (ACCEPT, "Table CRD", "")
+    assert "more than one text" in swapped(swap[:-1] + " and the words “DF 5” shall be substituted with “CRE”.")[2]
+
+def test_which_pages_are_copied():
+    """Patram copies the page with the order, and the pages after it until the new text has an end."""
+    from undoc_check3 import MORE_PAGES, copies, direct_text, joined, lines_of, next_page
+    o = dict(where="Paragraph 49", action="replaced", quote="Paragraph 49 shall be substituted by the following:", begins=[], proven=True, pages=[2]); page = copied(TEXT); open_ = page.split("(iii)")[0]; go = lambda a, b, done, total=30: next_page([o], [joined({n: lines_of(t) for n, t in x.items()}) for x in (a, b)], done, total)
+    assert go({}, {}, set()) == 2 and go({2: page}, {2: page}, {2}) is None and go({2: open_}, {2: open_}, {2}) == 3 and go({2: open_}, {2: open_}, {2}, 2) is None and go({2: open_}, {2: open_.replace("125", "126")}, {2}) is None         # they differ: a person has to look anyway
+    long = {n: open_ if n == 2 else f"({n}) More" for n in range(2, 3 + MORE_PAGES)}; assert go(long, long, set(long)) is None
+    assert lines_of("RESERVE BANK OF INDIA\nभारतीय रिज़र्व बैंक\n# **Chapter I**\n| a | b |\n<td>c</td><td>d</td>\nThe bank1 pays.\n1 As defined in the Act.\nPage 2 of 3") == ["Chapter I", "a | b", "c | d", "The bank1 pays."]
+    line = lambda reading, answer: dict(prompt="page", reading=reading, page=1, pages=1, answer=answer); assert copies([line(1, page), line(2, page + "\n" + "and so on " * 40)])[0][2] == [] == copies([line(1, page), line(2, "ERROR CUDA out of memory")])[0][2] and copies([line(1, page)])[0][1]                                     # Patram got stuck
+    assert direct_text('{"new_wording": "49. A\\nB"}') == "49. A\nB" == direct_text('```json\n{"new_wording": "49. A\\nB') == direct_text('"49. A\\nB"') == direct_text("49. A\nB") and direct_text('"The “bank” or "lender" pays"') == 'The “bank” or "lender" pays' and direct_text('{"new_wording": "not stated"}') == "" == direct_text("ERROR x")
 
 def test_wording_score():
     """Every letter and number counts. Only a list mark that RBI's website drops is forgiven."""
@@ -141,6 +158,16 @@ def test_wording_score():
     key = "Explanation –\nUnrated claims above ₹200 crore\nClaims rated earlier"
     assert all(right(key, g) for g in (key, "Explanation - (a) Unrated claims above ₹200 crore (b)Claims rated earlier")) and not any(right(key, g) for g in (key.replace("200", "20"), key.replace("rated earlier", "earlier"), key.replace("claims above", "(a) claims above"), key + " more"))
     assert not right("(i) A bank shall", "A bank shall")
+
+def test_new_texts_of_practice():
+    """The score of version 3 on the 13 practice texts, as in LOCKED.md and README.md."""
+    import contextlib, io, runpy
+    out, argv = io.StringIO(), sys.argv; sys.argv = ["wording_score.py", str(ROOT / "results/practice.jsonl"), str(ROOT / "results/wording-practice.jsonl")]
+    try:
+        with contextlib.redirect_stdout(out): runpy.run_path(str(ROOT / "wording_score.py"), run_name="__main__")
+    finally: sys.argv = argv
+    lines = out.getvalue().splitlines(); numbers = {l[:15].strip(): [int(n) for n in re.findall(r"\b\d+\b", l)] for l in lines if l.startswith("Patram")}
+    assert lines[0] == "Exact new wording: 13 places in 6 circulars" and numbers == {"Patram alone": [9, 4, 0], "Patram + Undoc": [11, 0, 2, 0]}, numbers
 
 def test_words_of_a_day():
     """A circular that changes two parts of one paragraph: both count. An older wording of the same part is shown with its differences."""

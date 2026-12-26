@@ -273,7 +273,7 @@ function draw() {
 function drawLive(all, open) {
   $('live').hidden = !open; if (!open) return;
   const now = S.now && docs.get(S.now.id), v = now ? now.variant : (all.find(d => d.status === 'waiting') || {}).variant, set = of(v), read = set.filter(d => !['waiting', 'reading'].includes(d.status)).length;
-  const copying = !!now && /^copying/.test(S.now.step || '');
+  const copying = !!now && /^(copying|asking)/.test(S.now.step || '');
   $('doing').replaceChildren(...(now ? [h('a', { href: `#/circulars/${encodeURIComponent(now.id)}` }, copying ? `Patram is copying the new wording of ${nameOf(now)}` : `Patram is reading ${nameOf(now)}`)] : [S.patram === 'loading' ? `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading starts when Patram has loaded.` : S.patram === 'ready' ? 'Starting.' : `${many(S.waiting, 'circular is', 'circulars are')} waiting. Reading ${S.patram === 'lost' ? 'goes on when Kaggle answers again' : 'starts when Patram is connected'}.`]));
   $('done').textContent = [now && now.variant !== 'clean' ? S.conditions[now.variant] : '', now ? cap(S.now.step || 'starting') : '', copying ? '' : `${read} of ${set.length} done`, S.left && now ? `About ${many(Math.max(1, Math.round(S.left / 60)), 'minute')} left` : ''].filter(Boolean).join('. ') + '.';
   $('progress').max = set.length || 1; $('progress').value = read; $('stop').hidden = !S.waiting; $('stop').textContent = S.now ? 'Stop after this one' : 'Clear the list';
@@ -312,7 +312,7 @@ function drawResults(all) {
 }
 function exact({ w }) {
   if (!w.total) return null; const bit = (n, name, cls) => h('span', {}, h('b', { class: cls }, String(n)), ` ${name}`);
-  return h('section', { class: 'block exact' }, h('h2', {}, 'Version 3: the exact new wording of a rule'), h('p', { class: 'soft' }, `${many(w.total, 'changed place')} in these circulars. A wording is right only when every letter and number is the same as on RBI’s website.`),
+  return h('section', { class: 'block exact' }, h('h2', {}, 'Version 3: the exact new wording of a rule'), h('p', { class: 'soft' }, `${many(w.total, 'changed place')} in these circulars. A wording is right only when every letter and number is the same as on RBI’s website. Patram alone is asked for the new text itself. With Undoc, Patram copies the whole page twice, and the rules cut out the new text.`),
     h('p', { class: 'sum' }, h('em', {}, 'Patram alone'), bit(w.aRight, 'right'), bit(w.aWrong, 'wrong, nobody is told', w.aWrong ? 'bad' : ''), w.missed ? bit(w.missed, 'not found') : null),
     h('p', { class: 'sum' }, h('em', {}, 'With Undoc'), bit(w.right, 'right'), bit(w.review, 'to a person'), bit(w.wrong, 'wrong, nobody is told', w.wrong ? 'bad' : 'good'), w.missed ? bit(w.missed, 'not found') : null));
 }
@@ -451,17 +451,19 @@ function answer(d, x) {
   return row(d, x.field, x.page, k, left, [other || x.quote ? [h('p', { class: 'v ' + x.status }, word), other ? h('p', { class: 'got' }, x.value ? told(x.value) : 'Nothing found', x.value && at ? h('small', {}, `, page ${at}`) : null) : null, proof(x.quote), h('p', { class: 'why soft' }, why)] : h('p', { class: 'short' }, h('b', { class: 'v ' + x.status }, word), h('span', { class: 'soft' }, why)), tale ? h('p', { class: 'tale ' + tale[0] }, tale[1]) : null, x.status === 'review' ? controls(d, x) : null]);
 }
 const real = s => s && !/^not stated$/i.test(s);
-/* version 3: the exact new wording of a changed rule. Patram copies it twice, and Undoc only trusts it when both copies are the same */
+/* version 3: the exact new wording of a changed rule. Patram copies the whole page twice, and Undoc cuts out the new text. It only counts when both copies are the same.
+   On the left stands what Patram answers when it is asked for the new text itself */
 function copied(text, pieces) {
   const p = h('p', { class: 'copied clip' }, pieces ? pieces.map(([k, w], i) => [i ? ' ' : '', k === 'same' ? w : h(k === 'old' ? 'del' : 'ins', {}, w)]) : text), more = h('button', { type: 'button', class: 'more-words', hidden: true, onclick: e => { e.stopPropagation(); more.textContent = p.classList.toggle('clip') ? 'Show all of it' : 'Show less'; } }, 'Show all of it');
   requestAnimationFrame(() => more.hidden = p.scrollHeight <= p.clientHeight + 2); return [p, more];
 }
 const wordy = (c, w) => c.status !== 'accept' && !c.person ? 'review' : w.ok === false && w.status === 'accept' ? 'wrong' : w.status;
+const bare = s => s.toLowerCase().replace(/[^\p{L}\p{N}%₹<>]/gu, '');
 const length = s => { const n = s.split(/\s+/).filter(Boolean).length; return many(n, 'word'); };
 function wording(d, c, w, key) {
-  const k = wordy(c, w), why = c.status !== 'accept' && !c.person ? 'The change itself needs a person first.' : w.reason ? cap(w.reason) + '.' : `Patram copied it twice, from two different pictures of the page. Both copies are the same, letter by letter: ${length(w.text)}.`;
-  return row(d, key, w.page ? [w.page] : null, k, [h('p', { class: 'q' }, h('span', {}, 'The new wording', d.pages > 1 && w.page ? `, page ${w.page}` : ''), mark(w.alone_ok)), w.alone || w.text ? copied(w.alone || w.text) : h('p', { class: 'say-it nothing' }, 'Nothing found')],
-    [h('p', { class: 'v ' + (k === 'wrong' ? 'wrong' : k) }, { accept: 'Accept', review: 'Review', wrong: 'Accept' }[k]), h('p', { class: 'why soft' }, why), k === 'wrong' ? h('p', { class: 'tale bad' }, 'This is not the text on RBI\u2019s website, and nobody was warned.') : k === 'review' && w.alone_ok === false ? h('p', { class: 'tale good' }, 'Patram\u2019s copy was not right, and Undoc caught it.') : k === 'review' && w.page ? h('p', { class: 'why soft' }, `Compare it with page ${w.page}.`) : null]);
+  const k = wordy(c, w), why = c.status !== 'accept' && !c.person ? 'The change itself needs a person first.' : w.reason ? cap(w.reason) + '.' : `Patram copied the whole page twice, from two different pictures. The new text is the same in both copies, letter by letter: ${length(w.text)}.`, other = w.status === 'accept' && k !== 'review' && bare(w.alone) !== bare(w.text);
+  return row(d, key, w.page ? [w.page] : null, k, [h('p', { class: 'q' }, h('span', {}, 'The new wording', d.pages > 1 && w.page ? `, page ${w.page}` : ''), mark(w.alone_ok)), w.alone ? copied(w.alone) : h('p', { class: 'say-it nothing' }, 'Nothing found')],
+    [h('p', { class: 'v ' + (k === 'wrong' ? 'wrong' : k) }, { accept: 'Accept', review: 'Review', wrong: 'Accept' }[k]), h('p', { class: 'why soft' }, why), other ? copied(w.text) : null, k === 'wrong' ? h('p', { class: 'tale bad' }, 'This is not the text on RBI\u2019s website, and nobody was warned.') : k === 'accept' && w.ok && w.alone_ok === false ? h('p', { class: 'tale good' }, 'Patram\u2019s own answer was not right. This text is.') : k === 'review' && w.alone_ok === false ? h('p', { class: 'tale good' }, 'Patram\u2019s own answer was not right, and Undoc caught it.') : k === 'review' && w.page ? h('p', { class: 'why soft' }, `Compare it with page ${w.page}.`) : null]);
 }
 function changes(d) {
   const r = d.result, s = r.change_score; if (!r.changes.length && !(s && s.missed.length)) return null;

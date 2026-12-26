@@ -5,6 +5,9 @@ python wording_score.py results/test.jsonl results/wording-test.jsonl
 
 A wording is right when every letter and every number is the same as in rbi-wording-answer-key.csv, in the same order. Spaces, commas and quotation marks
 do not count. RBI's website drops some list marks, such as "(a)" at the start of a line, so a mark that only Patram has there does not count either.
+
+"Patram alone" is what Patram answers when it is asked for the new text itself, on the page with the order. "Patram + Undoc" is version 3: Patram copies the whole
+pages twice, and the rules cut out the new text (undoc_check3.py).
 """
 import difflib, json, re, sys
 from collections import Counter, defaultdict
@@ -41,7 +44,7 @@ class Wordings:
         return result, [r for r in left if r["change_no"] not in used]
 
 def count(result, missing):
-    """right, wrong (nobody is warned) and to a person, for Patram's first copy alone and for version 3. A wording counts as accepted only when its change is accepted too."""
+    """right, wrong (nobody is warned) and to a person, for Patram's own answer and for version 3. A wording counts as accepted only when its change is accepted too."""
     n = Counter(missed=len(missing), total=len(missing))
     for c in result["changes"]:
         for w in c.get("wordings", []):

@@ -216,7 +216,7 @@ class Desk:
                 with self.lock: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300]); self._touch(d)
             self.step = ""
     def _copy_wording(self):
-        """Version 3: for the next circular that changes rules, Patram copies every new wording twice. False when there is nothing to do."""
+        """Version 3: for the next circular that changes rules, Patram copies the pages with the new wordings twice. False when there is nothing to do."""
         far = self.far; ask = (self.ask or (far.ask if far and self.patram == "ready" and far.asks else None)) if self.copy else None; d, orders = None, []
         with self.lock:
             for x in sorted(self.docs.values(), key=lambda d: d["order"]) if ask else []:

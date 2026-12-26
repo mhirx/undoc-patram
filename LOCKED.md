@@ -62,14 +62,36 @@ What changed:
 
 The fair test of version 2 is still to come: 12 circulars that changed the capital rule for commercial banks in 2026. Patram has not read them yet. The answer key for 10 of them was made before version 2, but its rule changes were not looked at while version 2 was written.
 
-## Version 3: the answer key for the exact wording
+## Version 3: the exact wording of a changed rule
+
+Version 3 also shows the new text of a changed rule, word for word.
+
+### The answer key
 
 Locked at: 25 Dec 2026, 13:31 IST, before Patram was asked for the full wording of any rule.
 
-Version 3 also shows the new text of a changed rule, word for word. The correct wording of 51 places comes from the text on RBI's website, for the same circulars as in the other keys: 13 in the practice circulars, 17 in the test circulars, 21 in the circulars on the capital rule. One place has no key: Annex III in RBI/2026-27/204, because the website text does not include it.
+The correct wording of 51 places comes from the text on RBI's website, for the same circulars as in the other keys: 13 in the practice circulars, 17 in the test circulars, 21 in the circulars on the capital rule. One place has no key: Annex III in RBI/2026-27/204, because the website text does not include it.
 
 | File | SHA-256 |
 |---|---|
 | rbi-wording-answer-key.csv | da2229ea86501b008f79263b4806fc55acf70369776c09146af2dd321ca59a97 |
 
-The checks for the wording may be adjusted with the 13 practice wordings only. They are locked before Patram reads the other 38.
+### The reading and the rules
+
+Locked at: 26 Dec 2026, 11:59 IST, before Patram copied a page of the test circulars or of the circulars on the capital rule.
+
+Built with: the 13 practice texts, and the text on RBI's website of 305 other amendments from the 459 circulars. The 17 texts of the test circulars and the 21 of the capital rule were not used to write or adjust the rules.
+
+**The first way did not work.** Patram was asked for the new text itself, twice, and Undoc accepted it when both answers were the same. On practice, 6 of the 13 texts were wrong and got through without a warning. Patram copied almost every letter right, but it stopped too early or left out the number of the paragraph, both times in the same way.
+
+**The second way is this one.** Patram copies the whole page twice, and the rules find the order in the copy and cut out the new text. On practice, 11 of the 13 texts are accepted and right, none is wrong, and 2 go to a person. When Patram is asked for the new text itself, 9 are right and 4 are wrong.
+
+`python tests/version_3_on_archive.py beat-the-giant/data` shows how the rules cut the 305 other amendments: 834 of 915 new texts have a clear beginning and end, and 81 go to a person.
+
+| File | SHA-256 |
+|---|---|
+| wording.py | eeca8556a23703365c7dc7622c59e046fcaedd4d266d0a347da7f4dfe77d2581 |
+| undoc_check3.py | 66d5fab7ba8397716edab545028d16263d71719e949c3d5cd6d25b6afe5c9095 |
+| wording_score.py | c3353e58ccc93175f49168f5ce04f49eb38233a076c912fd0522acbfb40a91e4 |
+
+Known before the lock: whoever wrote the rules also made the answer key, so they had seen all 51 texts on RBI's website. They had not seen how Patram copies any of the other 38.
