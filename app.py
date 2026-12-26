@@ -7,6 +7,7 @@ python app.py --patram                        with Patram on this computer (need
 python app.py --no-wording                    Patram reads the circulars, but does not copy the new wordings (version 3)
 
 After a circular is read, Patram also answers five more questions about it (version 4, more_fields.py): department, Act, deadline, who is exempt, changed numbers.
+"What must my bank do?" lists the circulars for one type of bank or company, with their dates and a calendar file (my_bank.py, my_bank_list.py). Patram reads nothing new for it.
 """
 import csv, importlib.util, io, json, os, re, secrets, sys, threading, time, webbrowser, zipfile
 from functools import lru_cache
@@ -23,6 +24,8 @@ from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
 from every_change import add_lines
 from more_fields import read_more
 from more_score import LABELS4, judged as judge_more, keys as more_keys
+from my_bank import KINDS
+from my_bank_list import calendar, listing
 from new_circulars import lists
 from newest import with_both_keys
 from quoted_names import add_wording, missing_page, read_on
@@ -335,6 +338,10 @@ class Desk:
     def timeline(self, day):
         with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
         return timelines(done, day, self.strict)                            # made with a person's answers where Undoc asked for one
+    def my_bank(self, kind, day):
+        """What must my bank do? The circulars for one type of bank or company, in order of their dates. Made with a person's answers where Undoc asked for one."""
+        with self.lock: done = [dict(settled(self._merged(d)), id=d["id"]) for d in sorted(self.docs.values(), key=lambda d: d["order"]) if d["status"] == "done" and d["variant"] == "clean"]
+        return listing(done, kind, day)
     def export(self):
         """Everything in one ZIP: raw answers, every verdict, every rule change, the scores, and what a person decided (reviews.jsonl, and the person_ columns)."""
         def sheet(head, rows): f = io.StringIO(); w = csv.writer(f); w.writerow(head); w.writerows(rows); return "\ufeff" + f.getvalue()
@@ -374,6 +381,13 @@ def make_app(desk):
     def state(since: int = 0, boot: str = ""): return JSONResponse(desk.state(since, boot), headers={"Cache-Control": "no-store"})
     @app.get("/timeline")
     def timeline(day: str): return JSONResponse(desk.timeline(day) if re.fullmatch(r"\d{4}-\d\d-\d\d", day) else [], headers={"Cache-Control": "no-store"})
+    @app.get("/bank")
+    def bank(kind: str = "", day: str = ""): return JSONResponse(desk.my_bank(kind, day) if kind in KINDS and re.fullmatch(r"\d{4}-\d\d-\d\d", day) else {}, headers={"Cache-Control": "no-store"})
+    @app.get("/bank.ics")
+    def bank_calendar(kind: str = "", day: str = ""):
+        if kind not in KINDS or not re.fullmatch(r"\d{4}-\d\d-\d\d", day): return Response(status_code=404)
+        return Response(calendar(desk.my_bank(kind, day), time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())), media_type="text/calendar; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="rbi-dates-{kind}.ics"', "Cache-Control": "no-store"})
     @app.post("/upload")
     async def upload(request: Request, name: str):
         data = await request.body()

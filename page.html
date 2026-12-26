@@ -35,7 +35,7 @@ a { color: var(--blue); } svg { display: block; }
 
 button, .button { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; padding: .55rem .95rem; cursor: pointer; text-decoration: none; }
 button:hover, .button:hover { background: var(--field-soft); } button:disabled { opacity: .5; cursor: default; }
-button.main { background: var(--blue); border-color: var(--blue); color: #fff; } button.main:hover { background: #18268a; }
+button.main, .button.main { background: var(--blue); border-color: var(--blue); color: #fff; } button.main:hover, .button.main:hover { background: #18268a; }
 button.plain { border-color: transparent; background: none; color: var(--blue); padding-inline: .5rem; } button.plain:hover { background: var(--field-soft); }
 input[type=text], input[type=date], input[type=search], select { font: 400 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #a9b1d3; border-radius: 6px; padding: .5rem .65rem; min-width: 0; }
 .tabs { display: inline-flex; flex-wrap: wrap; gap: .15rem; background: var(--field-soft); border-radius: 8px; padding: .2rem; } .tabs button { border: 0; background: none; border-radius: 6px; padding: .4rem .8rem; color: var(--soft); }
@@ -145,6 +145,16 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
 .copied del { color: var(--bad-ink); background: var(--bad-tint); text-decoration-thickness: 1.5px; } .copied ins { color: var(--good-ink); background: var(--good-tint); text-decoration: none; } .copied del, .copied ins { padding: .08em .2em; border-radius: 2px; }
 .says { min-height: 0; --l: 58%; margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; } .says .a:first-child > .p, .says .a:first-child > .u { border-top: 0; } .says h4 { margin: 0; font-size: 1.15rem; font-weight: 650; line-height: 1.3; } .says .a > .p, .says .a > .u { padding: 1rem 1.25rem 1.15rem; } .rule > h3 { margin-top: 2.25rem; } .rule > h3 + p { margin-top: .25rem; max-width: 72ch; }
 
+/* ---------- what must my bank do ---------- */
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; } .pick label { font-weight: 600; display: flex; align-items: center; gap: .5rem; } .pick select { font-weight: 600; } .pick .button { white-space: nowrap; }
+.tally { display: flex; flex-wrap: wrap; gap: .5rem 2.25rem; padding: 0 var(--edge) 1.5rem; } .tally span { display: inline-flex; align-items: baseline; gap: .5rem; font-size: 1.15rem; font-weight: 600; } .tally b { font-size: 2.6rem; line-height: 1; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; } .tally .accept b { color: var(--good); } .tally .review b { color: var(--ask-ink); } .tally .none b { color: var(--none); }
+.tasks { padding: 0 var(--edge) 2rem; } .tasks h2 { font-size: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); display: flex; align-items: baseline; gap: .6rem; } .tasks h2 small { font-size: 1.05rem; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; } .tasks > p { margin-top: .2rem; max-width: 70ch; }
+details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > summary::-webkit-details-marker { display: none; } details.tasks > summary h2::after { content: "Show"; margin-left: auto; font-size: 1rem; font-weight: 600; color: var(--blue); } details.tasks[open] > summary h2::after { content: "Hide"; } details.tasks > summary:hover h2 { color: var(--blue); }
+.tasks ol { margin-top: .6rem; } .task { display: grid; grid-template-columns: 9rem 2rem minmax(0, 1fr); gap: 0 1rem; align-items: start; padding: .95rem 0 1rem; border-top: 1px solid var(--line); } .task:first-child { border-top: 0; }
+.task .when { text-align: right; line-height: 1.2; padding-top: .2rem; } .task .when b { display: block; font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; } .task .when small { display: block; color: var(--soft); font-size: .9rem; }
+.task .what > a { font-weight: 650; font-size: 1.1rem; text-decoration: none; overflow-wrap: anywhere; } .task .what > a:hover { text-decoration: underline; } .task .what p { margin-top: .15rem; max-width: 72ch; } .task .name { font-size: 1.02rem; line-height: 1.3; } .task .proof { margin-top: .35rem; }
+.task.review .proof { --mark: var(--ask-tint); } .task.off .proof { --mark: #eceef6; } .task.off .what > a, .task.off .name { color: var(--soft); } .bead.off { background: none; box-shadow: inset 0 0 0 2px var(--none); color: var(--none-ink); }
+
 /* ---------- nothing here yet ---------- */
 #empty { min-height: calc(100vh - var(--bar)); display: grid; grid-template-columns: 1fr 1fr; } #empty > div { padding: clamp(2rem, 6vw, 5rem) var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; } #empty .say { background: var(--field); padding-right: 3rem; } #empty .say h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; font-weight: 750; } #empty .say p { font-size: 1.2rem; max-width: 34ch; } #empty .put { padding-left: 3rem; } .drop { border: 2.5px dashed var(--said); border-radius: 14px; padding: clamp(2rem, 7vh, 4.5rem) 2rem; text-align: center; display: grid; gap: .9rem; justify-items: center; } .drop h2 { font-size: 2rem; }
 #over { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: #12163acc; color: #fff; font-size: 2.4rem; font-weight: 700; pointer-events: none; } body.over #over { display: grid; }
@@ -158,6 +168,7 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
   :root { --edge: 1rem; --thread: 0rem; } :root { --bar: 0rem; } #top { position: static; height: auto; flex-wrap: wrap; gap: .25rem .75rem; padding: .5rem 1rem 0; } .logo { margin-right: auto; } nav { order: 5; width: 100%; height: 2.6rem; margin: 0 -.5rem; } nav a { padding-inline: .5rem; } .where .tabs button { padding: .4rem .5rem; }
   .split { background: linear-gradient(90deg, var(--field) 50%, var(--paper) 0); } .tri { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tri > .b { grid-column: 1 / -1; grid-row: 1; background: var(--ink); padding: .15rem 0; margin-top: .5rem; } .tri > .l { padding: .35rem .5rem .35rem 1rem; } .tri > .r { padding: .35rem 1rem .35rem .5rem; } .heads > .l, .heads > .r { flex-direction: column-reverse; align-items: flex-end; gap: .6rem; align-self: start; } .heads > .r { flex-direction: column; align-items: flex-start; } .heads { padding: 0 0 .5rem; } .heads h2 { font-size: 1.2rem; } .heads > .b { margin: 0 0 .6rem; padding: .4rem; } .cells { gap: 1px; } .keys > .b { display: none; }
   .desk { grid-template-columns: minmax(0, 1fr); } .shelf { position: static; height: auto; } .shelf #list { max-height: 60vh; } .desk.open .shelf { display: none; } .desk:not(.open) .case { display: none; } .answers { --t: 2.6rem; background: linear-gradient(90deg, var(--ink) var(--t), var(--paper) 0); } .a { grid-template-columns: var(--t) minmax(0, 1fr); } .a > .p { grid-column: 2; background: var(--field-soft); } .a > .t { grid-column: 1; grid-row: 1 / span 2; } .a > .u { grid-column: 2; border-top: 0; } .caps { position: static; } #empty { grid-template-columns: minmax(0, 1fr); } #empty > div { padding: 2rem 1rem; } .gantt { --name: 7.5rem; } .more { padding-left: 0; } .months span:nth-child(even) { display: none; }
+  .task { grid-template-columns: 2rem minmax(0, 1fr); } .task .when { grid-column: 2; grid-row: 1; text-align: left; } .task .bead { grid-column: 1; grid-row: 1 / span 2; } .task .what { grid-column: 2; grid-row: 2; }
 }
 @media (min-width: 48.01rem) { .back { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -170,7 +181,7 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
 <body>
 <header id="top">
   <a class="logo" href="#/results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1a11 11 0 0 0 0 22z" fill="#93a4f0"/><path d="M13 1a11 11 0 0 1 0 22z" fill="#2fb86a"/></svg>Undoc</a>
-  <nav aria-label="Views"><a href="#/results">Results</a><a href="#/circulars">Circulars <b id="count"></b></a><a href="#/timeline">Rule timeline</a></nav>
+  <nav aria-label="Views"><a href="#/results">Results</a><a href="#/circulars">Circulars <b id="count"></b></a><a href="#/timeline">Rule timeline</a><a href="#/bank">My bank</a></nav>
   <button id="patram" type="button" title="Connection to Patram">Connecting</button>
   <button id="download" type="button" hidden>Download results</button>
   <button id="choose" type="button">Add circulars</button><input type="file" id="picker" multiple accept=".pdf,.zip,.jsonl" hidden>
@@ -187,6 +198,7 @@ thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 
     <article class="case" id="case"></article>
   </section>
   <section id="timeline" hidden></section>
+  <section id="bank" hidden></section>
   <section id="empty" hidden><div class="say"><h1>Patram reads.<br>Undoc checks.</h1><p>Drop in RBI circulars. Patram reads every page. Undoc shows which answers have proof, and which ones a person must look at.</p></div>
     <div class="put"><div class="drop"><h2>Drop your circulars here</h2><p class="soft">PDFs or one ZIP, as many as you want. Reading starts by itself.</p><button type="button" class="main" id="choose2">Choose files</button></div></div></section>
 </main>
@@ -253,7 +265,7 @@ const fresh = (what, ...sign) => { const s = JSON.stringify(sign); if (drawn[wha
 
 /* ---------- which view ---------- */
 function route() {
-  const [, v, id] = location.hash.match(/^#\/(results|circulars|timeline)(?:\/(.+))?$/) || [, 'results']; const moved = v !== view; view = v;
+  const [, v, id] = location.hash.match(/^#\/(results|circulars|timeline|bank)(?:\/(.+))?$/) || [, 'results']; const moved = v !== view; view = v;
   if (id) { current = decodeURIComponent(id); variant = current.split('/')[0]; }              // photo/abc is the phone photo of clean/abc
   const aim = target; if (S) draw(); if (moved && !aim) scrollTo(0, 0);
 }
@@ -268,10 +280,10 @@ function draw() {
   $('strictly').hidden = !S.strict || !done.length;
   $('count').textContent = all.length ? new Set(all.map(d => d.file)).size : ''; $('download').hidden = !done.length;
   drawLive(all, open);
-  for (const v of ['results', 'circulars', 'timeline']) { $(v).hidden = !all.length || view !== v; document.querySelector(`nav a[href="#/${v}"]`).toggleAttribute('aria-current', view === v); }
+  for (const v of ['results', 'circulars', 'timeline', 'bank']) { $(v).hidden = !all.length || view !== v; document.querySelector(`nav a[href="#/${v}"]`).toggleAttribute('aria-current', view === v); }
   $('empty').hidden = !!all.length; if (!all.length) return;
   if (!of(variant).length) variant = all[0].variant;
-  if (view === 'results') drawResults(all); else if (view === 'circulars') drawDesk(all); else drawTimeline();
+  if (view === 'results') drawResults(all); else if (view === 'circulars') drawDesk(all); else if (view === 'timeline') drawTimeline(); else drawBank();
 }
 function drawLive(all, open) {
   $('live').hidden = !open; if (!open) return;
@@ -608,6 +620,39 @@ function ruleOf(t, set) {
     t.paragraphs.some(p => p.now) ? [h('h3', {}, `What the rule says on ${nice(day)}, word for word`), h('p', { class: 'soft' }, 'Only the places that a circular on this page has changed. Everything else is the original text.'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_now.map(v => says(p, v, false))))] : null,
     t.paragraphs.some(p => p.next) ? [h('h3', {}, 'Already decided, but it starts later'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_next.map(v => says(p, v, true))))] : null,
     t.paragraphs.some(p => p.check && !p.now && !p.next) ? h('p', { class: 'problem', style: 'margin-top:1.5rem' }, 'A person must check first: ' + t.paragraphs.filter(p => p.check && !p.now && !p.next).map(p => p.place).join(', ') + '.') : null);
+}
+
+/* ---------- what must my bank do? The rules are in my_bank.py: a circular is only left out when an answer that Undoc accepted proves it ---------- */
+const GROUPS = { coming: ['Coming up', 'The next date first.'], limits: ['Time limits to keep', 'Each one starts when something happens, so it has no fixed date.'], in_force: ['Also for your bank', ''],
+  maybe: ['Maybe for your bank: Undoc is not sure', 'A person decides these. Each one says why Undoc is not sure.'], no: ['Not for your bank', 'Each one says why. Open a circular to check it.'] };
+let bank = 'commercial', banking = 0, notMine = false;
+try { bank = localStorage.getItem('undoc-bank') || bank; } catch {}
+function task(r) {
+  const off = r.verdict === 'no', open = r.check || r.start_check || r.deadlines.some(d => d.check), k = off ? 'off' : r.verdict === 'maybe' || open ? 'review' : 'accept';
+  const limit = r.deadlines.find(d => d.words), dated = r.deadlines.filter(d => d.date), starts = r.start > TODAY;
+  const when = off ? null : r.next ? [h('b', {}, nice(r.next)), h('small', {}, r.next === r.start ? 'Starts' : 'Deadline')] : limit ? [h('b', {}, cap(limit.words.replace(/^within\s+/i, ''))), h('small', {}, 'Time limit')] : r.start ? [h('b', {}, nice(r.start)), h('small', {}, starts ? 'Starts' : 'In force since')] : [h('small', {}, 'No start date given')];
+  const notes = off ? [] : [r.start && r.next !== r.start && (r.next || limit) ? `${starts ? 'Starts on' : 'In force since'} ${nice(r.start)}.` : '', r.start_check ? 'A person must check the start date.' : '',
+    ...dated.filter(d => d.date !== r.next).map(d => `Deadline: ${nice(d.date)}.`), ...r.deadlines.filter(d => d.words && d !== limit).map(d => `Time limit: ${d.words}.`), r.deadlines.some(d => d.check) ? 'A person must check the deadline.' : ''].filter(Boolean);
+  const said = off ? r.proof : r.proof || (r.deadlines.length ? r.deadline_proof : r.start_proof);
+  return h('li', { class: 'task ' + k }, h('div', { class: 'when' }, when), k === 'off' ? h('span', { class: 'bead off' }, icon('abstain')) : bead(k),
+    h('div', { class: 'what' }, h('a', { href: `#/circulars/${encodeURIComponent(r.id)}` }, firm(r.number)), r.title ? h('p', { class: 'name' }, r.title) : null, notes.map(t => h('p', { class: 'soft' }, t)), proof(said),
+      h('p', { class: r.verdict === 'maybe' ? 'problem' : 'soft' }, cap(dates(r.why)) + '.')));
+}
+async function drawBank(force) {
+  if (!fresh('bank', bank, TODAY, of('clean').map(d => [d.id, d.rev, d.status])) && !force) return;
+  const mine = ++banking; let B; try { const r = await fetch(`bank?kind=${bank}&day=${TODAY}`, { cache: 'no-store' }); if (!r.ok) return; B = await r.json(); } catch { drawn.bank = ''; return; } if (mine !== banking || !B.groups) return;
+  const pick = v => { bank = v; try { localStorage.setItem('undoc-bank', v); } catch {} drawBank(true); }, c = B.counts, yes = c.coming + c.limits + c.in_force;
+  const part = g => {
+    const [title, say] = GROUPS[g], list = B.groups[g]; if (!list.length) return null; const head = h('h2', {}, title, h('small', {}, String(list.length))), body = [say ? h('p', { class: 'soft' }, say) : null, h('ol', {}, list.map(task))];
+    if (g !== 'no') return h('section', { class: 'tasks' }, head, body);
+    const box = h('details', { class: 'tasks', ontoggle: () => { notMine = box.open; } }, h('summary', {}, head), body); box.open = notMine; return box;
+  };
+  $('bank').replaceChildren(...[h('div', { class: 'ask-day' }, h('div', {}, h('h1', {}, 'What must my bank do?'), h('p', { class: 'soft' }, `From the ${many(B.circulars, 'circular')} on this page. A circular is only left out when an answer that Undoc accepted proves it. RBI may have issued others.`)),
+      h('div', { class: 'pick' }, h('label', {}, 'List for', h('select', { id: 'kind', onchange: e => pick(e.target.value) }, B.kinds.map(([k, name]) => h('option', { value: k, selected: k === bank }, name)))),
+        B.events ? h('a', { class: 'button main', href: `bank.ics?kind=${bank}&day=${TODAY}`, download: `rbi-dates-${bank}.ics` }, `Add ${many(B.events, 'date')} to my calendar`) : h('span', { class: 'soft' }, 'No date ahead for the calendar'))),
+    h('div', { class: 'tally' }, h('span', { class: 'accept' }, h('b', {}, String(yes)), yes === 1 ? 'applies' : 'apply'), h('span', { class: 'review' }, h('b', {}, String(c.maybe)), 'maybe'), h('span', { class: 'none' }, h('b', {}, String(c.no)), 'not for your bank')),
+    B.unasked ? h('p', { class: 'problem', style: 'padding:0 var(--edge) 1rem' }, `For ${many(B.unasked, 'circular')}, Patram has not answered the five more questions yet. Their deadlines and who does not have to follow them are missing.`) : null,
+    ...['coming', 'limits', 'in_force', 'maybe', 'no'].map(part)].filter(Boolean));
 }
 
 /* ---------- pointing at one answer on the wall ---------- */

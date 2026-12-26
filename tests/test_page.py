@@ -58,6 +58,20 @@ def test_five_more_answers():
     z = zipfile.ZipFile(io.BytesIO(other.export())); assert "more.jsonl" in z.namelist() and len(list(csv.reader(io.StringIO(z.read("more.csv").decode("utf-8-sig"))))) == 46
     again = app.Desk(folder / "more-session"); assert sum(len(d["result"]["more"]) for d in again.docs.values() if d["status"] == "done") == 45
 
+def test_what_must_my_bank_do():
+    """The list for one type of bank, as the page shows it, and its calendar file. Circular 380 is not for small finance banks, and RBI's own sentence says why."""
+    other = app.Desk(folder / "bank-session"); add(other, "test", "timeline"); other.add("more.jsonl", (ROOT / "results/more-test.jsonl").read_bytes())
+    small = other.my_bank("small_finance", "2026-12-26"); row = next(r for r in small["groups"]["no"] if r["number"] == "RBI/DOR/2025-26/380")
+    assert small["circulars"] == 40 and small["unasked"] == 0 and small["counts"] == dict(coming=0, limits=0, in_force=4, maybe=11, no=25) and small["events"] == 0
+    assert row["why"] == "Small finance banks do not have to follow it" and "(other than Small Finance Banks, Payment Banks, and Local Area Banks)" in row["proof"] and row["page"] == 2
+    big = other.my_bank("commercial", "2026-12-26"); assert [r["next"] for r in big["groups"]["coming"]] == ["2027-04-01"] * 4 and big["events"] == 6
+    ics = app.calendar(big, "20261226T160000Z"); lines = ics.split("\r\n")
+    assert lines[0] == "BEGIN:VCALENDAR" and ics.count("BEGIN:VEVENT") == 6 and "DTSTART;VALUE=DATE:20270401" in lines and all(len(l.encode()) <= 75 for l in lines)
+    page = requests.get(f"http://127.0.0.1:{PORT}/bank", params=dict(kind="commercial", day="2026-12-26"), timeout=20).json(); assert page["kind"] == "commercial" and page["unasked"] == page["circulars"] == 28
+    file = requests.get(f"http://127.0.0.1:{PORT}/bank.ics", params=dict(kind="commercial", day="2026-12-26"), timeout=20); assert file.status_code == 200 and file.headers["content-type"].startswith("text/calendar") and file.text.count("BEGIN:VEVENT") == page["events"]
+    for bad in (dict(kind="bank", day="2026-12-26"), dict(kind="commercial", day="today")):
+        assert requests.get(f"http://127.0.0.1:{PORT}/bank", params=bad, timeout=20).json() == {} and requests.get(f"http://127.0.0.1:{PORT}/bank.ics", params=bad, timeout=20).status_code == 404
+
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""
     k = app.ident(PDFS[0].name); looks = {v: picture(f"{v}/{k}") for v in ("clean", *DAMAGE)}; assert all(r.status_code == 200 and r.headers["content-type"] == "image/jpeg" for r in looks.values())

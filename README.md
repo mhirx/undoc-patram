@@ -10,6 +10,8 @@ After that we made Undoc more careful. It now also warns about rule changes that
 
 Last, we added five more answers to every circular: the department, the Act and section behind it, a deadline, who does not have to follow it, and a number that changes. On the 40 test and new circulars, Patram alone gave **52** of 200 answers wrong. With Undoc, **2** got through: one is a mistake of our answer key, the other is a deadline that Patram overlooked in a circular of 86 pages. [Version 4](#version-4-five-more-answers).
 
+Then we built **What must my bank do?** A bank picks its type, and Undoc lists the circulars that apply to it, each with its date, the sentence that proves it, and a calendar file. Patram reads nothing new for it, and a circular is only left out when an answer that Undoc accepted proves it. On the 40 test and new circulars, with 11 types of bank or company, Patram alone would wrongly leave a circular out of a list **5** times, Undoc **4** times. All 4 come from one wrong answer, which the checks of version 2 accepted. [What must my bank do?](#what-must-my-bank-do)
+
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
 *RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.*
@@ -62,6 +64,18 @@ For every changed paragraph the page shows the new text, word for word, and mark
 
 RBI numbers its amendments ("Third Amendment", "Fourth Amendment"), so Undoc also notices when one is missing. Then the timeline is marked **Review** instead of **Accept**.
 
+## What must my bank do?
+
+A bank does not need every circular. Pick your type of bank or company, and Undoc lists the circulars on the page that apply to it: first what is coming up, with its date, then the time limits to keep, then the rest. Each line has the sentence that proves it, and one click puts the dates into Google Calendar or Outlook.
+
+Patram reads nothing new for this. Plain rules ([`my_bank.py`](my_bank.py)) use the answers that Undoc already has: who must follow the circular, who does not have to, the title, the start date and the deadline.
+
+- A circular is only left out when an answer that Undoc accepted proves it. For small finance banks, RBI/DOR/2025-26/380 is left out with RBI's own sentence: "'Commercial Banks' mean banking companies (other than Small Finance Banks, Payment Banks, and Local Area Banks)".
+- When Undoc is not sure, the circular stands under **Maybe**, with the reason. It is never dropped.
+- A title such as "Reserve Bank of India (Commercial Banks – ...) Directions" shows a rulebook for one type. Of the 459 other circulars, 76 are rulebooks for commercial banks. All 76 are labelled as meant for commercial banks only, and 61 of them have a twin for small finance banks.
+
+[How well it works](#results-what-must-my-bank-do).
+
 ## What the page shows
 
 Patram is always on the left, on blue. Undoc is always on the right, on white.
@@ -69,6 +83,7 @@ Patram is always on the left, on blue. Undoc is always on the right, on white.
 - **Results:** every answer is one small box. On the left is what Patram said, in red if it is wrong. On the right is what Undoc did with it. Point at a box to see both answers, or click it to open the circular. Below that: what happened to Patram's wrong answers, the stress test, and all numbers in a table. The big number is the score with the checks of today. The results of our fair tests, with the checks of that time, stand next to it. This is also where you switch to the strict checks.
 - **Circulars:** one circular at a time. You see the page as Patram saw it, every answer from Patram, and what Undoc decided, with the reason and the sentence that proves it.
 - **Rule timeline:** which version of a rule applies on a given day. Drag the line to another day.
+- **My bank:** pick a type of bank or company, see the circulars that apply to it, and add their dates to your calendar.
 
 "Right" and "Wrong" come from our answer key. A circular that is not in the key only gets Accept, Review and Abstain.
 
@@ -366,6 +381,26 @@ We added these last, on 26 December. Patram answers one more question about ever
 
 To repeat it: `python more_score.py results/more-test.jsonl results/test.jsonl results/timeline.jsonl results/december.jsonl`, and for practice `python more_score.py results/more-practice.jsonl results/practice.jsonl`
 
+### Results: What must my bank do?
+
+| What must my bank do? | Pairs of circular and type | Wrongly left out: Patram alone | Wrongly left out: with Undoc | Shown, but not for them: with Undoc |
+|---|---|---|---|---|
+| Practice: 9 circulars, used to write the rules | 99 | 0 | 0 | 0 |
+| **28 test circulars** | 308 | 4 | **4** | 14 |
+| **12 new circulars** | 132 | 1 | **0** | 10 |
+
+For each circular and each of the 11 types, [`my_bank_score.py`](my_bank_score.py) makes three lists with the same rules: one from our answer key, one from Undoc's answers and one from Patram's own answers. A circular that the key's list shows and another list leaves out is a silent error, because nobody would look at it again.
+
+**All 4 of Undoc's come from one answer.** RBI/2025-26/100 withdraws old circulars and names no reader. Patram said that "the Reserve Bank of India" must follow it, and the checks of version 2 accepted that, because the answer contains the word "bank". So the circular is listed for every type of bank, but left out for NBFCs, housing finance companies, All India financial institutions and asset reconstruction companies. Patram alone does the same.
+
+**What Undoc caught:** in RBI/2026-27/204 Patram said that commercial banks do not have to follow it. Undoc did not accept that, so the circular stays in the list for commercial banks.
+
+**What it costs:** 24 times a circular is shown although it is not for that type. All 24 are marked "maybe", never "yes". 21 of them come from two circulars: in RBI/DOR/2025-26/119 Patram wrote "CICs", which the rules do not know, and in RBI/2026-27/286 its answer went to a person. In the test circulars, the key itself leaves 88 of 308 pairs open, because names such as "Authorised Dealer Category-I banks" or "lead banks" may or may not include a type.
+
+**This is no blind test.** The rules and the score were locked at 21:37 IST, before they were run on these 40 circulars ([`LOCKED.md`](LOCKED.md)). But we wrote the names of the readers after we had seen the readers in the answer key and the scores of the other questions. No bank has checked yet which name includes which type.
+
+To repeat it: `python my_bank_score.py results/test.jsonl results/timeline.jsonl results/more-test.jsonl`, and for practice `python my_bank_score.py results/practice.jsonl results/more-practice.jsonl`
+
 ### About the lock
 
 - Version 1 was locked at 15:00 and, after a bug fix, again at 16:08. Both times it lets the same 9 through. The second lock accepts one more correct rule change.
@@ -448,8 +483,9 @@ python benchmark.py beat-the-giant
 ## Next steps
 
 1. **What Patram overlooks.** Ask again when it finds no replaced document, as we already do for the start date.
-2. **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
-3. **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
+2. **RBI is never the reader.** In RBI/2025-26/100 Patram named the Reserve Bank of India as the reader, and the checks accepted it. A rule that ignores RBI's own name would keep that circular in every list.
+3. **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
+4. **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
 
 ## Tests
 
@@ -464,9 +500,10 @@ python tests/every_change_on_archive.py beat-the-giant/data  # which rule change
 python tests/version_3_on_archive.py beat-the-giant/data     # where a new text begins and ends, on 305 of them
 python tests/line_ends_on_archive.py beat-the-giant/data     # the same with printed line ends, version 3 and version 3.1
 python tests/quoted_names_on_archive.py beat-the-giant/data  # what version 3.2 decides differently
+python tests/my_bank_on_archive.py beat-the-giant/data       # the names of readers in "What must my bank do?"
 ```
 
-The last six use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+The last seven use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
 
 ## Files
 
@@ -482,6 +519,9 @@ The last six use the circulars in [beat-the-giant](https://github.com/BiplawSing
 | `more_fields.py` | Version 4: the five more questions for Patram |
 | `undoc_check4.py` | Version 4: the rules for the five more answers |
 | `more_score.py`, `more-answer-key.csv` | Version 4: are the five more answers right? |
+| `my_bank.py` | What must my bank do? The rules: does a circular apply to a type of bank or company? |
+| `my_bank_list.py` | The list for one type, in order of its dates, and the calendar file |
+| `my_bank_score.py` | Is a circular ever left out of a list wrongly? |
 | `wording.py` | Version 3: Patram copies the pages with new texts, twice |
 | `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
 | `line_ends.py` | Version 3.1: puts the lines of a paragraph together again when Patram kept the printed line ends |

@@ -291,6 +291,28 @@ def test_version_4_fair():
     t = lambda s: tuple(sum(c[k] for c in total[s].values()) for k in ("alone_wrong", "wrong", "review"))
     assert len(docs) == 41 and (t("test"), t("new"), t("december")) == ((34, 1, 15), (18, 1, 9), (2, 0, 2)), (t("test"), t("new"), t("december"))
 
+def test_my_bank_rules():
+    """What must my bank do? (my_bank.py): a type is only left out when that is proven. "maybe" when a name may include it, or has a limit next to it."""
+    from my_bank import from_who, left_out, verdict
+    a = lambda v, s=ACCEPT: dict(value=v, status=s, quote="")
+    assert [from_who("Commercial Banks", k) for k in ("commercial", "small_finance", "urban_coop")] == ["yes", "maybe", "no"]
+    assert from_who("All Scheduled Commercial Banks (excluding Regional Rural Banks)", "regional_rural") == "no" and from_who("All Commercial Banks other than RRBs in the north east", "regional_rural") == "maybe"
+    assert from_who("NBFCs in the Upper Layer", "nbfc") == "maybe" and from_who("Primary (Urban) Co-operative Banks", "urban_coop") == "yes" and from_who("All Banks", "rural_coop") == "yes" and from_who("the public", "nbfc") == "maybe"
+    assert left_out("Small Finance Banks; Payment Banks; Local Area Banks") == dict(small_finance="all", payments="all", local_area="all") and left_out("Government owned NBFCs")["nbfc"] == "part"
+    rulebook = a("Reserve Bank of India (Commercial Banks – Credit Risk Management) Directions, 2025")
+    assert verdict(a("Commercial Banks"), None, "small_finance", rulebook)[0] == "no" and verdict(a("Commercial Banks"), None, "small_finance", a("Fake Indian Currency Notes"))[0] == "maybe"
+    assert verdict(a("Commercial Banks; Small Finance Banks with assets above 500 crore"), None, "small_finance", rulebook)[0] == "maybe"             # named with a limit: never left out
+    assert verdict(a("Urban Co-operative Banks", REVIEW), None, "nbfc")[0] == "maybe" and verdict(a("Commercial Banks"), a("Small Finance Banks", REVIEW), "small_finance")[0] == "maybe"   # nothing is left out because of an answer in review
+    assert verdict(a("Commercial Banks"), a("Small Finance Banks"), "small_finance")[:2] == ("no", "Small finance banks do not have to follow it")
+
+def test_my_bank_score():
+    """What must my bank do? on every saved test, as in README.md: pairs of circular and type, wrongly left out by Patram alone and with Undoc, and shown although not for them."""
+    from my_bank_score import score
+    practice, _ = score([ROOT / "results/practice.jsonl", ROOT / "results/more-practice.jsonl"]); total, dropped = score([ROOT / "results/test.jsonl", ROOT / "results/timeline.jsonl", ROOT / "results/more-test.jsonl"])
+    got = lambda t: (t["pairs"], t["alone left out wrongly"], t["undoc left out wrongly"], t["alone shown, not for them"], t["undoc shown, not for them"])
+    assert (got(practice["practice"]), got(total["test"]), got(total["timeline"])) == ((99, 0, 0, 0, 0), (308, 4, 4, 11, 14), (132, 1, 0, 6, 10))
+    assert {n for who, _, n, *rest in dropped if who == "undoc"} == {"RBI/2025-26/100"}               # Patram said that the Reserve Bank of India must follow it, and the checks of version 2 accepted that
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores

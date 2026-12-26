@@ -198,3 +198,23 @@ Two choices in the key: in RBI/DoS/2026-27/468, two ways to write who is exempt 
 | undoc_check4.py | 05d2b53db22b73dc23685f06c1c9d0c23faa457ff2807e39217c962188b4e13e |
 | more_score.py | 43bfbaa8fde7187b6914b81df9f84a3954e86004148d329492936f9154ad4eca |
 | more-answer-key.csv | 0472ac357bb14f6b54acf351175fdc1bdad5f1451722fa74ee3fe648e655cd3b |
+
+## What must my bank do?
+
+Locked at: 26 Dec 2026, 21:37 IST, before the score was run on the 28 test circulars and the 12 new ones.
+
+A bank picks its type, and Undoc lists the circulars that apply to it. `my_bank.py` holds the rules: from Undoc's answers to "who must follow it", "who does not have to follow it" and the title, they decide for 11 types of bank or company whether a circular applies (yes), may apply (maybe) or does not apply (no). A circular is only left out when an answer that Undoc accepted proves it. `my_bank_score.py` makes the same list from the answer key and from Patram's own answers, and counts every circular that a list leaves out although the key's list shows it. Patram reads nothing new for this.
+
+This is the order in which it was made:
+
+1. We wrote the names of the readers from the labels of the 459 other circulars of beat-the-giant, and tried them on the 9 practice circulars.
+2. With the 459 we added one rule: a title such as "Reserve Bank of India (Commercial Banks – ...) Directions" is a rulebook for one type. 76 of the 459 are rulebooks for commercial banks, all 76 are labelled as meant for commercial banks only, and 61 of them have a twin for small finance banks. So for the other types such a circular does not apply.
+3. With the practice circulars we added another: in "who does not have to follow it", a type only counts as left out when its name stands alone. Patram once answered "Government owned NBFCs", which is only some NBFCs.
+4. Then we locked both files.
+
+This is **no blind test**. When we wrote the names of the readers, we had already seen the list of readers in the answer key of the test circulars, and the scores of the other questions. The score shows something else: whether a wrong answer from Patram can drop a circular from a bank's list without a warning.
+
+| File | SHA-256 |
+|---|---|
+| my_bank.py | 66a2b95e7486874b0ecf4685d94771b61cfafb6c06ff0ae7c6de405c77410c9b |
+| my_bank_score.py | f4840e72449fba7b9774449166eee35fa6937b3498aeefb0262b2ecebd653595 |
