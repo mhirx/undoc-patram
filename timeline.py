@@ -87,9 +87,9 @@ def spot_name(where):
 
 def changed_words(old, new):
     """The new text in pieces, with the words that were taken out and put in: [["same", "a risk weight of"], ["old", "100"], ["new", "125"]]."""
-    a, b, out = old.split(), new.split(), []; key = lambda w: (flat(w) or w, *numbers(w))
+    a, b, out = old.split(), re.findall(r"\S+\s*", new), []; key = lambda w: (flat(w) or w.strip(), *numbers(w)); joined = lambda words: "".join(words).rstrip(" ")          # the new text keeps its lines
     for kind, i, k, j, l in difflib.SequenceMatcher(None, [key(w) for w in a], [key(w) for w in b], autojunk=False).get_opcodes():
-        out += [["same", " ".join(b[j:l])]] if kind == "equal" else [[n, " ".join(w)] for n, w in (("old", a[i:k]), ("new", b[j:l])) if w]
+        out += [["same", joined(b[j:l])]] if kind == "equal" else [[n, w] for n, w in (("old", " ".join(a[i:k])), ("new", joined(b[j:l]))) if w]
     return out
 def part(w): return pieces(dict(where=w["where"], quote=w["order"]))                       # "note (b)" or "Table 16" in a paragraph, empty for all of it
 def with_older(e, spot, wording, items):

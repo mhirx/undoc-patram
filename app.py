@@ -20,9 +20,9 @@ from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
 from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
-from timeline import timelines
-from undoc_check import FIELDS, REVIEW
-from undoc_check3 import add_wording
+from timeline import changed_words, timelines
+from undoc_check import ACCEPT, FIELDS, REVIEW
+from undoc_check3 import add_wording, same
 from wording import orders_of, read_wording
 from wording_score import Wordings, count
 
@@ -156,6 +156,8 @@ class Desk:
         For the 28 test circulars also those of version 1: that was the fair test, because version 2 was written after it."""
         r = add_wording(look_up(self.judge(name, raw), raw), raw, copied); key = self.judge.key_for(name, r["number"])
         if copied and key: r, missing = self.right_words(key, r); r["wording_score"] = dict(count(r, missing))
+        for w in (w for c in r["changes"] for w in c["wordings"]):                     # what Patram left out or added when it was asked for the new text itself
+            if w["status"] == ACCEPT and w["alone"] and not same(w["alone"], w["text"]): w["against"] = changed_words(w["alone"], w["text"])
         return dict(result=r, first=self.first(name, raw) if r["group"] == "test" else None)
     def path_of(self, d):
         """The PDF of a circular. A bad copy has the same PDF as the clean one."""
