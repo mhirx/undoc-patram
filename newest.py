@@ -14,15 +14,19 @@ from undoc_check import ACCEPT, REVIEW
 from undoc_check3 import add_wording
 
 locked = evaluate.table
-def with_the_newest_key(make):
-    """The locked judge or scorer, with the key of the two newest circulars in place of the locked key."""
-    evaluate.table = wording_score.table = lambda name: locked(name.replace("rbi-", "newest-"))
+def newest(name): return locked(name.replace("rbi-", "newest-"))
+def with_key(table, make):
+    """The locked judge or scorer, made with another key."""
+    evaluate.table = wording_score.table = table
     try: return make()
     finally: evaluate.table = wording_score.table = locked
+def with_both_keys(make):
+    """For the page: the locked key, and the two newest circulars next to the other new circulars on the capital rule."""
+    return with_key(lambda name: locked(name) + [dict(r, set="timeline") for r in newest(name)], make)
 
 def results(paths):
     """The two circulars as Undoc sees them, and the totals: answers, rule changes and new texts."""
-    judge, key, raw, words = with_the_newest_key(evaluate.Judge), with_the_newest_key(wording_score.Wordings), defaultdict(list), defaultdict(list)
+    judge, key, raw, words = with_key(newest, evaluate.Judge), with_key(newest, wording_score.Wordings), defaultdict(list), defaultdict(list)
     for path in paths:
         with open(path, encoding="utf-8") as f: groups = evaluate.read_raw(f)
         for (name, variant), a in groups.items():

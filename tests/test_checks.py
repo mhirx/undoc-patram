@@ -169,6 +169,15 @@ def test_new_texts_of_practice():
     lines = out.getvalue().splitlines(); numbers = {l[:15].strip(): [int(n) for n in re.findall(r"\b\d+\b", l)] for l in lines if l.startswith("Patram")}
     assert lines[0] == "Exact new wording: 13 places in 6 circulars" and numbers == {"Patram alone": [9, 4, 0], "Patram + Undoc": [11, 0, 2, 0]}, numbers
 
+def test_newest():
+    """The two newest circulars have their own key. In RBI/2026-27/286, three places are deleted, and Undoc accepted only the first of them. This mistake has to stay in the score."""
+    from newest import results, with_both_keys
+    docs, _ = results([ROOT / "results/timeline.jsonl"]); d = next(d for d in docs if d["number"] == "RBI/2026-27/286"); n = d["change_score"]
+    assert (n["alone_right"], n["alone_wrong"], n["right"], n["wrong"], n["review"]) == (1, 2, 2, 1, 0) and [c["where"] for c in d["changes"] if not c["ok"]] == ["Paragraph 213(2)(iv)(c)"], n
+    assert [(x["field"], x["status"]) for x in d["fields"] if not x["ok"]] == [("applies_to", REVIEW)]
+    both, locked = with_both_keys(Judge), Judge()                    # the page knows both keys, and the locked key stays as it was
+    assert both.key_for("RBI/2026-27/286")["set"] == "timeline" and len(both.by_number) == len(locked.by_number) + 2 and not locked.key_for("RBI/2026-27/286")
+
 def test_words_of_a_day():
     """A circular that changes two parts of one paragraph: both count. An older wording of the same part is shown with its differences."""
     from timeline import paragraphs

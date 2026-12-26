@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
+from newest import with_both_keys
 from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import changed_words, timelines
@@ -52,9 +53,9 @@ class Desk:
     def __init__(self, folder, copy=True):
         self.copy = copy
         self.folder = Path(folder); (self.folder / "pdf").mkdir(parents=True, exist_ok=True); self.raw_file, self.word_file, self.review_file, self.link_file = (self.folder / n for n in ("raw_answers.jsonl", "wording.jsonl", "reviews.jsonl", "link.txt"))
-        self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = Judge(), first_judge(), threading.RLock(), {}, {}, 0, {}
+        self.judge, self.first, self.lock, self.docs, self.raw, self.rev, self.said = with_both_keys(Judge), first_judge(), threading.RLock(), {}, {}, 0, {}
         self.ask, self.far, self.patram, self.note, self.step, self.pace, self.boot = None, None, "absent", "", "", [], secrets.token_hex(4)
-        self.words, self.gave_up, self.copying, self.right_words = {}, set(), None, Wordings()        # version 3: Patram's copies of the new wordings
+        self.words, self.gave_up, self.copying, self.right_words = {}, set(), None, with_both_keys(Wordings)        # version 3: Patram's copies of the new wordings
         if self.word_file.exists(): self.open_wordings(self.word_file.read_text(encoding="utf-8").splitlines())
         if self.raw_file.exists(): self.open_results(self.raw_file.read_text(encoding="utf-8").splitlines())
         if self.review_file.exists():

@@ -352,6 +352,7 @@ The last three use the circulars in [beat-the-giant](https://github.com/BiplawSi
 | `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
 | `evaluate.py` | Judges and scores saved answers |
 | `wording_score.py` | Is the new text the same as on RBI's website, letter by letter? |
+| `newest.py`, `newest-*.csv` | The two newest circulars on the capital rule, scored with their own answer key |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
 | `timeline.py` | Which version of a rule applies on a given day |
@@ -363,11 +364,11 @@ The last three use the circulars in [beat-the-giant](https://github.com/BiplawSi
 | `kaggle/` | The two notebooks. After changing a file, `python kaggle/pack.py` puts it into them |
 | `tests/` | Tests that need no GPU |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
-| `docs/` | The picture at the top of this file |
+| `docs/` | The write-up (2 pages), and the picture at the top of this file |
 
 ## Data and credits
 
-- RBI circulars are public documents from [rbi.org.in](https://www.rbi.org.in). They are not included here. The links are in `rbi-circulars-answer-key.csv`.
+- RBI circulars are public documents from [rbi.org.in](https://www.rbi.org.in). They are not included here. The links are in `rbi-circulars-answer-key.csv` and `newest-circulars-answer-key.csv`.
 - `archive.csv` (numbers and dates of 459 circulars) comes from the `biplaw/rbi-amendment-extraction` dataset. Its labels are CC BY 4.0. The answer keys were made for this project from the text of the same circulars.
 - `benchmark.py` uses the labels (CC BY 4.0) and the scorer (MIT) of [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). They are not copied here.
 - Patram 1.5 7B is by BharatGen (Apache 2.0).
