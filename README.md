@@ -4,6 +4,8 @@
 
 On 28 RBI circulars kept aside for the test, Patram alone gave **40** wrong answers without any warning. With Undoc, **9** got through. The goal was 0. [All 9 are listed below](#the-9-that-got-through), and the checks were locked before the test.
 
+We learned from these 9, locked version 2 of the checks, and tested it on 10 new circulars. Patram alone gave **13** wrong answers without any warning. With Undoc, **1** got through.
+
 ![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
 
 *RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.*
@@ -107,6 +109,19 @@ Every finished circular is saved on your computer, in `undoc-session/`. If Kaggl
 
 ## Results
 
+A silent error is a wrong answer or a wrong rule change that nobody is warned about. Every set of checks was locked before Patram's answers were seen.
+
+| Test | How much | Silent errors, Patram alone | Silent errors, Patram + Undoc | Checks |
+|---|---|---|---|---|
+| **The first test** | 28 circulars | 40 | **9** | version 1 |
+| The same as a phone photo | 28 circulars | 46 | 12 | version 1 |
+| The same as an old fax | 28 circulars | 42 | 10 | version 1 |
+| The same with an office stamp | 28 circulars | 45 | 11 | version 1 |
+| Public benchmark beat-the-giant | 28 circulars | 33 | 8 | version 1 |
+| **New circulars on the capital rule** | 10 circulars | 13 | **1** | version 2 |
+
+### The first test
+
 **Test: 28 other circulars, 219 answers.** The checks were locked before the test (see `LOCKED.md`). This is the first result, with version 1 of the checks. It stays here as it was. "Patram alone" means [Patram's first answer](#what-patram-alone-means).
 
 | | Patram alone | Patram + Undoc |
@@ -169,9 +184,42 @@ After this result we looked for the same kinds of mistakes in 459 other RBI circ
 
 This shows which mistakes are caught now, not how often Patram makes them.
 
-On the 28 test circulars, version 2 lets 3 through instead of 9, and 88.1% of the answers need no person. All 3 are right answers that are written differently from the answer key. **But this is not a fair test:** the 28 told us where to look. Version 2 is locked too, and its fair test is still to come: 12 circulars that Patram has not read yet.
+On the 28 test circulars, version 2 lets 3 through instead of 9, and 88.1% of the answers need no person. All 3 are right answers that are written differently from the answer key. **But this is not a fair test:** the 28 told us where to look. The fair test comes next.
 
 To repeat it: `python evaluate.py results/test.jsonl`
+
+### The fair test of version 2: 10 new circulars
+
+RBI changed the capital rule for commercial banks 13 times in 2026. One of these circulars is among the 28 above. Patram read the others only after version 2 was locked.
+
+The locked answer key does not have RBI/2026-27/286 (the Twelfth Amendment, 7 October), because it is newer. We wrote its correct answers on 26 December, after Patram had read it (`newest-*.csv`).
+
+| | Answers: Patram alone | Answers: Patram + Undoc | Rule changes: Patram alone | Rule changes: Patram + Undoc |
+|---|---|---|---|---|
+| 9 circulars in the locked key: 72 answers, 18 rule changes | 65 right, 7 wrong | 66 right, 0 wrong, 6 to a person | 17 right, 3 wrong | 16 right, 0 wrong, 1 to a person |
+| RBI/2026-27/286, newer than the locked key: 8 answers, 3 rule changes | 7 right, 1 wrong | 7 right, 0 wrong, 1 to a person | 1 right, 2 wrong | 2 right, 1 wrong, 0 to a person |
+
+"Wrong" means wrong without a warning. Of the 80 answers, 91% needed no person, and all of those were right.
+
+**The one that got through:** RBI/2026-27/286 says "Paragraph 213 (2) (iv) (c), (d), and (e) shall be deleted". Patram copied this sentence correctly. Undoc took only the first of the three places from it, showed "213(2)(iv)(c) deleted", and accepted it. This is Undoc's own mistake. The page shows the full sentence next to it, but nothing warns the reader. We did not change the check after we saw this.
+
+Two limits. These circulars all change the same rule, so they are more alike than the 28. And Patram did not list one change (note (b) in paragraph 85(2), in RBI/2025-26/238). Undoc cannot warn about something that Patram does not list.
+
+To repeat it: `python evaluate.py results/timeline.jsonl` and `python newest.py results/timeline.jsonl`
+
+### The timeline with Patram's own answers
+
+For each of the 448 days from 9 January 2026 to 1 April 2027 we compare the timeline of the capital rule with the one made from the answer key. A day is right when every circular stands where it belongs: in force, starting later, or replaced.
+
+| 448 days | Right | Wrong, no warning | A person must look first |
+|---|---|---|---|
+| Patram alone | 35 | 413 | 0 |
+| Patram + Undoc | 35 | 0 | 413 |
+| After a person has settled 8 answers | 129 | 0 | 319 |
+
+So Undoc never shows a wrong day as right, but on most days it first needs a person. 8 answers in 6 circulars are enough. In this table the person's answers come from the answer key.
+
+To repeat it: `python timeline_score.py results/timeline.jsonl results/test.jsonl`
 
 ### Version 3: the new text, word for word
 
@@ -237,7 +285,7 @@ To repeat it: `python evaluate_v1.py results/test.jsonl results/stress.jsonl`
 
 [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant) by Biplaw Singh asks the same kind of questions about RBI circulars. Its answers were written by someone else, and we use its own rules to decide what is right.
 
-**We can only use a part of it.** It has 101 test documents. 71 of them helped us to write the checks (9 practice circulars, and 62 of the 459 others), so scoring those would not be fair. 2 are in our timeline set, which Patram has not read yet. That leaves 28, the same 28 test circulars as above. The checks are version 1, locked before any answer about them was seen. For each circular we compare 4 answers: who must follow it, what it changes, what it replaces, and when it starts.
+**We can only use a part of it.** It has 101 test documents. 71 of them helped us to write the checks (9 practice circulars, and 62 of the 459 others), so scoring those would not be fair. 2 are in our timeline set, which Patram had not read at that time. That leaves 28, the same 28 test circulars as above. The checks are version 1, locked before any answer about them was seen. For each circular we compare 4 answers: who must follow it, what it changes, what it replaces, and when it starts.
 
 | 28 circulars, 112 answers | Right | Wrong, no warning | Sent to a person |
 |---|---|---|---|

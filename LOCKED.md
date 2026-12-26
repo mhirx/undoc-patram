@@ -60,7 +60,15 @@ What changed:
 
 `python tests/version_2_on_archive.py beat-the-giant/data` shows the effect on the 459 circulars.
 
-The fair test of version 2 is still to come: 12 circulars that changed the capital rule for commercial banks in 2026. Patram has not read them yet. The answer key for 10 of them was made before version 2, but its rule changes were not looked at while version 2 was written.
+The fair test of version 2: 12 circulars that changed the capital rule for commercial banks in 2026. Patram had not read them when version 2 was locked. It read them on 26 December. The answer key for 10 of them was made before version 2, but its rule changes were not looked at while version 2 was written.
+
+The other two, RBI/2026-27/286 and RBI/2026-27/297, are newer than that key. Their correct answers are in 3 extra files, locked at 26 Dec 2026, 12:15 IST. Patram had already read 286 by then. It had not read 297. No check was changed after that.
+
+| File | SHA-256 |
+|---|---|
+| newest-circulars-answer-key.csv | 1ba90b08eddfa1225db55d995ce2fdf4f6d97185bd210d212dc387f5aaaabf80 |
+| newest-changes-answer-key.csv | 9de6c13e3657f24485c6d262bbe5036cbc04ed4fb1ff8b2b96dc3705e6f9aa98 |
+| newest-wording-answer-key.csv | 334f8ba7029a4f53ce880810496860fc5ede9ca19cacd55541cb779d5120d19d |
 
 ## Version 3: the exact wording of a changed rule
 
