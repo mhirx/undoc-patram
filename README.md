@@ -402,6 +402,22 @@ python benchmark.py beat-the-giant
 | Wrong, no warning | 8 | 0 |
 | Sent to review | 0 | 3 |
 
+## Next steps
+
+1. **More parameters.** Undoc asks for eight things today. We want to add five more, because plain rules can check them. They are not built yet:
+
+   | Parameter | How Undoc could check it |
+   |---|---|
+   | Deadline to act or to report | A sentence with that date |
+   | Who does not have to follow it | A sentence that says so |
+   | The Act and section behind it | A fixed list of Acts |
+   | Department | It must fit the letters in the reference number, such as DOR or DPSS |
+   | Old and new limit, such as 100% and 75% | The same numbers in both copies of the page |
+
+2. **What Patram overlooks.** Ask again when it finds no replaced document, as we already do for the start date.
+3. **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
+4. **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
+
 ## Tests
 
 ```
