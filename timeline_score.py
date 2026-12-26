@@ -55,6 +55,7 @@ def score(circulars, truth, warns=True):
     return days, off
 
 if __name__ == "__main__":
+    if not sys.argv[1:]: sys.exit(__doc__)
     judge = Judge(); groups = read_raw([l for p in sys.argv[1:] for l in open(p, encoding="utf-8")]); keys = {r["rbi_number"]: r for r in table("rbi-circulars-answer-key.csv") if core(r["amends"]) == core(RULE)}
     read = {}
     for (name, variant), raw in groups.items():
