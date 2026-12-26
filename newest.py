@@ -9,7 +9,7 @@ The checks and the scoring are the locked ones. One new text has no key: Annex I
 import sys
 from collections import Counter, defaultdict
 import evaluate, wording_score
-from line_ends import add_wording
+from quoted_names import add_wording
 from review import look_up
 from undoc_check import ACCEPT, REVIEW
 

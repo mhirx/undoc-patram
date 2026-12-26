@@ -7,6 +7,7 @@ processor = model = None
 
 def load(token):
     global processor, model
+    if model is not None: print("Patram is already loaded."); return          # so the last step of the notebook can run again after a new link
     from transformers import AutoModelForImageTextToText, AutoProcessor
     os.environ["HF_TOKEN"] = token  # needed: without this, Patram's image reader is silently skipped
     start = time.time()

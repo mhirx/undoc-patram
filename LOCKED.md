@@ -121,3 +121,21 @@ The 17 told us where to look, so **they are not a fair test of version 3.1**. No
 | line_ends.py | 3e084b6149782a99d661fc0243afe7505e0b9f1e6ec73a35aaf2468a8092fa4c |
 
 `wording.py`, `undoc_check3.py` and `wording_score.py` are the same as before.
+
+### Version 3.2: names in quotes
+
+Locked at: 26 Dec 2026, 14:23 IST.
+
+Why there is a version 3.2: in its fair test, version 3.1 let 3 of 18 new texts through wrong. All 3 have the same cause. RBI puts the name of a chapter in quotes: "modify paragraph 84(6) in 'Chapter IV - Risk weighted assets (RWAs)' of the Directions as under:". Our rules took that name for the new text. This is a mistake of our rules, not of Patram.
+
+Then we read all 145 orders in the 305 other amendments where the rules find the new text inside the order. 15 of them were wrong, and version 3 and version 3.1 accept them: 13 names in quotes, and 2 orders whose new text stands somewhere else ("the revised Annex III"). We had not seen this before, so our count for version 3.1 above, "none", was only right for the mistakes with line ends. We wrote `quoted_names.py` from those 15. With it, 11 of them are right and 4 go to a person. The other 900 stay as they were.
+
+`python tests/quoted_names_on_archive.py beat-the-giant/data` shows all 15. On the 13 practice texts nothing changes: 11 right, 0 wrong, 2 to a person.
+
+The 18 told us where to look, so **they are not a fair test of version 3.2**. No sentence from them was used to write a rule or a test. The fair test is the 12 new texts in the last two circulars, RBI/2026-27/204 and RBI/2026-27/297. When version 3.2 was locked, Patram had not read a page of them.
+
+| File | SHA-256 |
+|---|---|
+| quoted_names.py | b29ee1684db3aed8e5228daa9dbd967dd55e6b3de59f77ebe17b6870307a2ae5 |
+
+`wording.py`, `undoc_check3.py`, `wording_score.py` and `line_ends.py` are the same as before.

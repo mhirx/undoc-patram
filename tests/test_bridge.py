@@ -28,6 +28,15 @@ def test_only_the_right_link():
 def test_loading_then_ready():
     assert far.hello() == ("loading", ""); reader.ask, reader.patram = ask, "ready"; assert far.hello() == ("ready", "")
 
+def test_loading_for_a_long_time():
+    """The page counts the minutes since the link was pasted, so it can say when Patram should have been ready."""
+    import app, os, time
+    desk = app.Desk(tempfile.mkdtemp(prefix="undoc-slow-")); reader.patram, before = "loading", reader.patram
+    try:
+        assert desk.connect(LINK) == "" and desk.state(0, "")["loading"] == 0; old = time.time() - 23 * 60 - 5; os.utime(desk.link_file, (old, old)); assert desk.state(0, "")["loading"] == 23
+        reader.patram = "ready"; assert desk.connect(LINK) == "" and desk.state(0, "")["loading"] == 0
+    finally: reader.patram = before; desk.far.replaced = True
+
 def test_same_answers_as_without_the_link():
     plain = lambda raw: [{k: v for k, v in a.items() if k != "seconds"} for a in raw]
     for path, variant in ((PDFS[1], "clean"), (PDFS[2], "photo")): assert plain(far.read(path, path.stem.lower(), variant, lambda m: None)) == plain(read_pdf(path, path.stem.lower(), variant, standin.ask, lambda m: None))

@@ -172,6 +172,22 @@ def test_line_ends():
     assert "next order" in doubt("(7) Paragraph 4 shall be replaced as under:", "4. One\n(8) In Chapter IV, the section C.") and not doubt("(7) Paragraph 4 shall be replaced as under:", "4. One\n(8) A bank shall pay.")
     assert "begins in the order" in doubt("In paragraph 20, the following shall be inserted “7. A deposit is exempt.", "The exemption ends on June 30.") and not doubt("In paragraph 20, the following shall be inserted: “7. A deposit is exempt.", "7. A deposit is exempt.\nThe exemption ends.")
 
+def test_quoted_names():
+    """Version 3.2: the name of a chapter in quotes is not the new text. The sentences are made up."""
+    from quoted_names import missing_page, plain, repaired, unclear
+    from undoc_check3 import copies, cut
+    text = lambda order, *after: cut([(1, plain(order))] + [(1, l) for l in after], 0)["text"]; start = "5. These Amendment Directions shall come into force from April 1, 2027."
+    named = ["4. The Amendment Directions modify paragraph 31(2) in ‘Chapter II - Loans to staff’ of the Directions as under:", "4. The Amendment Directions modify paragraph 31(2) of 'Chapter-II 'Loans to staff' of the Directions as under:",
+             "(1) In Chapter II ‘Loans to staff’, a new clause (d) shall be inserted under paragraph 31(2) on ‘Limits’, as given below:", "(1) In paragraph 31, under the section ‘Remarks’, after clause (c), a new clause (d) shall be inserted.",
+             "(1) The following paragraph shall be inserted under the sub-section “B.2 Loans to staff”, namely:", "4. The Amendment Directions modify paragraph 31 titled ‘Loans to staff’ as under:"]
+    for order in named: assert text(order, "(d) A branch shall report every loan.", start) == "(d) A branch shall report every loan." and unclear(plain(order)) == "", order
+    inside = {"(2) In paragraph 7, the word “weekly” shall be substituted with “daily”.": "daily", "(2) A new item “Gold loans” shall be inserted in Table 4.": "Gold loans", "(2) In paragraph 9, the sub-paragraph “4. A branch shall report daily.” shall be inserted.": "4. A branch shall report daily",
+              "(2) In paragraph 9, the following shall be inserted “4. A branch shall report daily.”": "4. A branch shall report daily", "(2) In Chapter II on ‘Loans to staff’, the heading of paragraph 7 shall stand modified as ‘Limits’.": "Limits", "(2) In the table under paragraph 8, the limit shall stand amended to 30 per cent.": "30 per cent"}
+    for order, new in inside.items(): assert text(order, start) == new and unclear(plain(order)) == "", order
+    for order in ("(3) Annex V of the Directions shall be substituted with the new Annex V of this circular.", "(3) Paragraph 8 shall be modified to insert items 8(4) to 8(6).", "(3) The words “weekly” in paragraph 8 shall be replaced by “daily”:"): assert unclear(plain(order)), order
+    page = lambda n, words: [dict(prompt="page", reading=r, page=n, pages=2, answer=words) for r in (1, 2)]; o = dict(where="paragraph 31(2)", action="replaced", quote=named[0], begins=[], proven=True, pages=[1]); one = page(1, named[0] + "\nA branch shall report every loan and")
+    assert missing_page([o], one) == 2 and missing_page([o], one + page(2, "each change of it.\n" + start)) is None and "every loan and each change" in " ".join(l for _, l in copies(repaired(one + page(2, "each change of it.\n" + start)))[0][1])
+
 def test_wording_score():
     """Every letter and number counts. Only a list mark that RBI's website drops is forgiven."""
     from wording_score import right
@@ -198,11 +214,15 @@ def test_newest():
     both, locked = with_both_keys(Judge), Judge()                    # the page knows both keys, and the locked key stays as it was
     assert both.key_for("RBI/2026-27/286")["set"] == "timeline" and len(both.by_number) == len(locked.by_number) + 2 and not locked.key_for("RBI/2026-27/286")
 
-def test_new_texts_of_the_test():
-    """The first result of version 3 on the 17 texts of the test circulars, with its 3 mistakes, and the same copies with version 3.1. As in README.md."""
+def test_new_texts():
+    """Every version of the rules on every set of new texts, with the mistakes of the fair tests. As in README.md."""
     import subprocess
-    run = lambda script: [[int(n) for n in re.findall(r"\d+", l[14:])] for l in subprocess.run([sys.executable, "-X", "utf8", str(ROOT / script), str(ROOT / "results/test.jsonl"), str(ROOT / "results/wording-test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()[3:5]]
-    assert run("wording_score.py") == [[11, 6, 0], [13, 3, 1, 0]] and run("wording_score_31.py") == [[11, 6, 0], [17, 0, 0, 0]]
+    from new_texts import scores
+    got = {title: [(n["right"], n["wrong"], n["review"]) for n in total.values()] for title, _, total, _ in scores()}; alone = {title: (n["alone_right"], n["alone_wrong"]) for title, _, total, _ in scores() for n in [total["version 3"]]}
+    assert got["Practice circulars"] == [(11, 0, 2)] * 3 and got["Test circulars"] == [(13, 3, 1), (17, 0, 0), (17, 0, 0)] and got["New circulars, the first 10"] == [(13, 5, 0), (15, 3, 0), (17, 0, 1)], got
+    assert alone["Test circulars"] == (11, 6) and alone["New circulars, the first 10"] == (11, 7), alone
+    out = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "wording_score.py"), str(ROOT / "results/test.jsonl"), str(ROOT / "results/wording-test.jsonl")], capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
+    assert [[int(n) for n in re.findall(r"\d+", l[14:])] for l in out[3:5]] == [[11, 6, 0], [13, 3, 1, 0]]                   # the locked scorer of version 3 says the same
 
 def test_words_of_a_day():
     """A circular that changes two parts of one paragraph: both count. An older wording of the same part is shown with its differences."""

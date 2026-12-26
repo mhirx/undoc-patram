@@ -18,8 +18,8 @@ from starlette.concurrency import run_in_threadpool
 from bridge import Far, LinkLost, keep_running, load_patram, read_pdf, run
 from damage import DAMAGE
 from evaluate import CONDITIONS, HERE, Judge, evaluation, read_raw, stem
-from line_ends import add_wording, missing_page, read_on
 from newest import with_both_keys
+from quoted_names import add_wording, missing_page, read_on
 from read_circular import PDF, page_count, pdf_pages
 from review import look_up, merge, name_of, settled, shown, tally, tidy
 from timeline import changed_words, timelines
@@ -87,6 +87,9 @@ class Desk:
             except (ValueError, LinkLost) as e: patram, note, missed = "lost", str(e), missed + 1
             if self.far is far and (missed == 0 or missed > 3): self.patram, self.note = patram, note
             time.sleep(4)
+    def loading(self):
+        """For how many minutes has Patram been loading? Counted from the moment the link was pasted, also after a restart of this page."""
+        return int(time.time() - self.link_file.stat().st_mtime) // 60 if self.far and self.patram == "loading" and self.link_file.exists() else 0
 
     # ---------- adding files ----------
     def _touch(self, d): self.rev += 1; d["rev"] = self.rev
@@ -255,7 +258,7 @@ class Desk:
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
             merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
             show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
-            return dict(boot=self.boot, rev=self.rev, patram=self.patram, far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
+            return dict(boot=self.boot, rev=self.rev, patram=self.patram, loading=self.loading(), far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(d["result"], variant=d["variant"]) for d in done]),
                         reviews=tally(merged.values()), first=evaluation([dict(d["first"], variant=d["variant"]) for d in done if d.get("first")]), pictures=True)
