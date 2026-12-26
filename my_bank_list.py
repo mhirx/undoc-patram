@@ -41,6 +41,7 @@ def listing(results, kind, day):
     later = lambda r: r["issued"] or ""
     groups["coming"].sort(key=lambda r: (r["next"], r["number"]))
     for g in ("limits", "in_force", "maybe", "no"): groups[g].sort(key=later, reverse=True)
+    groups["no"].sort(key=lambda r: not r["proof"])                                            # first the ones that a quoted sentence leaves out, such as an exemption
     return dict(kind=kind, label=KINDS[kind], plural=PLURAL[kind], day=day, kinds=list(KINDS.items()), groups=groups, counts={g: len(v) for g, v in groups.items()},
                 circulars=len(seen), unasked=len(seen) - asked, events=len(events(groups, day)))
 

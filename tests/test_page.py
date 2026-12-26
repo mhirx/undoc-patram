@@ -63,7 +63,7 @@ def test_what_must_my_bank_do():
     other = app.Desk(folder / "bank-session"); add(other, "test", "timeline"); other.add("more.jsonl", (ROOT / "results/more-test.jsonl").read_bytes())
     small = other.my_bank("small_finance", "2026-12-26"); row = next(r for r in small["groups"]["no"] if r["number"] == "RBI/DOR/2025-26/380")
     assert small["circulars"] == 40 and small["unasked"] == 0 and small["counts"] == dict(coming=0, limits=0, in_force=4, maybe=11, no=25) and small["events"] == 0
-    assert row["why"] == "Small finance banks do not have to follow it" and "(other than Small Finance Banks, Payment Banks, and Local Area Banks)" in row["proof"] and row["page"] == 2
+    assert row["why"] == "Small finance banks do not have to follow it" and "(other than Small Finance Banks, Payment Banks, and Local Area Banks)" in row["proof"] and row["page"] == 2 and small["groups"]["no"][0] is row
     big = other.my_bank("commercial", "2026-12-26"); assert [r["next"] for r in big["groups"]["coming"]] == ["2027-04-01"] * 4 and big["events"] == 6
     ics = app.calendar(big, "20261226T160000Z"); lines = ics.split("\r\n")
     assert lines[0] == "BEGIN:VCALENDAR" and ics.count("BEGIN:VEVENT") == 6 and "DTSTART;VALUE=DATE:20270401" in lines and all(len(l.encode()) <= 75 for l in lines)
