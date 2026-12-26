@@ -119,6 +119,7 @@ A silent error is a wrong answer or a wrong rule change that nobody is warned ab
 | The same with an office stamp | 28 circulars | 45 | 11 | version 1 |
 | Public benchmark beat-the-giant | 28 circulars | 33 | 8 | version 1 |
 | **New circulars on the capital rule** | 10 circulars | 13 | **1** | version 2 |
+| New texts, word for word, in the test circulars | 17 texts | 6 | 3 | version 3 |
 
 ### The first test
 
@@ -230,20 +231,25 @@ Version 2 tells a bank *which* paragraph changed. Version 3 also shows the new t
 | New texts | | Right | Wrong, no warning | Sent to a person |
 |---|---|---|---|---|
 | Practice: 13 texts | Patram alone | 9 | 4 | 0 |
-| | **Patram + Undoc** | **11** | **0** | **2** |
+| | **Patram + Undoc, version 3** | **11** | **0** | **2** |
+| Test: 17 texts in the test circulars | Patram alone | 11 | 6 | 0 |
+| | **Patram + Undoc, version 3** | **13** | **3** | **1** |
 
-The rules were built with these 13. The test is still to come: 17 texts in the test circulars and 21 in the circulars on the capital rule.
+The rules were built with the 13 practice texts and the text of 305 other amendments, and locked before Patram copied the others.
 
-**Our first way failed.** On the practice circulars we first asked Patram for the new text itself, twice, and accepted it when both answers were the same. 6 of the 13 texts were wrong and got through. Patram copies almost every letter right, but it often stops too early or leaves out the number of the paragraph, and it does so both times. So now Patram only copies, and the rules decide where a text begins and ends.
+**The 3 that got through** are all on one page of RBI/DOR/2025-26/119. There Patram also copied the printed line ends, so the order stood on two lines: "... shall be substituted by the" and "following, namely:". Our rules read only the first line and took the word "the" for the new text. This is our own mistake. Patram's copy is right.
 
-Of the 4 texts that Patram alone got wrong, one stops before the "Explanation" that belongs to it, one has no paragraph number, and two go on over the next page. Patram can only look at one page in one question.
+**Version 3.1** first puts the lines of a paragraph together again. We broke the lines of the 305 other amendments as on a printed page: version 3 then accepts about 240 wrong texts out of 915, version 3.1 none. On the 17 texts above, version 3.1 has all 17 right, but **that is not a fair test**, because they showed us where to look. The fair test is still running.
+
+**Our first way failed too.** On the practice circulars we first asked Patram for the new text itself, twice, and accepted it when both answers were the same. 6 of the 13 texts were wrong and got through. Patram copies almost every letter right, but it often stops too early or leaves out the number of the paragraph, and it does so both times. So now Patram only copies, and the rules decide where a text begins and ends.
 
 To repeat it:
 
 ```
 python wording_score.py results/practice.jsonl results/wording-practice.jsonl
 python wording_score.py results/test.jsonl results/wording-test.jsonl
-python wording_score.py results/timeline.jsonl results/wording-timeline.jsonl
+python wording_score_31.py results/timeline.jsonl results/wording-timeline.jsonl
+python newest.py results/timeline.jsonl results/wording-timeline.jsonl
 ```
 
 ### About the lock
@@ -335,9 +341,10 @@ python tests/standin.py                                      # try the page with
 python tests/start_rule_on_archive.py beat-the-giant/data    # the start-date rule on 459 other circulars
 python tests/version_2_on_archive.py beat-the-giant/data     # version 1 and version 2 on the same circulars
 python tests/version_3_on_archive.py beat-the-giant/data     # where a new text begins and ends, on 305 of them
+python tests/line_ends_on_archive.py beat-the-giant/data     # the same with printed line ends, version 3 and version 3.1
 ```
 
-The last three use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
+The last four use the circulars in [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant). With the right sentence, 396 of 415 start dates are accepted. With 4,693 sentences that do not prove the start date, a wrong date is never accepted.
 
 ## Files
 
@@ -350,8 +357,9 @@ The last three use the circulars in [beat-the-giant](https://github.com/BiplawSi
 | `undoc_check_v1.py`, `evaluate_v1.py` | Version 1 of the checks, to repeat the first result. The page shows that result too |
 | `wording.py` | Version 3: Patram copies the pages with new texts, twice |
 | `undoc_check3.py` | Version 3: finds the new text in the copies and decides if it can be trusted |
+| `line_ends.py` | Version 3.1: puts the lines of a paragraph together again when Patram kept the printed line ends |
 | `evaluate.py` | Judges and scores saved answers |
-| `wording_score.py` | Is the new text the same as on RBI's website, letter by letter? |
+| `wording_score.py`, `wording_score_31.py` | Is the new text the same as on RBI's website, letter by letter? For version 3 and version 3.1 |
 | `newest.py`, `newest-*.csv` | The two newest circulars on the capital rule, scored with their own answer key |
 | `benchmark.py` | Our score on the public benchmark beat-the-giant |
 | `baselines.py` | Is "Patram alone" fair? Three ways to pick one answer from several pages |
