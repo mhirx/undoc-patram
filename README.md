@@ -24,6 +24,8 @@ python evaluate_v1.py results/test.jsonl
 
 Made for Track 3, "Zero silent errors", of the Patram Innovision Hackathon.
 
+Team: [@mhirx](https://github.com/mhirx) and [@purooshottamdineshwar](https://github.com/purooshottamdineshwar)
+
 ## How Patram reads
 
 Patram 1.5 7B does all the reading, from pictures of the pages. No other AI model is used, and the text inside the PDF is never read.
