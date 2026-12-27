@@ -1,48 +1,63 @@
+<div align="center">
+
 # Undoc + Patram
 
-**Patram reads RBI circulars. Undoc checks every answer with plain rules, so no wrong answer gets through without a warning, and shows which version of a rule applies today.**
+### No wrong answer about an RBI circular without a warning
 
-Made for Track 3, "Zero silent errors", of the Patram Innovision Hackathon.<br>
-Team: [@mhirx](https://github.com/mhirx) and [@purooshottamdineshwar](https://github.com/purooshottamdineshwar)
+Patram 1.5 reads the circular. Undoc checks every answer with plain rules. A person decides only the doubtful ones.
 
-![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
+[![Track 3: Zero silent errors](https://img.shields.io/badge/Track_3-Zero_silent_errors-257de0?style=flat-square)](#-results-at-a-glance) [![Reads with Patram 1.5 7B](https://img.shields.io/badge/reads_with-Patram_1.5_7B-1f2328?style=flat-square)](#what-patram-reads) [![Checks: plain rules, no second AI](https://img.shields.io/badge/checks-plain_rules,_no_second_AI-1f9d57?style=flat-square)](#what-undoc-checks) [![Scores repeat without a GPU](https://img.shields.io/badge/scores-repeat_without_a_GPU-8250df?style=flat-square)](#-results-in-detail) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-6e7681?style=flat-square)](LICENSE)
 
-<sub>RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.</sub>
+Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](https://github.com/mhirx) and [@purooshottamdineshwar](https://github.com/purooshottamdineshwar)
 
-## In one minute
+<br>
 
-- **The problem.** Patram 1.5 copies printed numbers, dates and titles very well. But when a page does not say something, it often guesses, and nothing warns the reader. We call this a **silent error**.
-- **What Undoc does.** It marks every answer **Accept**, **Review** (a person looks at it) or **Abstain** (the circular does not say). It uses plain rules and the sentence that proves each answer. There is no second AI.
-- **What a bank gets.** Which version of a rule applies on any day, the new text of a changed rule word for word, and the circulars that apply to its own type of bank, with their dates in a calendar file.
-- **The result.** Silent errors fell by about three quarters in every test. We did not reach zero, and every mistake is listed below.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
+  <img alt="Silent errors per test, Patram alone and Patram + Undoc. First test 40 and 9, phone photo 46 and 12, old fax 42 and 10, office stamp 45 and 11, public RBI dataset 33 and 8, new circulars 18 and 3, new texts 20 and 6, five more answers 52 and 2, bank lists 5 and 4." src="docs/results-light.svg" width="880">
+</picture>
 
-## Results at a glance
+</div>
 
-A **silent error** is a wrong answer, or a wrong rule change, that nobody is warned about. Every set of checks was locked before Patram's answers about the test circulars were seen ([`LOCKED.md`](LOCKED.md)).
+## ⚡ In one minute
 
-| Test | Size | Silent errors:<br>Patram alone | Silent errors:<br>Patram + Undoc | Sent to<br>a person | Checks |
-|---|---|---:|---:|---:|---|
-| **First test** | 28 circulars | 40 | **9** | 27 | version 1 |
-| Bad copies: phone photo · old fax · office stamp | the same 28 | 46 · 42 · 45 | 12 · 10 · 11 | 30 · 25 · 29 | version 1 |
-| Public RBI dataset, answers written by someone else | the same 28 | 33 | 8 | 21 | version 1 |
-| **New circulars on the capital rule** | 12 circulars | 18 | **3** | 13 | version 2 |
-<!-- FRESH ROW -->
-| New texts, word for word | 17 · 18 · 12 texts | 6 · 7 · 7 | 3 · 3 · **0** | 1 · 0 · 6 | versions 3 · 3.1 · 3.2 |
-| Five more answers per circular | 200 answers | 52 | **2** | 24 | version 4 |
-| What must my bank do? A circular left out of a bank's list | 440 pairs | 5 | **4** | 24 extra "maybe" | my_bank.py |
+| 🔎 The problem | ✅ What Undoc does |
+|---|---|
+| Patram 1.5 copies printed numbers, dates and titles very well. But when a page does not say something, it often guesses, and nothing warns the reader. We call this a **silent error**. | Every answer gets 🟢 **Accept**, 🟡 **Review** (a person looks at it) or ⚪ **Abstain** (the circular does not say), from plain rules and the sentence that proves it. There is no second AI. |
+| **🏦 What a bank gets** | **📊 The result** |
+| Which version of a rule applies on any day, the new text of a changed rule word for word, and the circulars for its own type of bank, with their dates in a calendar file. | In every test of Patram's answers, Undoc cut the silent errors by 70% to 96%. The bank lists improved least, from 5 to 4. We did not reach zero, and every mistake is listed below. |
+
+## 📊 Results at a glance
+
+🔴 A **silent error** is a wrong answer, or a wrong rule change, that nobody is warned about. 🟡 A review costs a person a minute. Every set of checks was locked before Patram's answers about the test circulars were seen ([`LOCKED.md`](LOCKED.md)).
+
+| Test | Size | Patram alone | 🔴 Patram + Undoc | Fewer | 🟡 Sent to a person |
+|:---|:---|---:|---:|---:|---:|
+| **First test** | 28 circulars | 40 | **9** | −78% | 27 |
+| Bad copy: phone photo | same 28 | 46 | **12** | −74% | 30 |
+| Bad copy: old fax | same 28 | 42 | **10** | −76% | 25 |
+| Bad copy: office stamp | same 28 | 45 | **11** | −76% | 29 |
+| Public RBI dataset, answers by someone else | same 28 | 33 | **8** | −76% | 21 |
+| **New circulars on the capital rule** | 12 circulars | 18 | **3** | −83% | 13 |
+| New texts, word for word | 47 texts | 20 | **6** | −70% | 7 |
+| Five more answers per circular | 200 answers | 52 | **2** | −96% | 24 |
+| What must my bank do? Circulars left out of a list | 440 pairs | 5 | **4** | −20% | 24 extra "maybe" |
 
 > [!IMPORTANT]
-> We did not reach zero. **Accept is a strong sign, not a guarantee.** Every mistake that got through is listed in [Results in detail](#results-in-detail), and every score can be repeated without a GPU.
+> **We did not reach zero.** Accept is a strong sign, not a guarantee. Every mistake that got through is listed in [Results in detail](#-results-in-detail).
 
-Repeat the first result. You only need Python, nothing to install:
+> [!TIP]
+> **Repeat any score without a GPU.** Every raw answer from Patram is saved in `results/`. You only need Python, nothing to install:
+> ```
+> git clone https://github.com/mhirx/undoc-patram && cd undoc-patram
+> python evaluate_v1.py results/test.jsonl
+> ```
 
-```
-python evaluate_v1.py results/test.jsonl
-```
+**Contents** · [How it works](#-how-it-works) · [What the page does](#-what-the-page-does) · [Try it](#-try-it) · [Results in detail](#-results-in-detail) · [How we kept the tests fair](#-how-we-kept-the-tests-fair) · [What we did not solve](#-what-we-did-not-solve) · [Tests and files](#-tests-and-files) · [Credits](#-data-credits-and-licence)
 
-**Contents:** [How it works](#how-it-works) · [What the page does](#what-the-page-does) · [Try it](#try-it) · [Results in detail](#results-in-detail) · [How we kept the tests fair](#how-we-kept-the-tests-fair) · [What we did not solve](#what-we-did-not-solve) · [Tests and files](#tests-and-files) · [Data, credits and licence](#data-credits-and-licence)
+---
 
-## How it works
+## 🔧 How it works
 
 ```mermaid
 flowchart LR
@@ -54,6 +69,18 @@ flowchart LR
     accept --> out["The page, the rule timeline,<br>My bank and its calendar file"]
     review --> out
     abstain --> out
+    classDef doc fill:#ffffff,stroke:#525a80,color:#12163a
+    classDef patram fill:#d9e0ff,stroke:#2132ad,color:#12163a
+    classDef undoc fill:#12163a,stroke:#12163a,color:#ffffff
+    classDef accept fill:#d9f2e3,stroke:#1f9d57,color:#0d6636
+    classDef review fill:#ffecc2,stroke:#f5a81c,color:#7a4800
+    classDef abstain fill:#eef1ff,stroke:#8f97b5,color:#525a80
+    class pdf,out doc
+    class patram patram
+    class undoc undoc
+    class accept accept
+    class review review
+    class abstain abstain
 ```
 
 ### What Patram reads
@@ -74,18 +101,22 @@ Plain rules, no AI. An answer is accepted only when it passes every check that a
 
 | Check | What it means |
 |---|---|
-| It fits the other circulars | RBI numbers its circulars in order, so the number and the date must fit between 459 other circulars |
-| Two readings agree | The number, the reference and the date are read twice, from two different pictures of the page |
-| A sentence proves it | A start date, a replaced document or a rule change needs a quoted sentence that really says so. The sentence also decides the place: "A new paragraph 12(10) shall be inserted after paragraph 12(9)" is about 12(10), even if Patram says 12(9) |
-| The changed document is really changed | It must be named in a title that says "Amendment", or in a rule change with proof. A document that is only mentioned goes to review |
-| It fits the title | "Who must follow it" may not name another kind of bank than the title does |
-| The new text is exact | The rules find the order in Patram's copy ("Paragraph 49 shall be substituted by the following:") and cut out the new text. It is accepted only when both copies are the same, letter by letter, and nothing seems to be missing |
-| Every change is in the list | Every sentence that orders a change needs its own line. If one has none, Undoc adds a line for a person (version 2.1) |
-| Five more answers | The department must fit the letters of the reference number. The Act must come from "in exercise of the powers conferred by" and be in a list of 22 Acts. A deadline needs a sentence that says the reader must act by then. An exemption must be about the whole circular. A changed number must be read the same way twice |
+| **It fits the other circulars** | RBI numbers its circulars in order, so the number and the date must fit between 459 other circulars |
+| **Two readings agree** | The number, the reference and the date are read twice, from two different pictures of the page |
+| **A sentence proves it** | A start date, a replaced document or a rule change needs a quoted sentence that really says so. The sentence also decides the place: "A new paragraph 12(10) shall be inserted after paragraph 12(9)" is about 12(10), even if Patram says 12(9) |
+| **The changed document is really changed** | It must be named in a title that says "Amendment", or in a rule change with proof. A document that is only mentioned goes to review |
+| **It fits the title** | "Who must follow it" may not name another kind of bank than the title does |
+| **The new text is exact** | The rules find the order in Patram's copy ("Paragraph 49 shall be substituted by the following:") and cut out the new text. It is accepted only when both copies are the same, letter by letter, and nothing seems to be missing |
+| **Every change is in the list** | Every sentence that orders a change needs its own line. If one has none, Undoc adds a line for a person (version 2.1) |
+| **Five more answers** | The department must fit the letters of the reference number. The Act must come from "in exercise of the powers conferred by" and be in a list of 22 Acts. A deadline needs a sentence that says the reader must act by then. An exemption must be about the whole circular. A changed number must be read the same way twice |
 
 **Normal or strict checks.** A switch on the page makes Undoc more careful. With the strict checks, a person always looks at who must follow a circular, which documents it changes or replaces, and every rule change, also when the rules accept them.
 
-## What the page does
+## 💻 What the page does
+
+![The page: the circular on the left, Patram's answers in the middle, Undoc's decisions on the right](docs/page.png)
+
+<sub>RBI/DOR/2026-27/208: Patram's first answer was "immediate". Undoc accepts a start date only with a sentence that proves it, and the sentence on page 2 says 1 April 2027.</sub>
 
 Patram is always on the left, on blue. Undoc is always on the right, on white.
 
@@ -132,7 +163,7 @@ The decisions are saved in `reviews.jsonl` in `undoc-results.zip`, and `answers.
 
 </details>
 
-## Try it
+## 🚀 Try it
 
 ### See it without a GPU
 
@@ -149,8 +180,11 @@ On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:78
 **The page on your computer, Patram on Kaggle (free):**
 
 1. Start the page: double-click `start.cmd` on Windows, or run `python app.py --open`.
-2. On Kaggle, import `kaggle/undoc-model.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and run it. Open the notebook with **Edit** and run the cells yourself: a background run with **Save Version** may wait in Kaggle's queue.
+2. On Kaggle, import `kaggle/undoc-model.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and run it.
 3. The notebook shows a link. Paste it into the page and drop in your PDFs. Patram needs about 8 minutes to load.
+
+> [!TIP]
+> Open the notebook with **Edit** and run the cells yourself. A background run with **Save Version** may wait in Kaggle's queue for a long time.
 
 After each circular, Patram also answers the five more questions, about 20 seconds per page, and copies the pages with new texts. Every finished circular is saved on your computer, in `undoc-session/`. If Kaggle stops, run the notebook again and paste its new link: the page goes on where it was. The link holds a secret key, so do not share it.
 
@@ -163,7 +197,7 @@ After each circular, Patram also answers the five more questions, about 20 secon
 
 </details>
 
-## Results in detail
+## 🔬 Results in detail
 
 Every test below was scored once, with checks that were locked before the test. "Patram alone" is Patram's first answer, without any check. Why the first is explained under the first test.
 
@@ -173,15 +207,15 @@ Every test below was scored once, with checks that were locked before the test. 
 
 | 219 answers | Patram alone | Patram + Undoc |
 |---|---:|---:|
-| Right | 186 | 191 |
-| Wrong, no warning | 33 | **5** |
-| Sent to a person | 0 | 23 |
+| ✅ Right | 186 | 191 |
+| 🔴 Wrong, no warning | 33 | **5** |
+| 🟡 Sent to a person | 0 | 23 |
 
 | 21 rule changes | Patram alone | Patram + Undoc |
 |---|---:|---:|
-| Right | 16 | 17 |
-| Wrong, no warning | 7 | **4** |
-| Sent to a person | 0 | 4 |
+| ✅ Right | 16 | 17 |
+| 🔴 Wrong, no warning | 7 | **4** |
+| 🟡 Sent to a person | 0 | 4 |
 
 Undoc cut the silent errors from 40 to 9. 89.5% of the 219 answers needed no person, and 97.4% of those were right. To repeat it: `python evaluate_v1.py results/test.jsonl`
 
@@ -250,13 +284,13 @@ RBI changed the capital rule for commercial banks 13 times in 2026. One of these
 
 | 12 circulars: 96 answers, 37 rule changes | Patram alone | Patram + Undoc |
 |---|---:|---:|
-| Right answers | 85 | 88 |
-| Right rule changes | 30 | 32 |
-| Sent to a person | 0 | 8 answers, 5 rule changes |
-| Wrong answers, no warning | 11 | 0 |
-| Wrong rule changes, no warning | 7 | 1 |
-| Rule changes that are not in the list, no warning | 0 | 2 |
-| **Silent errors** | **18** | **3** |
+| ✅ Right answers | 85 | 88 |
+| ✅ Right rule changes | 30 | 32 |
+| 🟡 Sent to a person | 0 | 8 answers, 5 rule changes |
+| 🔴 Wrong answers, no warning | 11 | 0 |
+| 🔴 Wrong rule changes, no warning | 7 | 1 |
+| 🔴 Rule changes that are not in the list, no warning | 0 | 2 |
+| **🔴 Silent errors** | **18** | **3** |
 
 92% of the answers needed no person, and all of those were right. **The 3 that got through are all rule changes. No wrong answer got through.**
 
@@ -294,11 +328,17 @@ All 3 mistakes are in the list of rule changes, so we made Undoc more careful in
 | New circulars, the first 10 | 11 | 2 | 1 | 0 |
 | **New circulars, the last 2** | **7** | **1** | **0** | **0** |
 
-**Only the last line is a fair test, and it is a small one:** 16 answers and 16 rule changes. We wrote version 2.1 and the strict checks after we had seen the first 10 new circulars, and before we looked at Patram's answers about the last 2. All the others had shown us where to look.
+> [!WARNING]
+> **Only the last line is a fair test, and it is a small one:** 16 answers and 16 rule changes. We wrote version 2.1 and the strict checks after we had seen the first 10 new circulars, and before we looked at Patram's answers about the last 2. All the others had shown us where to look.
+
+<details>
+<summary>What they cost, and what is left</summary>
 
 **What they cost:** version 2.1 adds 6 lines for a person in the 12 new circulars, and none in the other tests. 3 of them belong in the list, the other 3 are doubles. With the strict checks, 38% to 40% of the answers and every rule change go to a person, against 4% to 13% of the answers with version 2.1. On the public dataset the strict checks also let nothing through, but there 88 of the 112 answers go to a person.
 
 **The strict 0 is no promise.** We chose these questions because we had seen the mistakes there. **The 1 that is left in version 2.1** is "(c), (d), and (e)" in RBI/2026-27/286. We found no second example like it in the 305 other amendments, so we had nothing to build a repair with. Those 305 amendments have 1,140 orders, and version 2.1 adds 17 lines there: 15 real changes and 2 headings.
+
+</details>
 
 To repeat the table: `python versions.py`
 
@@ -306,15 +346,22 @@ To repeat the table: `python versions.py`
 
 ### One more circular, two days old
 
-On 26 December, when all checks were fixed, we dropped the newest circular we had on the page: RBI/DPSS/2026-27/485 of 24 December 2026, 15 pages, about payment systems. Patram read it in 5 minutes. We compared the 8 answers with the pages ourselves:
+RBI/DPSS/2026-27/485 of 24 December 2026, read on 26 December with every check fixed: 2 silent errors from Patram alone, 1 with Undoc, 0 with the strict checks.
+
+<details>
+<summary>The answers, and the new kind of mistake</summary>
+
+Patram read its 15 pages in 5 minutes. We compared the 8 answers with the pages ourselves:
 
 | 8 answers | Patram alone | Undoc today | Strict checks |
 |---|---:|---:|---:|
-| Right | 6 | 5 | 5 |
-| Sent to a person | 0 | 2 | 3 |
-| **Silent errors** | **2** | **1** | **0** |
+| ✅ Right | 6 | 5 | 5 |
+| 🟡 Sent to a person | 0 | 2 | 3 |
+| **🔴 Silent errors** | **2** | **1** | **0** |
 
 **The mistake that got through is a new kind.** Page 13 says "the following circulars and guidelines issued by Reserve Bank stand repealed", and a table names 10 of them. Patram read this page and found nothing. Undoc believed that and showed "The circular does not say". Our rules check what Patram says. They do not notice what it overlooks. The strict checks send this answer to a person. One circular is an example, not a score. Its answers are in `results/december.jsonl`.
+
+</details>
 
 ### New texts, word for word (version 3)
 
@@ -348,7 +395,7 @@ To repeat it, with every version on every set: `python new_texts.py`
 
 Patram answers one more question about every page: department, Act and section, deadline, who does not have to follow it, and a number that changes. Plain rules decide ([`undoc_check4.py`](undoc_check4.py)).
 
-| Five more answers | Answers | Patram alone: wrong | With Undoc: silent errors | Sent to a person |
+| Five more answers | Answers | Patram alone: wrong | 🔴 With Undoc: silent errors | 🟡 Sent to a person |
 |---|---:|---:|---:|---:|
 | Practice: 9 circulars, used to write the rules | 45 | 19 | 0 | 9 |
 | **28 test circulars** | 140 | 34 | **1** | 15 |
@@ -382,7 +429,7 @@ To repeat it: `python more_score.py results/more-test.jsonl results/test.jsonl r
 
 For each circular and each of the 11 types of bank or company, [`my_bank_score.py`](my_bank_score.py) makes three lists with the same rules: one from our answer key, one from Undoc's answers and one from Patram's own answers. A circular that the key's list shows and another list leaves out is a silent error, because nobody would look at it again.
 
-| Pairs of circular and type | Pairs | Left out wrongly: Patram alone | Left out wrongly: with Undoc | Shown, but not for them: with Undoc |
+| Pairs of circular and type | Pairs | Left out wrongly: Patram alone | 🔴 Left out wrongly: with Undoc | 🟡 Shown, but not for them: with Undoc |
 |---|---:|---:|---:|---:|
 | Practice: 9 circulars, used to write the rules | 99 | 0 | 0 | 0 |
 | **28 test circulars** | 308 | 4 | **4** | 14 |
@@ -399,7 +446,7 @@ To repeat it: `python my_bank_score.py results/test.jsonl results/timeline.jsonl
 
 For each of the 448 days from 9 January 2026 to 1 April 2027 we compare the timeline of the capital rule with the one made from the answer key. A day is right when every circular stands where it belongs: in force, starting later, or replaced.
 
-| 448 days | Right | Wrong, no warning | A person must look first |
+| 448 days | ✅ Right | 🔴 Wrong, no warning | 🟡 A person must look first |
 |---|---:|---:|---:|
 | Patram alone | 35 | 413 | 0 |
 | Patram + Undoc | 35 | **0** | 413 |
@@ -411,7 +458,7 @@ Undoc never shows a wrong day as right, but on most days it first needs a person
 
 Patram read the 28 circulars again as a phone photo, as an old fax and with an office stamp. The checks are version 1, locked before the test.
 
-| Copy | Silent errors: Patram alone | Silent errors: Patram + Undoc | Sent to a person |
+| Copy | Silent errors: Patram alone | 🔴 Silent errors: Patram + Undoc | 🟡 Sent to a person |
 |---|---:|---:|---:|
 | Clean PDF | 40 | 9 | 27 |
 | Phone photo | 46 | 12 | 30 |
@@ -444,7 +491,7 @@ No established benchmark exists for RBI circulars that we know of. The one publi
 
 It has 101 test documents. 71 of them helped us to write the checks (9 practice circulars, and 62 of the 459 others), so scoring those would not be fair. 2 are in our timeline set, which Patram had not read at that time. That leaves 28, the same 28 test circulars as above, with version 1 of the checks. For each circular it compares 4 answers: who must follow it, what it changes, what it replaces, and when it starts.
 
-| 28 circulars, 112 answers | Right | Wrong, no warning | Sent to a person |
+| 28 circulars, 112 answers | ✅ Right | 🔴 Wrong, no warning | 🟡 Sent to a person |
 |---|---:|---:|---:|
 | Patram alone | 79 | 33 | 0 |
 | **Patram + Undoc** | **83** | **8** | **21** |
@@ -481,18 +528,21 @@ The checks were built with these, so this is not a test.
 
 | 71 answers | Patram alone | Patram + Undoc |
 |---|---:|---:|
-| Right | 63 | 68 |
-| Wrong, no warning | 8 | 0 |
-| Sent to a person | 0 | 3 |
+| ✅ Right | 63 | 68 |
+| 🔴 Wrong, no warning | 8 | 0 |
+| 🟡 Sent to a person | 0 | 3 |
 
-## How we kept the tests fair
+## 🔒 How we kept the tests fair
+
+> [!NOTE]
+> A test only counts when the checks were locked before anyone saw Patram's answers about it. Everything else is marked "not a fair test".
 
 - **Locked before the test.** Every set of checks, every score and every answer key has its fingerprint in [`LOCKED.md`](LOCKED.md), with the time it was locked and what was seen before. `tests/test_checks.py` fails if a locked file changes.
 - **Never repaired with a test circular.** When a test showed a mistake, we repaired it with the 9 practice circulars and the 459 other circulars, and tested the new version on circulars it had not seen.
 - **Every raw answer is saved.** All of Patram's answers are in `results/`, so every score here can be repeated without a GPU.
 - **Our answer keys are public.** The keys of all our test circulars are in this repository (`rbi-*.csv`, `newest-*.csv`, `more-answer-key.csv`, `fresh-*.csv`). Anyone can download the same PDFs from RBI and test another model against them.
 
-## What we did not solve
+## 🚧 What we did not solve
 
 - **What Patram overlooks.** Undoc checks what Patram says. When Patram finds nothing, Undoc cannot tell, as with the repealed circulars of 24 December and the deadlines of RBI/2026-27/204. Next: ask again when Patram finds nothing, as we already do for the start date.
 - **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
@@ -500,7 +550,7 @@ The checks were built with these, so this is not a test.
 - **Small tests.** Our tests are small, so they show that silent errors are rare, not that they are zero.
 - **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
 
-## Tests and files
+## 🧪 Tests and files
 
 <details>
 <summary><b>Tests</b></summary>
@@ -566,7 +616,7 @@ The last seven need the public dataset, cloned into `benchmark` as shown above. 
 
 </details>
 
-## Data, credits and licence
+## 📜 Data, credits and licence
 
 - RBI circulars are public documents from [rbi.org.in](https://www.rbi.org.in). They are not included here. The links are in the answer keys.
 - `archive.csv` (numbers and dates of 459 circulars) comes from the `biplaw/rbi-amendment-extraction` dataset. Its labels are CC BY 4.0. The answer keys were made for this project from the text of the circulars.

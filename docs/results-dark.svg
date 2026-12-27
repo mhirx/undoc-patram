@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="598" viewBox="0 0 880 598" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Silent errors: Patram alone and Patram + Undoc</title>
+<desc id="desc">First test: Patram alone 40, Patram + Undoc 9; Phone photo: Patram alone 46, Patram + Undoc 12; Old fax: Patram alone 42, Patram + Undoc 10; Office stamp: Patram alone 45, Patram + Undoc 11; Public RBI dataset: Patram alone 33, Patram + Undoc 8; New circulars: Patram alone 18, Patram + Undoc 3; New texts, word for word: Patram alone 20, Patram + Undoc 6; Five more answers: Patram alone 52, Patram + Undoc 2; What must my bank do?: Patram alone 5, Patram + Undoc 4</desc>
+<text x="0" y="28" font-size="22" font-weight="650" fill="#e6edf3">Silent errors: wrong answers that nobody is warned about</text>
+<text x="0" y="54" font-size="15" fill="#9198a1">Shorter is better. Every set of checks was locked before the test.</text>
+<rect x="0" y="76" width="14" height="14" rx="3" fill="#6e7681"/><text x="22" y="88" font-size="15" fill="#e6edf3">Patram alone</text>
+<rect x="140" y="76" width="14" height="14" rx="3" fill="#338ced"/><text x="162" y="88" font-size="15" fill="#e6edf3">Patram + Undoc</text>
+<line x1="300" y1="110" x2="300" y2="562" stroke="#3d444d" stroke-width="1"/>
+<text x="284" y="131" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">First test</text>
+<text x="284" y="149" font-size="12.5" text-anchor="end" fill="#9198a1">28 circulars · checks locked before</text>
+<path d="M300,118 H657.5384615384615 A4,4 0 0 1 661.5384615384615,122 V128 A4,4 0 0 1 657.5384615384615,132 H300 Z" fill="#6e7681"/>
+<text x="669.5384615384615" y="130" font-size="13.5" fill="#e6edf3">40</text>
+<path d="M300,134 H377.3461538461538 A4,4 0 0 1 381.3461538461538,138 V144 A4,4 0 0 1 377.3461538461538,148 H300 Z" fill="#338ced"/>
+<text x="389.3461538461538" y="146" font-size="13.5" font-weight="700" fill="#e6edf3">9<tspan dx="10" font-weight="400" fill="#9198a1">78% fewer</tspan></text>
+<text x="284" y="181" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">Phone photo</text>
+<text x="284" y="199" font-size="12.5" text-anchor="end" fill="#9198a1">the same 28, bad copy</text>
+<path d="M300,168 H711.7692307692307 A4,4 0 0 1 715.7692307692307,172 V178 A4,4 0 0 1 711.7692307692307,182 H300 Z" fill="#6e7681"/>
+<text x="723.7692307692307" y="180" font-size="13.5" fill="#e6edf3">46</text>
+<path d="M300,184 H404.46153846153845 A4,4 0 0 1 408.46153846153845,188 V194 A4,4 0 0 1 404.46153846153845,198 H300 Z" fill="#338ced"/>
+<text x="416.46153846153845" y="196" font-size="13.5" font-weight="700" fill="#e6edf3">12<tspan dx="10" font-weight="400" fill="#9198a1">74% fewer</tspan></text>
+<text x="284" y="231" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">Old fax</text>
+<text x="284" y="249" font-size="12.5" text-anchor="end" fill="#9198a1">the same 28, bad copy</text>
+<path d="M300,218 H675.6153846153845 A4,4 0 0 1 679.6153846153845,222 V228 A4,4 0 0 1 675.6153846153845,232 H300 Z" fill="#6e7681"/>
+<text x="687.6153846153845" y="230" font-size="13.5" fill="#e6edf3">42</text>
+<path d="M300,234 H386.38461538461536 A4,4 0 0 1 390.38461538461536,238 V244 A4,4 0 0 1 386.38461538461536,248 H300 Z" fill="#338ced"/>
+<text x="398.38461538461536" y="246" font-size="13.5" font-weight="700" fill="#e6edf3">10<tspan dx="10" font-weight="400" fill="#9198a1">76% fewer</tspan></text>
+<text x="284" y="281" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">Office stamp</text>
+<text x="284" y="299" font-size="12.5" text-anchor="end" fill="#9198a1">the same 28, bad copy</text>
+<path d="M300,268 H702.7307692307693 A4,4 0 0 1 706.7307692307693,272 V278 A4,4 0 0 1 702.7307692307693,282 H300 Z" fill="#6e7681"/>
+<text x="714.7307692307693" y="280" font-size="13.5" fill="#e6edf3">45</text>
+<path d="M300,284 H395.4230769230769 A4,4 0 0 1 399.4230769230769,288 V294 A4,4 0 0 1 395.4230769230769,298 H300 Z" fill="#338ced"/>
+<text x="407.4230769230769" y="296" font-size="13.5" font-weight="700" fill="#e6edf3">11<tspan dx="10" font-weight="400" fill="#9198a1">76% fewer</tspan></text>
+<text x="284" y="331" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">Public RBI dataset</text>
+<text x="284" y="349" font-size="12.5" text-anchor="end" fill="#9198a1">28 circulars · someone else&#39;s answers</text>
+<path d="M300,318 H594.2692307692307 A4,4 0 0 1 598.2692307692307,322 V328 A4,4 0 0 1 594.2692307692307,332 H300 Z" fill="#6e7681"/>
+<text x="606.2692307692307" y="330" font-size="13.5" fill="#e6edf3">33</text>
+<path d="M300,334 H368.3076923076923 A4,4 0 0 1 372.3076923076923,338 V344 A4,4 0 0 1 368.3076923076923,348 H300 Z" fill="#338ced"/>
+<text x="380.3076923076923" y="346" font-size="13.5" font-weight="700" fill="#e6edf3">8<tspan dx="10" font-weight="400" fill="#9198a1">76% fewer</tspan></text>
+<text x="284" y="381" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">New circulars</text>
+<text x="284" y="399" font-size="12.5" text-anchor="end" fill="#9198a1">12 on the capital rule · version 2</text>
+<path d="M300,368 H458.6923076923077 A4,4 0 0 1 462.6923076923077,372 V378 A4,4 0 0 1 458.6923076923077,382 H300 Z" fill="#6e7681"/>
+<text x="470.6923076923077" y="380" font-size="13.5" fill="#e6edf3">18</text>
+<path d="M300,384 H323.11538461538464 A4,4 0 0 1 327.11538461538464,388 V394 A4,4 0 0 1 323.11538461538464,398 H300 Z" fill="#338ced"/>
+<text x="335.11538461538464" y="396" font-size="13.5" font-weight="700" fill="#e6edf3">3<tspan dx="10" font-weight="400" fill="#9198a1">83% fewer</tspan></text>
+<text x="284" y="431" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">New texts, word for word</text>
+<text x="284" y="449" font-size="12.5" text-anchor="end" fill="#9198a1">47 texts · versions 3 to 3.2</text>
+<path d="M300,418 H476.7692307692308 A4,4 0 0 1 480.7692307692308,422 V428 A4,4 0 0 1 476.7692307692308,432 H300 Z" fill="#6e7681"/>
+<text x="488.7692307692308" y="430" font-size="13.5" fill="#e6edf3">20</text>
+<path d="M300,434 H350.2307692307692 A4,4 0 0 1 354.2307692307692,438 V444 A4,4 0 0 1 350.2307692307692,448 H300 Z" fill="#338ced"/>
+<text x="362.2307692307692" y="446" font-size="13.5" font-weight="700" fill="#e6edf3">6<tspan dx="10" font-weight="400" fill="#9198a1">70% fewer</tspan></text>
+<text x="284" y="481" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">Five more answers</text>
+<text x="284" y="499" font-size="12.5" text-anchor="end" fill="#9198a1">200 answers · version 4</text>
+<path d="M300,468 H766.0 A4,4 0 0 1 770.0,472 V478 A4,4 0 0 1 766.0,482 H300 Z" fill="#6e7681"/>
+<text x="778.0" y="480" font-size="13.5" fill="#e6edf3">52</text>
+<path d="M300,484 H314.0769230769231 A4,4 0 0 1 318.0769230769231,488 V494 A4,4 0 0 1 314.0769230769231,498 H300 Z" fill="#338ced"/>
+<text x="326.0769230769231" y="496" font-size="13.5" font-weight="700" fill="#e6edf3">2<tspan dx="10" font-weight="400" fill="#9198a1">96% fewer</tspan></text>
+<text x="284" y="531" font-size="15" font-weight="600" text-anchor="end" fill="#e6edf3">What must my bank do?</text>
+<text x="284" y="549" font-size="12.5" text-anchor="end" fill="#9198a1">440 pairs of circular and bank type</text>
+<path d="M300,518 H341.1923076923077 A4,4 0 0 1 345.1923076923077,522 V528 A4,4 0 0 1 341.1923076923077,532 H300 Z" fill="#6e7681"/>
+<text x="353.1923076923077" y="530" font-size="13.5" fill="#e6edf3">5</text>
+<path d="M300,534 H332.15384615384613 A4,4 0 0 1 336.15384615384613,538 V544 A4,4 0 0 1 332.15384615384613,548 H300 Z" fill="#338ced"/>
+<text x="344.15384615384613" y="546" font-size="13.5" font-weight="700" fill="#e6edf3">4<tspan dx="10" font-weight="400" fill="#9198a1">20% fewer</tspan></text>
+</svg>
