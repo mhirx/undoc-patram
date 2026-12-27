@@ -218,3 +218,26 @@ This is **no blind test**. When we wrote the names of the readers, we had alread
 |---|---|
 | my_bank.py | 66a2b95e7486874b0ecf4685d94771b61cfafb6c06ff0ae7c6de405c77410c9b |
 | my_bank_score.py | f4840e72449fba7b9774449166eee35fa6937b3498aeefb0262b2ecebd653595 |
+
+## The 12 newest circulars: one fair test of every locked check
+
+Locked at: 27 Dec 2026, 14:26 IST, before anyone opened Patram's answers about these circulars.
+
+This is the order in which it was made:
+
+1. At 14:12 IST we took the 14 newest notifications on RBI's website, in the order of the website, without choosing. The one of 24 December that we already had was left out.
+2. We fixed one rule before anyone saw an answer: a circular of more than 20 pages is left out. Two were: "Payment Systems – Operational Governance" (33 pages) and "Secondary Market Transactions in Government Securities" (22 pages). 12 remain, with 141 pages.
+3. At about 14:13 IST Patram began to read them on the page, with the locked questions. At 14:17 we took the 33-page circular out of the queue. Patram had already begun the 22-page one and finished it, but it is not scored.
+4. While Patram read, we wrote the answer key for the 12 from their printed text, as for every other key: the first eight questions, every ordered change, and the five more answers.
+5. We tried `fresh.py` with made-up answers built from the key, never with Patram's. Then we locked it with the key.
+
+Every check was locked before this test: version 2, version 2.1, the strict checks, version 4 and "What must my bank do?". Version 2.1 is scored without Patram's copies of the pages, because those are made last, for version 3. Version 3 is not scored here.
+
+Choices in the key: a time limit such as "T + 1 day" is written "1 day". "Prior intimation of at least five working days" is a deadline of 5 working days. An exemption from one chapter or one paragraph is no exemption from the whole circular.
+
+| File | SHA-256 |
+|---|---|
+| fresh.py | fba4e178ed48e83a8b32582c7254ba6e4b78f809bf7bea4cb5e0a97b4bf8922a |
+| fresh-circulars-answer-key.csv | 99661f806e22489e7432dff3c78f65703138d4276c97a27f28ddc02b4bb822d6 |
+| fresh-changes-answer-key.csv | c2cf701f752c3ac47a5b8eed9a6e3c804caccecceaf391d0e40e0bde5b6bbd73 |
+| fresh-more-answer-key.csv | a805915e2570527bb38c67077960e1f6716273061dde56c859e2bc48c1923d14 |

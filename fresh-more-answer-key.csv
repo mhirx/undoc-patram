@@ -1,0 +1,13 @@
+﻿set,rbi_number,department,act,deadline,exempt,limits,note
+fresh,RBI/DPSS/2026-27/484,DPSS,"Section 18 read with Section 10(2) of the Payment and Settlement Systems (PSS) Act, 2007",1 day; 5 days,none,none,the time limits of Table 1 are T + 1 day and T + 5 days
+fresh,RBI/DOR/2026-27/349,DOR,"Sections 3, 9, 10, 12 and 12A of the Securitisation and Reconstruction of Financial Assets and Enforcement of Security Interest Act, 2002",none,none,none,
+fresh,RBI/DOR/2026-27/348,DOR,"Section 11 of the Credit Information Companies (Regulation) Act, 2005",none,none,none,
+fresh,RBI/DOR/2026-27/347,DOR,"Sections 45JA and 45L of the Reserve Bank of India Act, 1934, Sections 30A of National Housing Bank Act, 1987, Section 6 of Factoring Regulation Act, 2011",5 working days,none,none,reported at least five working days in advance
+fresh,RBI/DOR/2026-27/346,DOR,"Section 35A read with Section 56 of the Banking Regulation Act, 1949",4 months; 5 working days,none,none,applications at least four months before the tenure ends; reported at least five working days in advance. 'shall not apply to an RCB having deposits up to ₹100 crore' is about one paragraph
+fresh,RBI/DOR/2026-27/345,DOR,"Section 35A read with Section 56 of the Banking Regulation Act, 1949",4 months; 5 working days,none,none,applications at least four months before the tenure ends; reported at least five working days in advance. The exemptions in it are about one requirement or paragraph
+fresh,RBI/DOR/2026-27/344,DOR,"Section 45 L of the Reserve Bank of India Act, 1934",5 working days,none,none,prior intimation of at least five working days
+fresh,RBI/DOR/2026-27/343,DOR,"Section 35A of the Banking Regulation Act, 1949",5 working days,none,none,prior intimation of at least five working days
+fresh,RBI/DOR/2026-27/342,DOR,"Section 35A of the Banking Regulation Act, 1949",none,none,none,
+fresh,RBI/DOR/2026-27/341,DOR,"Section 35A of the Banking Regulation Act, 1949",5 working days,none,none,prior intimation of at least five working days. 'non-scheduled Payment Banks shall be exempt' is about Chapter VIII
+fresh,RBI/DOR/2026-27/340,DOR,"Section 35A of the Banking Regulation Act, 1949",5 working days,none,none,prior intimation of at least five working days. 'non-scheduled Small Finance Banks shall be exempt' is about Chapter VIII
+fresh,RBI/DOR/2026-27/339,DOR,"Section 35A of the Banking Regulation Act, 1949",5 working days,none,none,a request at least five working days prior to the appointment. 'non-scheduled commercial banks shall be exempt' is about some paragraphs
