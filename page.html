@@ -536,20 +536,21 @@ let recent = new Map();
 const once = f => e => { if (!(e.detail > 1)) f(); };                                       // the second click of a double click does nothing
 async function decide(d, x, body, out) {
   const k = JSON.stringify([d.id, x.field || 'change', x.shown]); if (body.undo && Date.now() - (recent.get(k) || 0) < 500) return; recent.set(k, Date.now());   // nor may it undo what the first click did
-  out.textContent = ''; const key = out.closest('.a').dataset.k; let a;
+  out.textContent = ''; const row = out.closest('.a'), key = row.dataset.k, top = row.getBoundingClientRect().top; let a;      // where this answer stands on the screen now
   try { const r = await fetch('review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, item: x.field || 'change', shown: x.shown, ...body }) }); a = await r.json(); }
   catch { a = { message: 'This did not reach the page. Check the connection and try again.' }; }
   if (a.message) { out.textContent = a.message; return; }
   stay.add(d.id); try { await load(); } catch {}
   const rows = [...$('case').querySelectorAll('.a[data-k]')], here = rows.findIndex(e => e.dataset.k === key), next = !body.undo && [...rows.slice(here + 1), ...rows].map(e => e.querySelector('.todo button')).find(Boolean) || rows[here] && rows[here].querySelector('button');
-  if (rows[here]) rows[here].classList.add('fresh'); if (next) next.focus({ preventScroll: body.undo || next.getBoundingClientRect().bottom < innerHeight });
+  if (rows[here]) { scrollBy(0, rows[here].getBoundingClientRect().top - top); rows[here].classList.add('fresh'); }      // the settled answer stays where it was on the screen
+  if (next) next.focus({ preventScroll: true });                                                                         // the next review is ready for the keyboard, but the page does not move
 }
 function controls(d, x) {
   const area = h('div', { class: 'todo' }), out = h('p', { class: 'note', role: 'status' }), send = body => decide(d, x, body, out), put = (...kids) => area.replaceChildren(...kids, out);
   const none = !x.value && { applies_to: 'It does not say', amends: 'It changes no document', replaces: 'It replaces no document' }[x.field];                          // nothing was found, and that can be right
   const change = !x.field, missing = change && !x.where && !x.action, named = o => x.offers.length > 1 || x.field === 'start_date' ? `Confirm ${told(o)}` : 'Confirm';
   const buttons = () => put(h('div', { class: 'settle' }, x.offers.map(o => h('button', { type: 'button', onclick: once(() => send({ answer: o })) }, change ? 'Confirm' : named(o))), none ? h('button', { type: 'button', onclick: once(() => send({ answer: '' })) }, none) : null, later(x) ? h('button', { type: 'button', onclick: once(() => send({ answer: x.alone })) }, 'Take Patram\u2019s answer') : null,
-    h('button', { type: 'button', onclick: () => { put(form(d, x, send, buttons)); area.querySelector('input, select').focus(); } }, missing ? 'Add the missing change' : 'Correct'),
+    h('button', { type: 'button', onclick: () => { put(form(d, x, send, buttons)); area.querySelector('input, select').focus({ preventScroll: true }); } }, missing ? 'Add the missing change' : 'Correct'),
     change ? h('button', { type: 'button', onclick: once(() => send({ answer: null })) }, missing ? 'Nothing is missing' : 'Not a change') : null));
   buttons(); return area;
 }
