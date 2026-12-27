@@ -2,7 +2,8 @@
 
 python app.py                                 the page. Paste the link from kaggle/undoc-model.ipynb into it, and Patram reads on Kaggle
 python app.py --open                          the same, and opens it in the browser
-python app.py results/practice.jsonl          start with saved results, no GPU needed (also several files, and results/wording-*.jsonl)
+python app.py --all --open                    every saved answer of Patram from results/, no GPU needed: the page as it was after all our tests
+python app.py results/practice.jsonl          start with some saved results, no GPU needed (also several files, and results/wording-*.jsonl)
 python app.py --patram                        with Patram on this computer (needs a GPU and HF_TOKEN)
 python app.py --no-wording                    Patram reads the circulars, but does not copy the new wordings (version 3)
 
@@ -425,12 +426,18 @@ def make_app(desk):
     def results(): return Response(desk.export(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="undoc-results.zip"', "Cache-Control": "no-store"})
     return app
 
+def load_saved(desk):
+    """Every saved answer of Patram in results/: first the readings, then the five more answers and the copied new texts."""
+    files = sorted((HERE / "results").glob("*.jsonl"), key=lambda f: (f.name.startswith(("more-", "wording-")), f.name))
+    return [m for f in files for m in desk.add("raw_answers.jsonl", f.read_bytes())]
+
 def start(folder="undoc-session", port=7860, copy=True):
     """Starts the page in the background and returns the desk."""
     desk = Desk(folder, copy); desk.page = make_app(desk); run(desk.page, port); return desk
 
 if __name__ == "__main__":
     desk = start(HERE / "undoc-session", copy="--no-wording" not in sys.argv); print("Undoc is running. Open http://127.0.0.1:7860\nClose this window to stop it.", flush=True)
+    if "--all" in sys.argv: print(*load_saved(desk), sep="\n", flush=True)
     for path in [a for a in sys.argv[1:] if not a.startswith("--")]:
         file = next((f for f in (Path(path), HERE / path) if f.is_file()), None)          # also when the page is started from another folder
         if not file: print(f"{path} was not found. Run this inside the undoc-patram folder, the one with app.py in it.", flush=True); continue

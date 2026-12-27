@@ -168,15 +168,18 @@ The decisions are saved in `reviews.jsonl` in `undoc-results.zip`, and `answers.
 
 ### See it without a GPU
 
-In the folder with `app.py` in it. A ZIP from GitHub unpacks into `undoc-patram-main\undoc-patram-main`, so go into the inner one:
+Run these in the folder with `app.py` in it. A ZIP from GitHub unpacks into `undoc-patram-main\undoc-patram-main`, so go into the inner one first.
 
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python app.py results/practice.jsonl
+.venv\Scripts\python app.py --all --open
 ```
 
-On Mac or Linux, write `.venv/bin/python` instead. Then open http://127.0.0.1:7860. To see the scores in the terminal: `.venv\Scripts\python evaluate.py results/practice.jsonl`
+On Mac or Linux, write `.venv/bin/python` instead. The page opens at http://127.0.0.1:7860 with **every saved answer of Patram**: all 62 circulars of our tests, their bad copies, the five more answers and the new texts. Next time, `start.cmd` (or `python app.py --open`) opens it again as you left it.
+
+> [!NOTE]
+> The pictures of the pages need the PDFs, and RBI's circulars are not in this repository: RBI's site gives them only to a person in a browser. Every link is in the answer keys (the column `pdf_link`). Open one, save the PDF, and drop it on the page to see its pages next to Patram's answers.
 
 ### Read new circulars with Patram
 

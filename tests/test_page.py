@@ -72,6 +72,11 @@ def test_what_must_my_bank_do():
     for bad in (dict(kind="bank", day="2026-12-26"), dict(kind="commercial", day="today")):
         assert requests.get(f"http://127.0.0.1:{PORT}/bank", params=bad, timeout=20).json() == {} and requests.get(f"http://127.0.0.1:{PORT}/bank.ics", params=bad, timeout=20).status_code == 404
 
+def test_every_saved_answer():
+    """app.py --all: every saved answer in results/ opens, also the five more answers and the new texts, and the timeline of the capital rule has all 13 circulars."""
+    other = app.Desk(folder / "all-session"); app.load_saved(other); clean = {d["id"] for d in other.docs.values() if d["variant"] == "clean" and d["status"] == "done"}
+    assert len(clean) == 62 and sum(bool(d["result"]["more"]) for d in other.docs.values() if d["id"] in clean) == 62 and len(other.timeline("2026-12-27")[0]["circulars"]) == 13
+
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""
     k = app.ident(PDFS[0].name); looks = {v: picture(f"{v}/{k}") for v in ("clean", *DAMAGE)}; assert all(r.status_code == 200 and r.headers["content-type"] == "image/jpeg" for r in looks.values())
