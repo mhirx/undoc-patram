@@ -321,6 +321,11 @@ def test_the_12_newest():
     t = {k: sum(c[k] for c in four.values()) for k in ("alone wrong", "right", "silent", "to a person")}
     assert t == {"alone wrong": 31, "right": 37, "silent": 2, "to a person": 21} and (bank["alone left out wrongly"], bank["undoc left out wrongly"]) == (0, 0)
 
+def test_one_script_runs_every_evaluation():
+    """run_evaluation.py, the one script that the hackathon asks for: it runs every evaluation in README.md with plain Python and prints the results."""
+    r = subprocess.run([sys.executable, str(ROOT / "run_evaluation.py")], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    assert r.returncode == 0 and "11 of 11 evaluations ran" in r.stdout and "FAILED" not in r.stdout, r.stdout[-800:] + r.stderr[-800:]
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores

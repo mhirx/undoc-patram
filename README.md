@@ -48,10 +48,10 @@ Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](htt
 > **We did not reach zero.** Accept is a strong sign, not a guarantee. Every mistake that got through is listed in [Results in detail](#-results-in-detail).
 
 > [!TIP]
-> **Repeat any score without a GPU.** Every raw answer from Patram is saved in `results/`. You only need Python, nothing to install:
+> **Repeat every score with one command, without a GPU.** Every raw answer from Patram is saved in `results/`. You only need Python, nothing to install. It runs all 11 evaluations in about 10 seconds:
 > ```
 > git clone https://github.com/mhirx/undoc-patram && cd undoc-patram
-> python evaluate_v1.py results/test.jsonl
+> python run_evaluation.py
 > ```
 
 **Contents** · [How it works](#-how-it-works) · [What the page does](#-what-the-page-does) · [Try it](#-try-it) · [Results in detail](#-results-in-detail) · [How we kept the tests fair](#-how-we-kept-the-tests-fair) · [What we did not solve](#-what-we-did-not-solve) · [Tests and files](#-tests-and-files) · [Credits](#-data-credits-and-licence)
@@ -512,7 +512,7 @@ To repeat it: `python evaluate_v1.py results/test.jsonl results/stress.jsonl`
 
 ### A public RBI dataset with answers written by someone else
 
-No established benchmark exists for RBI circulars that we know of. The one public dataset with RBI circulars and answers written by someone else is a small one on GitHub, [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant) by Biplaw Singh. We score with its own answers and its own scorer.
+No established benchmark exists for RBI circulars that we know of. Well-known document benchmarks such as DocVQA, FUNSD or CORD use letters, forms and receipts, and ask other questions, so Undoc's checks for circulars have nothing to check there. The one public dataset with RBI circulars and answers written by someone else is a small one on GitHub, [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant) by Biplaw Singh. We score with its own answers and its own scorer.
 
 It has 101 test documents. 71 of them helped us to write the checks (9 practice circulars, and 62 of the 459 others), so scoring those would not be fair. 2 are in our timeline set, which Patram had not read at that time. That leaves 28, the same 28 test circulars as above, with version 1 of the checks. For each circular it compares 4 answers: who must follow it, what it changes, what it replaces, and when it starts.
 
@@ -582,6 +582,7 @@ The checks were built with these, so this is not a test.
 <summary><b>Tests</b></summary>
 
 ```
+python run_evaluation.py                                 # every evaluation in this README, and its results. Nothing to install
 python tests/test_checks.py                              # the checks, the scores, the timeline and a person's review. Nothing to install
 python tests/test_bridge.py                              # the link between the page and Kaggle
 python tests/test_page.py                                # what the page shows
@@ -622,6 +623,7 @@ The last seven need the public dataset, cloned into `benchmark` as shown above. 
 | `my_bank_list.py` | The list for one type, in order of its dates, and the calendar file |
 | `my_bank_score.py` | Is a circular ever left out of a list wrongly? |
 | `fresh.py`, `fresh-*.csv` | The 12 newest circulars: one fair test of every locked check, with its own answer key |
+| `run_evaluation.py` | **Runs every evaluation and prints the results**, in about 10 seconds, without a GPU |
 | `evaluate.py` | Judges and scores saved answers |
 | `wording_score.py`, `new_texts.py` | Is the new text the same as on RBI's website, letter by letter? `new_texts.py` shows every version on every set |
 | `new_circulars.py` | The fair test of version 2: all new circulars on the capital rule, counted strictly |
