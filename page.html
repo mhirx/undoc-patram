@@ -382,7 +382,7 @@ function story(list, t) {
       fate('bad', t.through, 'got through', t.through ? `Undoc accepted ${t.through === 1 ? 'it' : 'them'}, and nobody was warned.` : `No wrong answer from Patram got through.${spoiled ? ` But Undoc made ${many(spoiled, 'right answer')} wrong.` : ''}`, seek(slipped))));
 }
 function stress(all) {
-  const clean = all.filter(d => d.variant === 'clean' && d.status === 'done'), pdfs = clean.filter(d => d.pdf), bad = Object.keys(S.conditions).filter(v => v !== 'clean'), left = v => pdfs.filter(d => !twin(d, v)).length;
+  const clean = all.filter(d => d.variant === 'clean' && d.status === 'done'), pdfs = clean.filter(d => d.pdf), bad = Object.keys(S.conditions).filter(v => v !== 'clean'), left = v => pdfs.filter(d => d.dropped && !twin(d, v)).length;
   if (!clean.length || !bad.some(v => of(v).length || left(v))) return null; const model = S.pictures && (pdfs.find(d => bad.every(v => twin(d, v))) || pdfs[0]), TEXT = { photo: 'At an angle, with a shadow, slightly blurred.', fax: 'Copied many times: crooked, with specks, only black and white.', stamp: 'A round stamp and a pen line across the text.' };
   return h('section', { class: 'block dark' }, h('h2', {}, 'Stress test: the same circulars as bad copies'), h('p', { class: 'soft' }, 'Undoc makes the damage, and Patram reads every page again.'),
     h('div', { class: 'trio', style: 'margin-top:1.6rem' }, bad.map(v => { const set = of(v), done = set.filter(d => d.result), t = score(done), more = left(v), F = (S.first || {})[v], waiting = set.length - done.length, mine = model && docs.get(v + model.id.slice(5)), open = (mine && mine.result ? mine : done[0] || {}).id;

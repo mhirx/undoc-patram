@@ -126,8 +126,9 @@ class Desk:
     def _touch(self, d): self.rev += 1; d["rev"] = self.rev
     def _put(self, name, variant, **more):
         k = f"{variant}/{ident(name)}"; d = self.docs.setdefault(k, dict(id=k, file=name, variant=variant, order=len(self.docs))); d.update(more); self._touch(d); return d
-    def add(self, name, data):
-        """A PDF, a ZIP of PDFs, or saved results. Returns what happened, in words the page can show."""
+    def add(self, name, data, dropped=False):
+        """A PDF, a ZIP of PDFs, or saved results. Returns what happened, in words the page can show.
+        dropped: a person added it on the page, so the stress test may read it again."""
         name = re.sub(r"[^\w .()-]", "_", Path(name.replace("\\", "/")).name)[-120:]; low = name.lower()
         if low.endswith(".zip"):
             try: z = zipfile.ZipFile(io.BytesIO(data)); inside = [i for i in z.infolist() if not i.is_dir() and not Path(i.filename).name.startswith((".", "_")) and "__MACOSX" not in i.filename]
@@ -137,7 +138,7 @@ class Desk:
             if saved: return self.add("raw_answers.jsonl", z.read(saved[0])) + [m for i in more for m in self.add(i.filename.rsplit("/", 1)[-1], z.read(i))]
             if not pdfs: return [f"{name} has no PDFs in it."]
             if sum(i.file_size for i in pdfs) > 400e6: return [f"{name} is too big. Split it into smaller ZIPs."]
-            return [m for i in pdfs for m in self.add(i.filename, z.read(i))]
+            return [m for i in pdfs for m in self.add(i.filename, z.read(i), dropped)]
         if low.endswith(".jsonl"):
             try:
                 lines = data.decode("utf-8").splitlines(); first = json.loads(next((l for l in lines if l.strip()), "{}"))
@@ -151,21 +152,23 @@ class Desk:
         if not data[:1024].lstrip().startswith(b"%PDF"): return [f"{name} is not a real PDF. Download it again from the RBI site."]
         with self.lock:
             old = self.docs.get(f"clean/{ident(name)}")
-            if old and old["status"] != "failed" and old.get("path"): return [f"{name} is already here."]
+            if old and old["status"] != "failed" and old.get("path"):
+                if dropped and not old.get("dropped"): old["dropped"] = True; self._touch(old)          # a person added it: the stress test may read it again
+                return [f"{name} is already here."]
         path = self.folder / "pdf" / (stem(name) + ".pdf"); path.write_bytes(data)
         try: pages = page_count(path)
         except Exception: return [f"{name} could not be opened. It may be damaged or locked with a password."]
         with self.lock:
             old = self.docs.get(f"clean/{ident(name)}")
             if old and old["status"] == "done" and old["result"]:                # its saved answers are here: keep the PDF only for the stress test
-                old["path"] = str(path); self._touch(old); return [f"{name} was read before, so it is not read again. It is ready for the stress test."]
-            self._put(name, "clean", status="waiting", pages=pages, path=str(path), result=None)
+                old["path"] = str(path); old["dropped"] = old.get("dropped") or dropped; self._touch(old); return [f"{name} was read before, so it is not read again. It is ready for the stress test."]
+            d = self._put(name, "clean", status="waiting", pages=pages, path=str(path), result=None); d["dropped"] = d.get("dropped") or dropped
         return []
     def count(self): return sum(d["variant"] == "clean" and d["status"] in ("waiting", "reading", "done") for d in list(self.docs.values()))
     def again(self, variant):
-        """Read every clean circular once more, as a damaged copy."""
+        """Read every circular that a person added on the page once more, as a damaged copy. Circulars only opened from saved results are left as they are."""
         with self.lock:
-            todo = [d for d in list(self.docs.values()) if d["variant"] == "clean" and d.get("path") and f"{variant}/{ident(d['file'])}" not in self.docs]
+            todo = [d for d in list(self.docs.values()) if d["variant"] == "clean" and d.get("path") and d.get("dropped") and f"{variant}/{ident(d['file'])}" not in self.docs]
             for d in todo: self._put(d["file"], variant, status="waiting", pages=d["pages"], path=d["path"], result=None)
         return len(todo)
     def stop(self):
@@ -331,7 +334,7 @@ class Desk:
             docs = list(self.docs.values()); fresh = boot != self.boot; done = [d for d in docs if d["status"] == "done"]; now = next((d for d in docs if d["status"] == "reading"), None) or self.docs.get(self.copying) or self.docs.get(self.asking)
             left = sum(d["pages"] for d in docs if d["status"] in ("waiting", "reading")); pace = sum(self.pace[-8:]) / len(self.pace[-8:]) if self.pace else 0
             merged = {d["id"]: dict(self._merged(d), variant=d["variant"]) for d in done}
-            show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")))
+            show = lambda d: dict({k: d.get(k) for k in ("id", "file", "variant", "order", "status", "pages", "seconds", "error", "rev")}, result=merged.get(d["id"]), pdf=bool(d.get("path")), dropped=bool(d.get("dropped")))
             return dict(boot=self.boot, rev=self.rev, patram=self.patram, loading=self.loading(), far=bool(self.far), note=self.note, ids=[d["id"] for d in docs], docs=[show(d) for d in docs if fresh or d["rev"] > since],
                         now=dict(id=now["id"], file=now["file"], step=self.step) if now else None, waiting=sum(d["status"] == "waiting" for d in docs), left=round(left * pace),
                         can_repeat=any(d.get("path") and d["variant"] == "clean" for d in docs), labels=LABELS, conditions=CONDITIONS, evaluation=evaluation([dict(self._result(d), variant=d["variant"]) for d in done]),
@@ -393,7 +396,7 @@ def make_app(desk):
     async def upload(request: Request, name: str):
         data = await request.body()
         if len(data) > LIMIT_MB * 1e6: return dict(added=0, messages=[f"{name} is over {LIMIT_MB} MB. Split it into smaller files."])
-        before = desk.count(); messages = await run_in_threadpool(desk.add, name, data)
+        before = desk.count(); messages = await run_in_threadpool(desk.add, name, data, True)
         return dict(added=0 if messages and messages[0].startswith("Opened") else desk.count() - before, messages=messages)
     @app.post("/again")
     def again(variant: str): return dict(added=desk.again(variant) if variant in DAMAGE else 0)
@@ -445,7 +448,7 @@ if __name__ == "__main__":
     for path in [a for a in sys.argv[1:] if not a.startswith("--")]:
         file = next((f for f in (Path(path), HERE / path) if f.is_file()), None)          # also when the page is started from another folder
         if not file: print(f"{path} was not found. Run this inside the undoc-patram folder, the one with app.py in it.", flush=True); continue
-        print(*desk.add(file.name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", file.read_bytes()), sep="\n", flush=True)
+        print(*desk.add(file.name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", file.read_bytes(), True), sep="\n", flush=True)
     if "--open" in sys.argv: webbrowser.open("http://127.0.0.1:7860")
     if "--patram" in sys.argv: load_patram(desk, os.environ["HF_TOKEN"])
     while True: time.sleep(60)

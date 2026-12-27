@@ -213,7 +213,7 @@ After each circular, Patram also answers the five more questions, about 20 secon
 
 - **Everything on Kaggle:** import `kaggle/undoc-page.ipynb` in the same way. It shows a link to the page itself.
 - **On your own GPU:** install `requirements-patram.txt`, set `HF_TOKEN`, and run `python app.py --patram`. Patram needs about 20 GB of GPU memory.
-- **Stress test:** after reading, open **Results** and go down to the stress test. There is one button for each bad copy: phone photo, old fax and office stamp. Patram then reads every circular again as that bad copy. In a new session, drop your old `undoc-results.zip` first and then the same PDFs: they are not read again, and the buttons appear at once.
+- **Stress test:** after reading, open **Results** and go down to the stress test. There is one button for each bad copy: phone photo, old fax and office stamp. Patram then reads every circular you added on the page again, as that bad copy. In a new session, drop your old `undoc-results.zip` first and then the same PDFs: they are not read again, and the buttons appear at once.
 
 </details>
 

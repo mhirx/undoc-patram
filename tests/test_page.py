@@ -73,10 +73,14 @@ def test_what_must_my_bank_do():
         assert requests.get(f"http://127.0.0.1:{PORT}/bank", params=bad, timeout=20).json() == {} and requests.get(f"http://127.0.0.1:{PORT}/bank.ics", params=bad, timeout=20).status_code == 404
 
 def test_every_saved_answer():
-    """app.py --all: every saved answer in results/ opens, also the five more answers and the new texts, and the timeline of the capital rule has all 13 circulars."""
+    """app.py --all: every saved answer in results/ opens, also the five more answers and the new texts, and the timeline of the capital rule has all 13 circulars.
+    The stress test reads none of them again, until a person adds the PDF of one on the page."""
     other = app.Desk(folder / "all-session"); app.load_saved(other); clean = {d["id"] for d in other.docs.values() if d["variant"] == "clean" and d["status"] == "done"}
     assert len(clean) == 62 and sum(bool(d["result"]["more"]) for d in other.docs.values() if d["id"] in clean) == 62 and len(other.timeline("2026-12-27")[0]["circulars"]) == 13
     assert all(other.docs[k].get("path") for k in clean) and not any(d["status"] == "waiting" for d in other.docs.values())          # every page can be seen, and nothing is read again
+    pdf = next(p for p in sorted((ROOT / "circulars").glob("*")) if p.suffix.lower() == ".pdf" and f"photo/{app.ident(p.name)}" not in other.docs)
+    assert other.again("photo") == 0 and other.add(pdf.name, pdf.read_bytes(), True) == [f"{pdf.name} is already here."]
+    assert [d["file"] for d in other.state(0, "")["docs"] if d["dropped"]] == [pdf.name] and other.again("photo") == 1 and other.again("photo") == 0
 
 def test_pictures_of_the_page():
     """The page as Patram saw it. A bad copy has the same size and other pixels, also before Patram has read it."""
