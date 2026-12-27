@@ -431,7 +431,10 @@ def start(folder="undoc-session", port=7860, copy=True):
 
 if __name__ == "__main__":
     desk = start(HERE / "undoc-session", copy="--no-wording" not in sys.argv); print("Undoc is running. Open http://127.0.0.1:7860\nClose this window to stop it.", flush=True)
-    for path in [a for a in sys.argv[1:] if not a.startswith("--")]: print(*desk.add(Path(path).name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", Path(path).read_bytes()), sep="\n", flush=True)
+    for path in [a for a in sys.argv[1:] if not a.startswith("--")]:
+        file = next((f for f in (Path(path), HERE / path) if f.is_file()), None)          # also when the page is started from another folder
+        if not file: print(f"{path} was not found. Run this inside the undoc-patram folder, the one with app.py in it.", flush=True); continue
+        print(*desk.add(file.name if path.lower().endswith((".zip", ".pdf")) else "raw_answers.jsonl", file.read_bytes()), sep="\n", flush=True)
     if "--open" in sys.argv: webbrowser.open("http://127.0.0.1:7860")
     if "--patram" in sys.argv: load_patram(desk, os.environ["HF_TOKEN"])
     while True: time.sleep(60)

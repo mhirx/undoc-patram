@@ -168,6 +168,8 @@ The decisions are saved in `reviews.jsonl` in `undoc-results.zip`, and `answers.
 
 ### See it without a GPU
 
+In the folder with `app.py` in it. A ZIP from GitHub unpacks into `undoc-patram-main\undoc-patram-main`, so go into the inner one:
+
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
