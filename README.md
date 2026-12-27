@@ -14,7 +14,7 @@ Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](htt
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
-  <img alt="Silent errors per test, Patram alone and Patram + Undoc. First test 40 and 9, phone photo 46 and 12, old fax 42 and 10, office stamp 45 and 11, public RBI dataset 33 and 8, new circulars 18 and 3, new texts 20 and 6, five more answers 52 and 2, bank lists 5 and 4." src="docs/results-light.svg" width="880">
+  <img alt="Silent errors per test, Patram alone and Patram + Undoc. First test 40 and 9, phone photo 46 and 12, old fax 42 and 10, office stamp 45 and 11, public RBI dataset 33 and 8, new circulars 18 and 3, 12 newest circulars 35 and 5, new texts 20 and 6, five more answers 52 and 2, bank lists 5 and 4." src="docs/results-light.svg" width="880">
 </picture>
 
 </div>
@@ -39,6 +39,7 @@ Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](htt
 | Bad copy: office stamp | same 28 | 45 | **11** | −76% | 29 |
 | Public RBI dataset, answers by someone else | same 28 | 33 | **8** | −76% | 21 |
 | **New circulars on the capital rule** | 12 circulars | 18 | **3** | −83% | 13 |
+| **12 newest circulars, taken in order** | 12 circulars | 35 | **5** | −86% | 11 |
 | New texts, word for word | 47 texts | 20 | **6** | −70% | 7 |
 | Five more answers per circular | 200 answers | 52 | **2** | −96% | 24 |
 | What must my bank do? Circulars left out of a list | 440 pairs | 5 | **4** | −20% | 24 extra "maybe" |
@@ -342,7 +343,31 @@ All 3 mistakes are in the list of rule changes, so we made Undoc more careful in
 
 To repeat the table: `python versions.py`
 
-<!-- FRESH SECTION -->
+### The 12 newest circulars: one fair test of everything
+
+On 27 December Patram read the 14 newest notifications on RBI's website, in their order, without choosing. A rule fixed before anyone saw an answer left out the two of more than 20 pages, so 12 remain, with 141 pages. **Every check was locked before Patram read them**, and we wrote their answer key while it read and locked it before anyone opened its answers ([`LOCKED.md`](LOCKED.md)).
+
+| 12 newest circulars | Patram alone | Patram + Undoc | 🟡 Sent to a person |
+|---|---:|---:|---:|
+| 🔴 Answers and rule changes: 96 answers, 73 rule changes | 35 | **5** | 4 answers, 7 rule changes |
+| 🔴 Five more answers: 60 answers | 31 | **2** | 21 |
+| 🔴 Circulars left out of a bank's list: 132 pairs | 0 | **0** | none extra |
+
+92 of the 96 answers needed no person, and 91 of those were right. With the strict checks 1 silent error is left, and 36 answers and 80 rule changes go to a person.
+
+**Of the 5, 3 are mistakes of our key or of counting:**
+
+- RBI/DOR/2026-27/349 also changes paragraph 155: "(iv)In paragraph 155 of the said Directions, after the word “thereto”, the words ... shall be inserted". Our key does not have it, because we overlooked it. Undoc listed it rightly.
+- RBI/DOR/2026-27/341 orders "After paragraph 29 of the said Directions, Paragraph 29A to 29D shall be inserted". Undoc listed 29B and 29C as changes of their own. Both are true, but our key has one line for the whole insertion, and the locked scorer counts extra lines as wrong.
+
+**The other 2 are real:**
+
+- RBI/DPSS/2026-27/484 repeals 4 circulars, named in a table on page 8. Patram found none of them, so Undoc said that the circular replaces nothing. This is the same weakness as in the circular of 24 December.
+- RBI/DOR/2026-27/339 inserts an Explanation after paragraph 72(iii), at the same place where it also inserts another sub-paragraph. Undoc's list has only the other one, and version 2.1 took the two orders for one.
+
+**In the five more answers,** both silent errors are deadlines that Patram did not find: the time limits "T + 1 day" and "T + 5 days" in a table of RBI/DPSS/2026-27/484, and "prior intimation of at least five working days" in RBI/DOR/2026-27/343. Of the 21 answers for a person, 5 were right: "five working days" is written in words that the deadline rule cannot read.
+
+One limit: 9 of the 12 are the same amendment for nine types of bank, so they are alike. To repeat it: `python fresh.py results/fresh.jsonl results/more-fresh.jsonl`
 
 ### One more circular, two days old
 
@@ -544,8 +569,9 @@ The checks were built with these, so this is not a test.
 
 ## 🚧 What we did not solve
 
-- **What Patram overlooks.** Undoc checks what Patram says. When Patram finds nothing, Undoc cannot tell, as with the repealed circulars of 24 December and the deadlines of RBI/2026-27/204. Next: ask again when Patram finds nothing, as we already do for the start date.
+- **What Patram overlooks.** Undoc checks what Patram says. When Patram finds nothing, Undoc cannot tell, as with the repealed circulars of 24 December and of RBI/DPSS/2026-27/484, and the deadlines of RBI/2026-27/204. Next: ask again when Patram finds nothing, as we already do for the start date.
 - **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
+- **Two orders at one place.** When a circular inserts two things after the same paragraph, version 2.1 can take them for one change, as in RBI/DOR/2026-27/339.
 - **RBI is never the reader.** In RBI/2025-26/100 Patram named the Reserve Bank of India as the reader, and the checks accepted it. A rule that ignores RBI's own name would keep that circular in every bank's list.
 - **Small tests.** Our tests are small, so they show that silent errors are rare, not that they are zero.
 - **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.

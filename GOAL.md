@@ -16,7 +16,8 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 | 6 | "Which version of this rule applies today?" | Timeline of the 13 circulars that changed the capital rule for commercial banks in 2026, each with its proof sentence | **Done:** Undoc never shows a wrong day as right, and when a person has settled 11 answers, all 448 days are right |
 | 7 | Five more answers per circular (version 4): department, Act, deadline, who is exempt, changed numbers | 200 answers in the 40 test and new circulars, scored with the locked key | **Missed: 2** (Patram alone: 52). One is a mistake of our key, the other a deadline that Patram overlooked in a circular of 86 pages. 12% go to a person |
 | 8 | "What must my bank do?": the circulars for one type of bank, with their dates and a calendar file | 40 test and new circulars × 11 types, each list compared with a list made from the locked key | **Missed: 4** times a circular was wrongly left out of a list (Patram alone: 5). All 4 come from one wrong answer about who must follow a circular, which the checks of version 2 accepted. 0 in the 12 new circulars (Patram alone: 1). No blind test: written after we had seen the readers in the key |
-| 9 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results and the write-up are final. The repo has to go public, and the video is to do |
+| 9 | The 12 newest RBI circulars, taken in order: one fair test of every locked check | `fresh.py`, with a key locked before anyone opened Patram's answers | **Missed: 5** silent errors in 96 answers and 73 rule changes (Patram alone: 35). 3 of them are a mistake of our key or of counting, 2 are real. Five more answers: **2** (Patram alone: 31). Bank lists: **0** (Patram alone: 0) |
+| 10 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results and the write-up are final. The repo has to go public, and the video is to do |
 
 ## Plan for today
 
@@ -28,7 +29,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 
 1. Patram does the reading. Never read the text inside the PDF, and never use another AI model.
 2. The checks are plain rules in `undoc_check.py`, `every_change.py`, `strict.py`, `undoc_check3.py`, `line_ends.py`, `quoted_names.py`, `undoc_check4.py` and `my_bank.py`. No AI there.
-3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py`, `new_circulars.py`, `every_change.py`, `strict.py`, `more_fields.py`, `undoc_check4.py`, `more_score.py`, `my_bank.py`, `my_bank_score.py` and all answer keys (`rbi-*.csv`, `newest-*.csv` and `more-answer-key.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes.
+3. Do not change the locked files: `undoc_check.py`, `evaluate.py`, `prompts.py`, `read_circular.py`, `damage.py`, `archive.csv`, `wording.py`, `undoc_check3.py`, `wording_score.py`, `line_ends.py`, `quoted_names.py`, `new_circulars.py`, `every_change.py`, `strict.py`, `more_fields.py`, `undoc_check4.py`, `more_score.py`, `my_bank.py`, `my_bank_score.py`, `fresh.py` and all answer keys (`rbi-*.csv`, `newest-*.csv`, `more-answer-key.csv` and `fresh-*.csv`). Their fingerprints are in `LOCKED.md`. `undoc_check_v1.py` gave the first result and never changes.
 4. Never adjust a check to fix a mistake seen in the 28 test circulars or the 12 new ones. Use the 9 practice circulars and the 459 other circulars for that.
 5. When in doubt, send the answer to review. A review costs a minute. A silent error costs trust.
 6. Report every number as it is, including failures.
@@ -44,6 +45,7 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 - `wording.py`, `undoc_check3.py`, `wording_score.py`: the exact new text of a changed rule (version 3). `line_ends.py`: version 3.1. `quoted_names.py`: version 3.2. All scores: `python new_texts.py`
 - `more_fields.py`, `undoc_check4.py`, `more_score.py`: five more answers (version 4): department, Act, deadline, who is exempt, changed numbers. Score: `python more_score.py results/more-test.jsonl results/test.jsonl results/timeline.jsonl results/december.jsonl`
 - `my_bank.py`, `my_bank_list.py`, `my_bank_score.py`: "What must my bank do?", the circulars for one type of bank or company, with dates and a calendar file. Score: `python my_bank_score.py results/test.jsonl results/timeline.jsonl results/more-test.jsonl`
+- `fresh.py`, `fresh-*.csv`: the 12 newest circulars, one fair test of every locked check. Score: `python fresh.py results/fresh.jsonl results/more-fresh.jsonl`
 - `timeline.py`: which version of a rule applies on a given day. `timeline_score.py`: is it right on every day?
 - `new_circulars.py`: the fair test of version 2, all new circulars counted strictly
 - `newest.py`: the two circulars on the capital rule that are newer than the locked answer key

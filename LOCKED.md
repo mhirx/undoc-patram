@@ -241,3 +241,5 @@ Choices in the key: a time limit such as "T + 1 day" is written "1 day". "Prior 
 | fresh-circulars-answer-key.csv | 99661f806e22489e7432dff3c78f65703138d4276c97a27f28ddc02b4bb822d6 |
 | fresh-changes-answer-key.csv | c2cf701f752c3ac47a5b8eed9a6e3c804caccecceaf391d0e40e0bde5b6bbd73 |
 | fresh-more-answer-key.csv | a805915e2570527bb38c67077960e1f6716273061dde56c859e2bc48c1923d14 |
+
+What came out, scored once at 16:10 IST: version 2 lets 5 silent errors through in 96 answers and 73 rule changes (Patram alone: 35). One of the 5 is a change that our key misses: RBI/DOR/2026-27/349 writes "(iv)In paragraph 155" without a space, and we overlooked that order. Two more are counting: RBI/DOR/2026-27/341 inserts "Paragraph 29A to 29D", and Undoc listed 29B and 29C as changes of their own, which the key has as one. The key stays locked, so all 5 count. The five more answers: 2 silent errors (Patram alone: 31 wrong). "What must my bank do?": no circular left out (Patram alone: none).

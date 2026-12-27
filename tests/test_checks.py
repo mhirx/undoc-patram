@@ -313,6 +313,14 @@ def test_my_bank_score():
     assert (got(practice["practice"]), got(total["test"]), got(total["timeline"])) == ((99, 0, 0, 0, 0), (308, 4, 4, 11, 14), (132, 1, 0, 6, 10))
     assert {n for who, _, n, *rest in dropped if who == "undoc"} == {"RBI/2025-26/100"}               # Patram said that the Reserve Bank of India must follow it, and the checks of version 2 accepted that
 
+def test_the_12_newest():
+    """The 12 newest circulars, scored once with every locked check, as in README.md: silent errors and what goes to a person."""
+    from fresh import score
+    eight, four, bank, _ = score([ROOT / "results/fresh.jsonl", ROOT / "results/more-fresh.jsonl"])
+    assert [eight[n]["silent"] for n in ("Patram alone", "version 2", "version 2.1", "strict checks")] == [35, 5, 5, 1] and (eight["version 2"]["answers for a person"], eight["version 2"]["changes for a person"]) == (4, 7)
+    t = {k: sum(c[k] for c in four.values()) for k in ("alone wrong", "right", "silent", "to a person")}
+    assert t == {"alone wrong": 31, "right": 37, "silent": 2, "to a person": 21} and (bank["alone left out wrongly"], bank["undoc left out wrongly"]) == (0, 0)
+
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
     from versions import NAMES, scores
