@@ -2,7 +2,7 @@
 
 **Patram reads RBI circulars. Undoc makes sure no wrong answer gets through without a warning, and shows which version of a rule applies today.**
 
-Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 December 2026, 11:59 PM. **We submit on Saturday 26 December.**
+Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 December 2026, 11:59 PM. **We submit before the deadline, as soon as the video is ready.**
 
 ## We are done when
 
@@ -17,13 +17,13 @@ Patram Innovision Hackathon, Track 3 "Zero silent errors". Deadline: Monday 28 D
 | 7 | Five more answers per circular (version 4): department, Act, deadline, who is exempt, changed numbers | 200 answers in the 40 test and new circulars, scored with the locked key | **Missed: 2** (Patram alone: 52). One is a mistake of our key, the other a deadline that Patram overlooked in a circular of 86 pages. 12% go to a person |
 | 8 | "What must my bank do?": the circulars for one type of bank, with their dates and a calendar file | 40 test and new circulars × 11 types, each list compared with a list made from the locked key | **Missed: 4** times a circular was wrongly left out of a list (Patram alone: 5). All 4 come from one wrong answer about who must follow a circular, which the checks of version 2 accepted. 0 in the 12 new circulars (Patram alone: 1). No blind test: written after we had seen the readers in the key |
 | 9 | The 12 newest RBI circulars, taken in order: one fair test of every locked check | `fresh.py`, with a key locked before anyone opened Patram's answers | **Missed: 5** silent errors in 96 answers and 73 rule changes (Patram alone: 35). 3 of them are a mistake of our key or of counting, 2 are real. Five more answers: **2** (Patram alone: 31). Bank lists: **0** (Patram alone: 0) |
-| 10 | Everything submitted | Public repo, video (3 minutes at most), write-up (2 pages at most) | The results and the write-up are final. The repo has to go public, and the video is to do |
+| 10 | Everything submitted | Public repo, one script for every evaluation, video (3 minutes at most), write-up (2 pages at most) | The repo is public (github.com/mhirx/undoc-patram), `python run_evaluation.py` prints every result, and the write-up is final. The video is to do |
 
 ## Plan for today
 
-1. Publish the repo.
-2. Record the video.
-3. Submit.
+1. Record the video.
+2. Put its link at the top of the README.
+3. Submit on HackerEarth.
 
 ## Rules for anyone working on this code, including AI assistants
 

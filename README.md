@@ -142,7 +142,7 @@ Pick your type of bank or company, and Undoc lists the circulars on the page tha
 
 - A circular is only left out when an answer that Undoc accepted proves it. For small finance banks, RBI/DOR/2025-26/380 is left out with RBI's own sentence: "'Commercial Banks' mean banking companies (other than Small Finance Banks, Payment Banks, and Local Area Banks)".
 - When Undoc is not sure, the circular stands under **Maybe**, with the reason. It is never dropped.
-- A title such as "Reserve Bank of India (Commercial Banks – ...) Directions" shows a rulebook for one type. Of the 459 other circulars, 76 are rulebooks for commercial banks. All 76 are labelled as meant for commercial banks only, and 61 of them have a twin for small finance banks.
+- A rulebook for one type, such as "Reserve Bank of India (Commercial Banks – ...) Directions", is left out for the other types. In the 459 other circulars, all 76 rulebooks for commercial banks are meant for commercial banks only.
 
 ### A person settles the reviews
 
@@ -362,31 +362,14 @@ On 27 December Patram read the 14 newest notifications on RBI's website, in thei
 
 **The other 2 are real:**
 
-- RBI/DPSS/2026-27/484 repeals 4 circulars, named in a table on page 8. Patram found none of them, so Undoc said that the circular replaces nothing. This is the same weakness as in the circular of 24 December.
+- RBI/DPSS/2026-27/484 repeals 4 circulars, named in a table on page 8. Patram found none of them, so Undoc said that the circular replaces nothing. This is the same weakness as in RBI/DPSS/2026-27/485 of 24 December, where Patram missed a list of 10.
 - RBI/DOR/2026-27/339 inserts an Explanation after paragraph 72(iii), at the same place where it also inserts another sub-paragraph. Undoc's list has only the other one, and version 2.1 took the two orders for one.
 
 **In the five more answers,** both silent errors are deadlines that Patram did not find: the time limits "T + 1 day" and "T + 5 days" in a table of RBI/DPSS/2026-27/484, and "prior intimation of at least five working days" in RBI/DOR/2026-27/343. Of the 21 answers for a person, 5 were right: "five working days" is written in words that the deadline rule cannot read.
 
+**The new texts, word for word,** are not scored here, because a word-for-word key needs RBI's own web text. Patram copied 63 of them twice (`results/wording-fresh.jsonl`). Undoc accepted the 34 where both copies agree letter by letter, and sent 29 to a person.
+
 One limit: 9 of the 12 are the same amendment for nine types of bank, so they are alike. To repeat it: `python fresh.py results/fresh.jsonl results/more-fresh.jsonl`
-
-### One more circular, two days old
-
-RBI/DPSS/2026-27/485 of 24 December 2026, read on 26 December with every check fixed: 2 silent errors from Patram alone, 1 with Undoc, 0 with the strict checks.
-
-<details>
-<summary>The answers, and the new kind of mistake</summary>
-
-Patram read its 15 pages in 5 minutes. We compared the 8 answers with the pages ourselves:
-
-| 8 answers | Patram alone | Undoc today | Strict checks |
-|---|---:|---:|---:|
-| ✅ Right | 6 | 5 | 5 |
-| 🟡 Sent to a person | 0 | 2 | 3 |
-| **🔴 Silent errors** | **2** | **1** | **0** |
-
-**The mistake that got through is a new kind.** Page 13 says "the following circulars and guidelines issued by Reserve Bank stand repealed", and a table names 10 of them. Patram read this page and found nothing. Undoc believed that and showed "The circular does not say". Our rules check what Patram says. They do not notice what it overlooks. The strict checks send this answer to a person. One circular is an example, not a score. Its answers are in `results/december.jsonl`.
-
-</details>
 
 ### New texts, word for word (version 3)
 
@@ -547,29 +530,19 @@ git -C benchmark checkout 47b395c
 python benchmark.py benchmark
 ```
 
-### Practice: 9 circulars
-
-The checks were built with these, so this is not a test.
-
-| 71 answers | Patram alone | Patram + Undoc |
-|---|---:|---:|
-| ✅ Right | 63 | 68 |
-| 🔴 Wrong, no warning | 8 | 0 |
-| 🟡 Sent to a person | 0 | 3 |
-
 ## 🔒 How we kept the tests fair
 
 > [!NOTE]
 > A test only counts when the checks were locked before anyone saw Patram's answers about it. Everything else is marked "not a fair test".
 
 - **Locked before the test.** Every set of checks, every score and every answer key has its fingerprint in [`LOCKED.md`](LOCKED.md), with the time it was locked and what was seen before. `tests/test_checks.py` fails if a locked file changes.
-- **Never repaired with a test circular.** When a test showed a mistake, we repaired it with the 9 practice circulars and the 459 other circulars, and tested the new version on circulars it had not seen.
+- **Never repaired with a test circular.** When a test showed a mistake, we repaired it with the 9 practice circulars and the 459 other circulars, and tested the new version on circulars it had not seen. The practice circulars are no test: there Undoc got 68 of 71 answers right, none wrong, and sent 3 to a person.
 - **Every raw answer is saved.** All of Patram's answers are in `results/`, so every score here can be repeated without a GPU.
 - **Our answer keys are public.** The keys of all our test circulars are in this repository (`rbi-*.csv`, `newest-*.csv`, `more-answer-key.csv`, `fresh-*.csv`). Anyone can download the same PDFs from RBI and test another model against them.
 
 ## 🚧 What we did not solve
 
-- **What Patram overlooks.** Undoc checks what Patram says. When Patram finds nothing, Undoc cannot tell, as with the repealed circulars of 24 December and of RBI/DPSS/2026-27/484, and the deadlines of RBI/2026-27/204. Next: ask again when Patram finds nothing, as we already do for the start date.
+- **What Patram overlooks.** Undoc checks what Patram says. When Patram finds nothing, Undoc cannot tell, as with the 10 repealed circulars of RBI/DPSS/2026-27/485 (24 December), the 4 of RBI/DPSS/2026-27/484, and the deadlines of RBI/2026-27/204. Next: ask again when Patram finds nothing, as we already do for the start date.
 - **Several places in one order.** "(c), (d), and (e) shall be deleted" must become three lines.
 - **Two orders at one place.** When a circular inserts two things after the same paragraph, version 2.1 can take them for one change, as in RBI/DOR/2026-27/339.
 - **RBI is never the reader.** In RBI/2025-26/100 Patram named the Reserve Bank of India as the reader, and the checks accepted it. A rule that ignores RBI's own name would keep that circular in every bank's list.
