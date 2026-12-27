@@ -427,9 +427,13 @@ def make_app(desk):
     return app
 
 def load_saved(desk):
-    """Every saved answer of Patram in results/: first the readings, then the five more answers and the copied new texts."""
+    """Every saved answer of Patram in results/: first the readings, then the five more answers and the copied new texts.
+    Then the PDFs in circulars/, so that the page shows their pages. They were read before, so they are not read again."""
     files = sorted((HERE / "results").glob("*.jsonl"), key=lambda f: (f.name.startswith(("more-", "wording-")), f.name))
-    return [m for f in files for m in desk.add("raw_answers.jsonl", f.read_bytes())]
+    said = [m for f in files for m in desk.add("raw_answers.jsonl", f.read_bytes())]
+    pdfs = sorted((HERE / "circulars").glob("*.PDF")) + sorted((HERE / "circulars").glob("*.pdf"))
+    for f in dict.fromkeys(pdfs): desk.add(f.name, f.read_bytes())
+    return said + ([f"Opened the PDFs of {len(set(pdfs))} circulars, so their pages can be seen."] if pdfs else [])
 
 def start(folder="undoc-session", port=7860, copy=True):
     """Starts the page in the background and returns the desk."""

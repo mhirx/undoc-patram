@@ -178,8 +178,7 @@ python -m venv .venv
 
 On Mac or Linux, write `.venv/bin/python` instead. The page opens at http://127.0.0.1:7860 with **every saved answer of Patram**: all 62 circulars of our tests, their bad copies, the five more answers and the new texts. Next time, `start.cmd` (or `python app.py --open`) opens it again as you left it.
 
-> [!NOTE]
-> The pictures of the pages need the PDFs, and RBI's circulars are not in this repository: RBI's site gives them only to a person in a browser. Every link is in the answer keys (the column `pdf_link`). Open one, save the PDF, and drop it on the page to see its pages next to Patram's answers.
+The PDFs of all 62 circulars are in [`circulars/`](circulars/), from RBI's website and unchanged, so the page also shows every page as Patram saw it.
 
 ### Read new circulars with Patram
 
@@ -618,13 +617,14 @@ The last seven need the public dataset, cloned into `benchmark` as shown above. 
 | `kaggle/` | The two notebooks. After changing a file, `python kaggle/pack.py` puts it into them |
 | `tests/` | Tests that need no GPU |
 | `results/` | Every raw answer from Patram, so the scores can be repeated |
+| `circulars/` | The 62 RBI circulars of our tests, unchanged, so the page can show their pages |
 | `docs/` | The write-up (2 pages), and the picture at the top of this file |
 
 </details>
 
 ## 📜 Data, credits and licence
 
-- RBI circulars are public documents from [rbi.org.in](https://www.rbi.org.in). They are not included here. The links are in the answer keys.
+- The 62 RBI circulars in [`circulars/`](circulars/) are from [rbi.org.in](https://www.rbi.org.in), reproduced accurately and without modification, with acknowledgement of the RBI as the source, as RBI's copyright policy allows. They are not covered by our MIT licence. Their links are in the answer keys.
 - `archive.csv` (numbers and dates of 459 circulars) comes from the `biplaw/rbi-amendment-extraction` dataset. Its labels are CC BY 4.0. The answer keys were made for this project from the text of the circulars.
 - `benchmark.py` uses the labels (CC BY 4.0) and the scorer (MIT) of [beat-the-giant](https://github.com/BiplawSingh/beat-the-giant) by Biplaw Singh. They are not copied here.
 - Patram 1.5 7B is by BharatGen (Apache 2.0).

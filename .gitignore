@@ -3,6 +3,9 @@ __pycache__/
 undoc-session/
 *.pdf
 !docs/write-up.pdf
+!circulars/*.pdf
+!circulars/*.PDF
 *.zip
 .env
 beat-the-giant/
+benchmark/
