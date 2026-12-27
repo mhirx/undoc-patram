@@ -12,6 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TESTS = [
+    ("The trade-off: accuracy among accepted answers against the share sent to a person", ["tradeoff.py"]),
     ("The first test: 28 circulars, version 1 of the checks", ["evaluate_v1.py", "results/test.jsonl"]),
     ("Stress test: the same 28 as a phone photo, an old fax and with an office stamp", ["evaluate_v1.py", "results/test.jsonl", "results/stress.jsonl"]),
     ("The fair test of version 2: 12 new circulars on the capital rule", ["new_circulars.py", "results/timeline.jsonl"]),

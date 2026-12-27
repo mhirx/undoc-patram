@@ -25,7 +25,7 @@ Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](htt
 |---|---|
 | Patram 1.5 copies printed numbers, dates and titles very well. But when a page does not say something, it often guesses, and nothing warns the reader. We call this a **silent error**. | Every answer gets 🟢 **Accept**, 🟡 **Review** (a person looks at it) or ⚪ **Abstain** (the circular does not say), from plain rules and the sentence that proves it. There is no second AI. |
 | **🏦 What a bank gets** | **📊 The result** |
-| Which version of a rule applies on any day, the new text of a changed rule word for word, and the circulars for its own type of bank, with their dates in a calendar file. | In every test of Patram's answers, Undoc cut the silent errors by 70% to 96%. The bank lists improved least, from 5 to 4. We did not reach zero, and every mistake is listed below. |
+| Which version of a rule applies on any day, the new text of a changed rule word for word, and the circulars for its own type of bank, with their dates in a calendar file. | On the 12 newest circulars, a fair test of everything, Undoc accepted 85% of the answers, all of them right, and sent 4% to a person. In every test it cut the silent errors by 70% to 96%. We did not reach zero, and every mistake is listed below. |
 
 ## 📊 Results at a glance
 
@@ -44,11 +44,26 @@ Patram Innovision Hackathon · Track 3 "Zero silent errors" · Team [@mhirx](htt
 | Five more answers per circular | 200 answers | 52 | **2** | −96% | 24 |
 | What must my bank do? Circulars left out of a list | 440 pairs | 5 | **4** | −20% | 24 extra "maybe" |
 
+### The trade-off: accepted answers against reviews
+
+This is what Track 3 asks for: how many answers Undoc accepts, how many of those are right, and how many it sends to a person. For the answers to the first eight questions:
+
+| Test | Patram alone:<br>right | Undoc: accepted ·<br>right among accepted ·<br>sent to a person | Strict checks: accepted ·<br>right among accepted ·<br>sent to a person |
+|:---|---:|---:|---:|
+| 28 test circulars (version 1, locked before) | 84.9% | 78% · 97.1% · 10.5% | 58% · 100% · 38.8% |
+| Bad copy: phone photo | 82.6% | 78% · 95.9% · 11.4% | 58% · 100% · 38.8% |
+| Bad copy: old fax | 83.1% | 78% · 95.3% · 10.5% | 58% · 100% · 38.8% |
+| Bad copy: office stamp | 83.1% | 78% · 96.5% · 11.9% | 58% · 100% · 39.3% |
+| 12 new circulars (version 2, locked before) | 88.5% | 82% · 100% · 8.3% | 60% · 100% · 39.6% |
+| **12 newest circulars (every check locked before)** | 94.8% | **85% · 100% · 4.2%** | 62% · 100% · 37.5% |
+
+The rest are answers where Undoc says that the circular does not say (abstain). Among those, 1 of 10 was wrong on the 12 newest, and none on the 28. The strict checks were chosen after we had seen the mistakes of the first rows, so for them only the last row is a fair test. To repeat it: `python tradeoff.py`
+
 > [!IMPORTANT]
 > **We did not reach zero.** Accept is a strong sign, not a guarantee. Every mistake that got through is listed in [Results in detail](#-results-in-detail).
 
 > [!TIP]
-> **Repeat every score with one command, without a GPU.** Every raw answer from Patram is saved in `results/`. You only need Python, nothing to install. It runs all 11 evaluations in about 10 seconds:
+> **Repeat every score with one command, without a GPU.** Every raw answer from Patram is saved in `results/`. You only need Python, nothing to install. It runs all 12 evaluations in about 10 seconds:
 > ```
 > git clone https://github.com/mhirx/undoc-patram && cd undoc-patram
 > python run_evaluation.py
@@ -551,6 +566,7 @@ python benchmark.py benchmark
 - **Two orders at one place.** When a circular inserts two things after the same paragraph, version 2.1 can take them for one change, as in RBI/DOR/2026-27/339.
 - **RBI is never the reader.** In RBI/2025-26/100 Patram named the Reserve Bank of India as the reader, and the checks accepted it. A rule that ignores RBI's own name would keep that circular in every bank's list.
 - **Small tests.** Our tests are small, so they show that silent errors are rare, not that they are zero.
+- **Not tested: handwritten pages and instructions hidden in a document.** Our stress test covers blurred, skewed and photocopied pages and stamps, but no handwriting, and no page that tries to give Patram orders. Undoc checks that a sentence proves an answer, not who wrote that sentence, so a hidden sentence that looks like a real order could get through.
 - **More rulebooks,** and a warning when a new circular changes a rule that a bank follows.
 
 ## 🧪 Tests and files
@@ -600,6 +616,7 @@ The last seven need the public dataset, cloned into `benchmark` as shown above. 
 | `my_bank_list.py` | The list for one type, in order of its dates, and the calendar file |
 | `my_bank_score.py` | Is a circular ever left out of a list wrongly? |
 | `fresh.py`, `fresh-*.csv` | The 12 newest circulars: one fair test of every locked check, with its own answer key |
+| `tradeoff.py` | Accuracy among accepted answers against the share sent to a person, on every test |
 | `run_evaluation.py` | **Runs every evaluation and prints the results**, in about 10 seconds, without a GPU |
 | `evaluate.py` | Judges and scores saved answers |
 | `wording_score.py`, `new_texts.py` | Is the new text the same as on RBI's website, letter by letter? `new_texts.py` shows every version on every set |

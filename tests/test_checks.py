@@ -324,7 +324,14 @@ def test_the_12_newest():
 def test_one_script_runs_every_evaluation():
     """run_evaluation.py, the one script that the hackathon asks for: it runs every evaluation in README.md with plain Python and prints the results."""
     r = subprocess.run([sys.executable, str(ROOT / "run_evaluation.py")], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
-    assert r.returncode == 0 and "11 of 11 evaluations ran" in r.stdout and "FAILED" not in r.stdout, r.stdout[-800:] + r.stderr[-800:]
+    assert r.returncode == 0 and "12 of 12 evaluations ran" in r.stdout and "FAILED" not in r.stdout, r.stdout[-800:] + r.stderr[-800:]
+
+def test_the_trade_off():
+    """tradeoff.py, as in README.md: on the 12 newest circulars Undoc accepts 82 of 96 answers, all right, and sends 4 to a person. On the 28 version 1 accepts 171, 5 of them wrong."""
+    from tradeoff import rows
+    got = {(r["test"], r["who"]): (r["accepted"], r["wrong"], r["person"]) for r in rows()}
+    assert got[("12 newest circulars (fair test of all)", "Normal checks, version 2.1")] == (82, 0, 4) and got[("12 newest circulars (fair test of all)", "Patram alone")] == (96, 5, 0)
+    assert got[("28 test circulars", "Version 1, locked before")] == (171, 5, 23) and got[("28 test circulars", "Strict checks")] == (128, 0, 85)
 
 def test_every_version():
     """Version 2, version 2.1 and the strict checks on every saved test, as in README.md: silent errors, and what goes to a person (answers, rule changes)."""
