@@ -66,6 +66,41 @@ def test_browser_followups():
     assert raw["primary"] and raw["more"] and isinstance(raw["words"], list)
     assert any(a["prompt"] == "more" for a in raw["more"])
 
+def test_cancel_browser_upload():
+    import threading, time
+    path = PDFS[1]
+    def send(id):
+        params = dict(name="cancel-test", variant="clean", browser="true", upload_id=id)
+        return far._send("POST", "docs", 0, params=params, data=path.read_bytes())["id"]
+    def cancel(id): return far._send("POST", f"docs/{id}/cancel", 0)["status"]
+    def state(id): return far._send("GET", f"docs/{id}", 0)
+    early, running, queued = "a"*24, "b"*24, "c"*24
+    assert requests.post(f"http://127.0.0.1:{PORT}/docs/{early}/cancel", timeout=5).status_code == 403
+    assert cancel(early) == "cancelled" and state(send(early))["status"] == "cancelled"
+    started, release, calls = threading.Event(), threading.Event(), []
+    def slow(*args):
+        calls.append(1)
+        started.set()
+        release.wait(10)
+        return "{}"
+    old, reader.ask = reader.ask, slow
+    try:
+        assert send(running) == running and started.wait(5)
+        assert state(send(queued))["status"] == "waiting"
+        assert cancel(queued) == cancel(running) == cancel(running) == "cancelled"
+        release.set()
+        for _ in range(100):
+            if not (reader.folder / f"{running}.pdf").exists(): break
+            time.sleep(.05)
+        assert len(calls) == 1
+        for id in (early, running, queued):
+            assert not (reader.folder / f"{id}.pdf").exists()
+            assert state(id)["status"] == "cancelled" and state(id)["raw"] is None
+        assert far.hello() == ("ready", "")
+    finally:
+        release.set()
+        reader.ask = old
+
 def test_a_break_does_no_harm():
     """Every second request fails. The answers still arrive, and nothing is read twice."""
     real, calls, n = requests.request, [], len(asked)

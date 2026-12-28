@@ -6,7 +6,7 @@ On your computer, Far sends a PDF and asks every 2 seconds how far it is. No req
 The page can also send one picture with one question (Far.ask). Version 3 uses that to copy the exact new wording of a rule.
 The link holds a secret key. Without it, nobody can use Patram.
 """
-import base64, hashlib, io, json, secrets, tempfile, threading, time
+import base64, hashlib, io, json, re, secrets, tempfile, threading, time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import requests, uvicorn
@@ -34,18 +34,37 @@ def run(page, port):
     raise RuntimeError(f"Port {port} is in use or did not start. Stop the other program that uses it, or restart, and run again.")
 
 # ---------- on Kaggle ----------
+class ReadCancelled(Exception):
+    """The user cancelled this document between model calls."""
+
 class Reader:
     """One worker, because Patram can only read one page at a time."""
     def __init__(self):
         self.key, self.docs, self.lock, self.ask, self.patram, self.note = secrets.token_urlsafe(16), {}, threading.Lock(), None, "loading", ""
         self.folder = Path(tempfile.mkdtemp(prefix="undoc-")); threading.Thread(target=self._work, daemon=True).start()
-    def add(self, name, variant, data, browser=False):
+    def add(self, name, variant, data, browser=False, upload_id=None):
         """The same PDF sent twice is read once, so the page can send it again when it got no reply."""
-        id = hashlib.sha256(f"{name}|{variant}|{browser}|".encode() + data).hexdigest()[:24]
+        # Browser clients choose an ID before upload, so a cancellation can arrive before the PDF.
+        if upload_id is not None and (not browser or not re.fullmatch("[a-f0-9]{24}", upload_id)):
+            raise ValueError("Invalid browser upload ID")
+        id = upload_id or hashlib.sha256(f"{name}|{variant}|{browser}|".encode() + data).hexdigest()[:24]
         with self.lock:
             if id not in self.docs or self.docs[id]["status"] == "failed":
                 (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name=name, variant=variant, browser=browser, status="waiting", step="waiting", raw=None, error="")
         return id
+    def cancel_upload(self, id):
+        with self.lock:
+            d = self.docs.get(id)
+            if d is None:
+                # Remember the cancellation if the upload request is still in transit.
+                self.docs[id] = dict(id=id, browser=True, status="cancelled", step="", raw=None, error="")
+                return "cancelled"
+            if not d.get("browser"): return "unknown"
+            if d["status"] in ("reading", "waiting"):
+                if d["status"] == "waiting": (self.folder / f"{id}.pdf").unlink(missing_ok=True)
+                d.update(status="cancelled", step="", raw=None)
+            return d["status"]
+
     def question(self, prompt, limit, data):
         """One question about one picture. The same question sent twice is asked once."""
         id = hashlib.sha256(f"{limit}|{prompt}|".encode() + data).hexdigest()[:24]
@@ -55,17 +74,32 @@ class Reader:
         return id
     def _work(self):
         while True:
-            d = next((d for d in list(self.docs.values()) if d["status"] == "waiting"), None) if self.ask else None
+            with self.lock:
+                d = next((doc for doc in self.docs.values() if doc["status"] == "waiting"), None) if self.ask else None
+                if d: d["status"] = "reading"
             if not d: time.sleep(0.2); continue
-            d["status"] = "reading"; path = self.folder / f"{d['id']}.pdf"
+            path = self.folder / f"{d['id']}.pdf"
+            def step(message):
+                with self.lock:
+                    if d["status"] == "cancelled": raise ReadCancelled()
+                    d["step"] = message
+            def ask(*args):
+                if d["status"] == "cancelled": raise ReadCancelled()
+                return self.ask(*args)
             try:
-                if d.get("question"): d["raw"] = self.ask(Image.open(io.BytesIO(path.read_bytes())).convert("RGB"), *d["question"])
+                if d.get("question"): raw = ask(Image.open(io.BytesIO(path.read_bytes())).convert("RGB"), *d["question"])
                 elif d.get("browser") and d["variant"] == "clean":
-                    d["raw"] = browser_read(path, self.ask, lambda m: d.update(step=m))
-                else: d["raw"] = read_pdf(path, d["name"], d["variant"], self.ask, lambda m: d.update(step=m))
-                d["status"] = "done"
-            except Exception as e: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300])
-            path.unlink(missing_ok=True)
+                    raw = browser_read(path, ask, step)
+                else: raw = read_pdf(path, d["name"], d["variant"], ask, step)
+                with self.lock:
+                    if d["status"] != "cancelled": d.update(raw=raw, status="done")
+            except ReadCancelled:
+                pass
+            except Exception as e:
+                with self.lock:
+                    if d["status"] != "cancelled": d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300])
+            finally:
+                path.unlink(missing_ok=True)
 
 def make_reader_app(reader):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -78,12 +112,18 @@ def make_reader_app(reader):
     @app.get("/state")
     def state(): return dict(ok=True)                                                  # link.py asks this to see whether the address works
     @app.get("/hello")
-    def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints(), asks=True)
+    def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints(), asks=True, cancel_upload=True)
     @app.post("/docs")
-    async def add(request: Request, name: str, variant: str, browser: bool = False):
+    async def add(request: Request, name: str, variant: str, browser: bool = False, upload_id: str = None):
         check(request); data = await request.body()
         if len(data) > LIMIT_MB * 1e6 or not data[:1024].lstrip().startswith(b"%PDF") or variant not in {"clean", *DAMAGE}: raise HTTPException(400)
-        return dict(id=reader.add(name[:200], variant, data, browser))
+        try: return dict(id=reader.add(name[:200], variant, data, browser, upload_id))
+        except ValueError: raise HTTPException(400) from None
+    @app.post("/docs/{id}/cancel")
+    def cancel(request: Request, id: str):
+        check(request)
+        if not re.fullmatch("[a-f0-9]{24}", id): raise HTTPException(400)
+        return dict(status=reader.cancel_upload(id))
     @app.post("/ask")
     async def question(request: Request):
         check(request); body = await request.body()
@@ -111,7 +151,8 @@ def keep_running(desk):
     """Keeps the Kaggle session busy, so it does not stop while Patram is reading. Shows one line per finished circular."""
     shown, last = 0, time.time()
     while True:
-        done = sum(d["status"] in ("done", "failed") for d in list(desk.docs.values())); total = len(desk.docs)
+        jobs = [d for d in list(desk.docs.values()) if d["status"] != "cancelled"]
+        done = sum(d["status"] in ("done", "failed") for d in jobs); total = len(jobs)
         if done != shown or time.time() - last > 240: print(time.strftime("%H:%M"), f"{done} of {total} read" if total else "waiting for your files", flush=True); shown, last = done, time.time()
         time.sleep(5)
 

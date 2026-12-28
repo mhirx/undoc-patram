@@ -204,6 +204,8 @@ The [web demo](https://mhirx.github.io/undoc-patram/) works without a GPU for al
 3. In the Kaggle editor, click **Run All**. Copy the full private link from step 2 into Undoc and click **Connect**. Keep Kaggle open while Patram loads, which can take about 8 minutes.
 4. Drop public RBI PDFs onto the page. Patram reads them on Kaggle. Undoc checks the returned answers in your browser or local app.
 
+In the web demo, **Cancel PDF** skips the current circular and continues with the next one. The updated notebook finishes any model call already in progress and skips the remaining questions for that file. **Stop after this one** clears the rest of the queue.
+
 The web demo keeps your uploads and reviews in the current tab. **Download results** before reloading. The local app saves completed circulars in `undoc-session/`. If Kaggle stops, run the notebook again and paste the new link. Keep the link private, clear cell outputs before sharing, and stop the Kaggle GPU session when finished.
 
 <details>
