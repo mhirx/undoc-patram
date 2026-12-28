@@ -35,7 +35,7 @@
     active=null;
     if(old){old.abort.abort();old.jobs.length=0;old.key='';}
     address.value='';
-    queue.hidden=true;
+    hideProgress();
     status('New PDFs · Optional',message,!!message);
   }
   async function request(session,path,body) {
@@ -55,12 +55,86 @@
       session.abort.signal.removeEventListener('abort',stop);clearTimeout(timeout);
     }
   }
-  function progress(session,text,id) {
-    queue.hidden=false;
-    queue.replaceChildren(document.createTextNode(text));
-    if(id) queue.append(' ',h('a',{href:'#/circulars/'+encodeURIComponent(id)},'See answers →'));
-    if(session.jobs.length>1) queue.append(' · '+(session.jobs.length-1)+' queued');
+  const bar=$('progress'), track=$('qtrack'), action=$('qaction'), resultLink=$('qresult');
+  let clock;
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--queue-height',queue.offsetHeight+'px');
+  }).observe(queue);
+  function hideProgress() {
+    clearInterval(clock);
+    queue.hidden=true;
+    resultLink.removeAttribute('href');
+    document.documentElement.style.removeProperty('--queue-height');
   }
+  function duration(seconds) {
+    const n=Math.max(0,Math.round(seconds));
+    return n<60?n+'s':Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s';
+  }
+  function elapsed(session) {
+    const now=Date.now();
+    const estimate=session.estimate;
+    const remaining=estimate ? Math.ceil((estimate-now)/1000) : 0;
+    $('qtime').textContent=duration((now-session.started)/1000)+' elapsed'+
+      (remaining>0?' · ~'+duration(remaining)+' left in this pass':'');
+  }
+  function counts(session) {
+    const queued=session.jobs.length, finished=session.done+session.errors;
+    const parts=[session.done+' of '+(finished+queued)+' checked'];
+    if(session.errors)parts.push(session.errors+' failed');
+    if(queued>1)parts.push((queued-1)+' queued');
+    $('qcount').textContent=parts.join(' · ');
+    action.hidden=queued===1 && session.running;
+    action.textContent=!queued?'Dismiss':session.running?'Stop after this one':'Clear queue';
+  }
+  // Only consecutive passes report a meaningful page count. Copies can skip or repeat pages.
+  function progress(session,step,state='busy') {
+    if(active!==session)return;
+    const file=session.jobs[0];
+    queue.hidden=false;
+    queue.dataset.state=state;
+    const name=file?.name || session.lastFile || '';
+    if($('qfile').textContent!==name)$('qfile').textContent=name;
+    const label=step.charAt(0).toUpperCase()+step.slice(1);
+    if($('doing').textContent!==label)$('doing').textContent=label;
+    counts(session);
+    resultLink.hidden=state==='busy'||!session.lastId;
+    if(!resultLink.hidden)resultLink.href='#/circulars/'+encodeURIComponent(session.lastId);
+    const match=step.match(/^(reading |looking for the start date, |listing the changes, |five more answers, |looking for the Act, )page (\d+) of (\d+)$/i);
+    const page=Number(match?.[2]), total=Number(match?.[3]);
+    if(state!=='busy') {
+      clearInterval(clock);
+      session.estimate=null;
+      bar.max=1;bar.value=state==='done'?1:0;
+    } else if(match && page>=1 && page<=total) {
+      const key=match[1]+total;
+      if(session.pass?.key!==key)session.pass={key,first:page,at:Date.now()};
+      const pass=session.pass;
+      if(pass.page!==page) {
+        const samples=page-pass.first, ms=Date.now()-pass.at;
+        session.estimate=samples>0 && ms>=2000 ? Date.now()+ms/samples*(total-page+1) : null;
+        pass.page=page;
+      }
+      bar.max=total;bar.value=page-1;
+      track.style.setProperty('--done',100*(page-1)/total+'%');
+      track.style.setProperty('--part',100/total+'%');
+    } else {
+      session.pass=null;session.estimate=null;
+      bar.removeAttribute('value');
+      track.style.removeProperty('--done');track.style.removeProperty('--part');
+    }
+    bar.setAttribute('aria-valuetext',label);
+    elapsed(session);
+  }
+  action.onclick=()=>{
+    if(!active||!active.jobs.length){hideProgress();return;}
+    if(active.running) {
+      active.jobs.splice(1);
+      counts(active);
+    } else {
+      active.jobs.length=0;
+      hideProgress();
+    }
+  };
   function fileName(file) {
     const base=file.name.replace(/\.pdf$/i,'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,96).toLowerCase()||'circular';
     let name=base, i=1;
@@ -71,7 +145,7 @@
     const name=fileName(file), id='clean/'+name.slice(0,-4);
     if(file.size>60000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0,1024).text()).trimStart().startsWith('%PDF'))
       throw new ModelError('Choose a PDF up to 60 MB.');
-    progress(session,'Sending '+file.name+' to Patram…');
+    progress(session,'Uploading PDF to Patram…');
     const job=await request(session,'docs?variant=clean&browser=true&name='+encodeURIComponent(name.slice(0,-4)),file);
     if(!/^[a-f0-9]{24}$/.test(job.id)) throw new ModelError('Unexpected reply from the notebook.');
     while(session===active) {
@@ -79,13 +153,13 @@
       if(session!==active) return;
       if(result.status==='failed'||result.status==='unknown') throw new ModelError('Patram could not finish this file. Check the notebook and try again.');
       if(result.status==='done'){
-        progress(session,'Checking the answers for '+file.name+'…');
+        progress(session,'Undoc is checking the answers…');
         const response=await call({action:'ingest',file:name,raw:result.raw});
         const url=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));
         uploadUrls.set(id,url);
         update(response);
         if(session!==active)return;
-        progress(session,file.name+' · Undoc finished checking.',id);
+        session.lastId=id;
         if(!session.opened) {
           session.opened=true;
           find='';$('search').value='';show='uploads';group='all';go(id);
@@ -93,7 +167,7 @@
         return;
       }
       if(!['reading','waiting'].includes(result.status)) throw new ModelError('Unexpected job status.');
-      progress(session,file.name+' · '+(result.step||result.status));
+      progress(session,result.status==='waiting'?'Waiting for Patram…':result.step||'Reading the circular…');
       await pause(2000);
     }
   }
@@ -103,15 +177,26 @@
     try{
       while(session===active && session.jobs.length && session.ready) {
         const file=session.jobs[0];
-        try {await read(session,file);}
-        catch(err) {
+        session.lastFile=file.name;
+        progress(session,'Opening PDF…');
+        try {
+          await read(session,file);
+          if(active!==session)return;
+          session.done++;
+        } catch(err) {
           if(session!==active)return;
+          session.errors++;
           const note=err instanceof ModelError?err.message:'Check the notebook connection and try again.';
-          linknote.textContent=file.name+' · '+note;
-          queue.hidden=true;
+          session.error=file.name+' · '+note;
+          linknote.textContent=session.error;
+          linknote.classList.add('error');
         }
         session.jobs.shift();
       }
+      if(session!==active)return;
+      if(session.jobs.length)progress(session,'Waiting for Patram…');
+      else if(session.errors)progress(session,session.error,'error');
+      else progress(session,'Undoc finished checking.','done');
     } finally {session.running=false;}
   }
   async function watch(session){
@@ -177,9 +262,16 @@
   function enqueue(files){
     if(!active?.verified||!S){linknote.textContent='Connect your model before adding PDFs.';return;}
     if(!files.length)return;
-    if(!active.jobs.length)active.opened=false;
+    if(!active.jobs.length) {
+      clearInterval(clock);
+      Object.assign(active,{opened:false,done:0,errors:0,lastId:null,started:Date.now(),estimate:null,pass:null});
+      const session=active;
+      clock=setInterval(()=>elapsed(session),1000);
+      if(linknote.classList.contains('error')){linknote.textContent='';linknote.classList.remove('error');}
+    }
     active.jobs.push(...files);
-    if(!active.ready)progress(active,'Waiting for Patram to load…');
+    if(active.running)counts(active);
+    else if(!active.ready)progress(active,'Waiting for Patram to load…');
     run(active);
   }
   $('picker').onchange=e=>{enqueue([...e.target.files]);e.target.value='';};

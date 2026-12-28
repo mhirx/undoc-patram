@@ -22,7 +22,7 @@
   --bar: 3.5rem; --thread: 16.5rem; --edge: max(1.5rem, calc(50vw - 46rem));
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--bar) + 4rem); }
+html { scroll-padding-top: calc(var(--bar) + 4rem + var(--queue-height,0px)); }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.45 "Anek Latin", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, ol, dl, dd { margin: 0; } ol { padding: 0; list-style: none; }
 h1 { font-size: 2.6rem; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
@@ -207,8 +207,33 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 #setup li {margin:.4rem 0}
 #linker .ready {color:var(--good-ink)}
 #linker .error {color:var(--bad-ink)}
-#queue {padding:.55rem var(--edge);background:var(--ink);color:white;overflow-wrap:anywhere}
-#queue a {color:white;font-weight:600}
+#queue {position:sticky;top:var(--bar);z-index:15;background:var(--ink);color:white;padding:.7rem var(--edge) .85rem;border-top:1px solid #343b6b;box-shadow:0 3px 9px #12163a22}
+#queue .qrow {display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap}
+#doing {font-weight:600;flex:1 1 18rem;overflow-wrap:anywhere;line-height:1.25}
+#qfile {display:block;font-size:.91rem;font-weight:400;color:#c4cef8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(65vw,48rem)}
+#qstatus {min-width:0;flex:1 1 18rem}
+#qcount,#qtime {color:#d2dbff;font-variant-numeric:tabular-nums;font-size:.96rem}
+#queue a {color:#9ef4c2;font-weight:650}
+#queue button {background:transparent;color:white;border:1px solid #808dca;padding:.3rem .65rem;font-size:.93rem}
+#queue button:hover {background:#293061}
+#qtrack {position:relative;margin-top:.55rem;overflow:hidden;border-radius:.35rem;background:#414d87}
+#progress {height:.45rem;margin:0;background:#414d87}
+#progress::-webkit-progress-bar {background:#414d87}
+#queue[data-state="busy"] #qtrack::after {content:"";position:absolute;inset:0 auto 0 var(--done,0%);width:var(--part,100%);background:linear-gradient(95deg,#8693ee 5%,#c1fdde 50%,#8693ee 95%);background-size:210% 100%}
+@media(prefers-reduced-motion:no-preference){#queue[data-state="busy"] #qtrack::after {animation:working 1.6s linear infinite}}
+@keyframes working {from{background-position:210% 0}to{background-position:0 0}}
+#queue[data-state="error"] #doing {color:#ffcf97}
+#queue[data-state="error"] #qtrack {display:none}
+#queue:not([hidden]) ~ main {--bar:calc(3.5rem + var(--queue-height,6rem))}
+@media(max-width:48rem){
+  #queue {padding:.55rem 1rem}
+  #queue .qrow {gap:.25rem .75rem}
+  #qstatus {flex-basis:100%}
+  #qfile {max-width:90vw}
+  #qtime,#qcount {font-size:.88rem}
+  #queue button {margin-left:auto}
+  #queue:not([hidden]) ~ main {--bar:var(--queue-height,7rem)}
+}
 #linker button {white-space:nowrap}
 #linker .model-tools{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
 @media(max-width:48rem){#linker label{width:100%}#linker input{flex-basis:50%}#linker .model-tools{width:100%}#linker button{padding-inline:.7rem}}
@@ -265,7 +290,15 @@ bridge.keep_running(reader)</pre>
     <p>This option supports the original eight fields and rule changes. For follow-up questions and verbatim amendments, use the browser notebook above.</p>
   </details>
 </details>
-<div id="queue" role="status" hidden></div>
+<section id="queue" aria-label="Circular progress" hidden>
+  <div class="qrow">
+    <div id="qstatus" role="status" aria-atomic="true"><span id="qfile"></span><span id="doing"></span></div>
+    <span id="qcount"></span><span id="qtime"></span>
+    <a id="qresult" hidden>See answers →</a>
+    <button id="qaction" type="button" hidden>Dismiss</button>
+  </div>
+  <div id="qtrack"><progress id="progress" max="1" aria-label="Current reading pass"></progress></div>
+</section>
 <div id="notice" role="status">Opening the circulars…</div>
 <div id="strictly" class="notice said" role="status" hidden><p><b>Strict checks are on.</b> Who must follow a circular, which documents it changes or replaces, and every rule change always go to a person, also when the checks accept them.</p><button type="button" id="relax">Back to the normal checks</button></div>
 <main>
@@ -777,6 +810,6 @@ function navigateDemo(){
 }
 addEventListener('hashchange',navigateDemo);navigateDemo();init().catch(failed);
 </script>
-<script src="model.js?v=3"></script>
+<script src="model.js?v=4"></script>
 </body>
 </html>
