@@ -185,21 +185,23 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 #top .source:hover {text-decoration:underline}
 @media(max-width:48rem){nav{overflow:auto;gap:0;justify-content:space-between;width:calc(100% + 1rem)}nav a{padding-inline:.35rem;font-size:clamp(.8rem,3.7vw,1rem)}.demo{font-size:.86rem}.demo span{flex-basis:100%}#top #download{display:inline-block;font-size:.88rem;padding:.25rem}#top{column-gap:.55rem}}
 
-.demo #runKaggle {color:white;padding:.42rem .82rem;white-space:nowrap;font-size:.96rem}
-#kaggle {margin:auto;width:min(36rem,94vw);max-height:90vh;overflow:auto;padding:clamp(1rem,4vw,1.75rem);background:white;color:var(--ink);border:0;border-radius:14px;box-shadow:0 1rem 5rem #12163a33}
-#kaggle::backdrop {background:rgba(9,14,50,.6)}
-#kaggle form[method=dialog]{float:right;margin:-.35rem -.4rem 0 .5rem}
-#kaggle h2{margin-bottom:.6rem}
-#kaggle .kActions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
-#kaggle ol{padding-left:1.4rem;list-style:decimal;margin:.75rem 0}
-#kaggle li{padding-left:.2rem;margin:.55rem 0}
-#kaggle li::marker{font-weight:700;color:var(--blue)}
-#kaggle details{margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line)}
-#kaggle summary{cursor:pointer;color:var(--blue);font-weight:600}
-#kaggle details[open] summary{margin-bottom:.6rem}
-#kaggle #sessionUrl{flex:1 1 15rem}
-#sessionError{color:var(--bad-ink)}
-@media(max-width:28rem){.demo{gap:.45rem .65rem}.demo #runKaggle{font-size:.88rem}#kaggle .kActions>*{width:100%;text-align:center}}
+
+#linker {padding:.75rem var(--edge);gap:.55rem .8rem}
+#linker label{font-weight:650}
+#linker input {flex:1 1 19rem;font:inherit;background:white;color:var(--ink);border:1.5px solid #9c9fba;border-radius:6px;padding:.46rem .65rem;min-width:0}
+#linker .note:empty {display:none}
+#setup {padding:.65rem var(--edge);background:#fff9eb}
+#setup summary {font-weight:600;color:var(--blue);cursor:pointer}
+#setup ol {list-style:decimal;margin:.6rem 0 .6rem 1.2rem}
+#setup li {margin:.4rem 0}
+#linker .ready {color:var(--good-ink)}
+#linker .error {color:var(--bad-ink)}
+#queue {padding:.55rem var(--edge);background:var(--ink);color:white;overflow-wrap:anywhere}
+#queue a {color:white;font-weight:600}
+#linker button {white-space:nowrap}
+#linker .model-tools{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+@media(max-width:48rem){#linker label{width:100%}#linker input{flex-basis:50%}#linker .model-tools{width:100%}#linker button{padding-inline:.7rem}}
+.paper iframe.live-pdf {min-height:55vh}
 </style>
 </head>
 <body>
@@ -209,34 +211,30 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
   <button id="download" type="button" hidden>Download results</button>
   <a class="source" href="https://github.com/mhirx/undoc-patram" target="_blank" rel="noopener">GitHub ↗</a>
 </header>
-<div class="demo"><span><b>Interactive demo</b> · Explore saved Patram 1.5 answers on Reserve Bank of India circulars. Reload to reset your reviews.</span><a id="try" href="#/circulars">Review an answer →</a><a class="button main" href="#/kaggle" id="runKaggle" aria-haspopup="dialog">Run on Kaggle ↗</a></div>
-<dialog id="kaggle" aria-labelledby="kTitle">
-  <form method="dialog"><button class="plain" aria-label="Close Kaggle instructions">Close ×</button></form>
-  <h2 id="kTitle">Run Undoc on Kaggle</h2>
-  <p class="soft">Read new PDFs with Patram 1.5 using a Kaggle GPU. The saved demo stays open in this tab.</p>
-  <div class="kActions">
-    <a class="button main" href="./undoc-page.ipynb" download="undoc-page.ipynb">Download notebook ↓</a>
-    <a class="button" href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Open Kaggle ↗</a>
+<form id="linker" class="notice" autocomplete="off">
+  <label for="address" id="patram">Patram is not connected</label>
+  <input type="password" id="address" aria-label="Add link from Kaggle" placeholder="Add link from Kaggle" autocomplete="off" spellcheck="false" autocapitalize="none" required>
+  <button type="submit" class="main" id="connect">Connect</button>
+  <button type="button" id="disconnect" hidden>Disconnect</button>
+  <div class="model-tools">
+    <a href="#/kaggle" id="setupLink">Get Kaggle link</a>
+    <button type="button" id="choose" disabled>Add circulars</button>
+    <input type="file" id="picker" multiple accept=".pdf,application/pdf" hidden>
   </div>
+  <p id="linknote" class="note" role="status"></p>
+</form>
+<details id="setup">
+  <summary>How to connect Patram on Kaggle</summary>
   <ol>
-    <li>Sign in to Kaggle and import <b>undoc-page.ipynb</b> from the notebook editor’s <b>File</b> menu.</li>
-    <li>Select <b>GPU T4 ×2</b> and enable Internet. Add your Hugging Face token as <b>HF_TOKEN</b> under <b>Add-ons → Secrets</b>. Your account needs <a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer">Patram access ↗</a>.</li>
-    <li>Choose <b>Run All</b>. Open the page link under step 2 and drop in a public PDF. Keep Kaggle running while Patram loads and reads it.</li>
+    <li><a href="./undoc-model.ipynb?browser=1" download="undoc-model.ipynb">Download undoc-model.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use this version for browser connections. Older notebooks only support the desktop app.</li>
+    <li>Choose <b>GPU T4 ×2</b>, enable Internet and add <b>HF_TOKEN</b> in Kaggle Secrets with <a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer">Patram access ↗</a>. Click <b>Run All</b>.</li>
+    <li>Copy the private link from step 2 into <b>Add link from Kaggle</b> above and click <b>Connect</b>. Keep the notebook running. Patram can take about eight minutes to load.</li>
+    <li>Use <b>Add circulars</b> or drop PDFs here. Only files you add go to your connected model. Undoc checks the answers in this tab. Download results before reloading.</li>
   </ol>
-  <p class="soft">Anyone with the temporary page link can access that session. Keep it private and stop the GPU session when finished.</p>
-  <details>
-    <summary>Already running the full notebook?</summary>
-    <form id="openSession" autocomplete="off">
-      <label for="sessionUrl">Your Undoc page link from step 2</label>
-      <div class="kActions"><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="sessionUrl" placeholder="https://….trycloudflare.com/" required><button class="main">Open page ↗</button></div>
-      <p id="sessionError" role="alert"></p>
-    </form>
-  </details>
-  <details id="modelInfo">
-    <summary>Using the model-only notebook?</summary>
-    <p>Start the <a href="https://github.com/mhirx/undoc-patram#-try-it" target="_blank" rel="noopener noreferrer">local app</a> with <code>python app.py --open</code>. Import <a href="./undoc-model.ipynb" download="undoc-model.ipynb">undoc-model.ipynb ↓</a> in Kaggle with the same GPU and secret settings. Paste the private link containing <code>?key=</code> only into the local app.</p>
-  </details>
-</dialog>
+  <p>Keep the link private. Only use your own notebook. Disconnect here and stop your Kaggle session when finished.</p>
+</details>
+<div id="queue" role="status" hidden></div>
+<div class="demo"><span><b>Interactive demo</b> · Explore saved Patram answers or connect your own model. Reloading clears your uploads and reviews.</span><a id="try" href="#/circulars">Review an answer →</a></div>
 <div id="notice" role="status">Opening the circulars…</div>
 <div id="strictly" class="notice said" role="status" hidden><p><b>Strict checks are on.</b> Who must follow a circular, which documents it changes or replaces, and every rule change always go to a person, also when the checks accept them.</p><button type="button" id="relax">Back to the normal checks</button></div>
 <main>
@@ -290,7 +288,7 @@ function notice(msg) { $('notice').hidden=!msg; $('notice').textContent=msg; }
 function failed() { clearTimeout(timer); notice("Could not run the checks. Reload the page to retry."); }
 function call(q) {
   if (!engine) {
-    engine=new Worker("worker.js");
+    engine=new Worker("live-worker.js");
     engine.onmessage=({data:{id,error,result}})=>{
       const cb=pendingCalls.get(id);
       pendingCalls.delete(id);
@@ -323,6 +321,7 @@ async function init() {
     if(!d){notice("No reviews left on clean PDFs.");setTimeout(()=>notice(""),2500);return;}
     find=''; $('search').value='';show='all';go(d.id,firstOpen(d));
   };
+  if (typeof onDeskReady==='function') onDeskReady();
   if (!engine) call({action:'warm'}).catch(failed);
 }
 async function download() {
@@ -339,7 +338,7 @@ const fresh = (what, ...sign) => { const s = JSON.stringify(sign); if (drawn[wha
 /* ---------- which view ---------- */
 function route() {
   const [, v, id] = location.hash.match(/^#\/(results|circulars|timeline|bank)(?:\/(.+))?$/) || [, 'results']; const moved = v !== view; view = v;
-  if (id) { current = decodeURIComponent(id); variant = current.split('/')[0]; }              // photo/abc is the phone photo of clean/abc
+  if (id) { current = decodeURIComponent(id); if(show==='uploads'&&!docs.get(current)?.uploaded) show='all'; variant = current.split('/')[0]; }              // photo/abc is the phone photo of clean/abc
   const aim = target; if (S) draw(); if (moved && !aim) scrollTo(0, 0);
 }
 const go = (id, key = '') => { target = key; location.hash = `#/circulars/${encodeURIComponent(id)}`; route(); };
@@ -471,15 +470,15 @@ function fiveMore(list) {
 }
 
 /* ---------- one circular ---------- */
-const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') + lost(d) > 0] };
+const FILTER = { uploads: ['Added', d => d.uploaded], all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') + lost(d) > 0] };
 let stay = new Set(), place = { id: '', page: 1 };
 function drawDesk(all) {
   const mine = of(variant), words = find.toLowerCase().split(/\s+/).filter(Boolean), fits = d => !words.length || words.every(w => `${d.file} ${nameOf(d)} ${known(d) ? known(d).title : ''}`.toLowerCase().includes(w));
   const list = mine.filter(d => fits(d) && (FILTER[show][1](d) || show === 'review' && stay.has(d.id)));
-  if (!docs.has(current) || docs.get(current).variant !== variant) current = (list[0] || mine[0]).id;
+  if (!docs.has(current) || docs.get(current).variant !== variant || (show==='uploads' && list.length && !list.includes(docs.get(current)))) current = (list[0] || mine[0]).id;
   if (fresh('list', variant, show, find, current, all.map(d => [d.id, d.status, d.rev]))) {
     $('which').replaceChildren(...Object.keys(S.conditions).filter(v => of(v).length).map(v => h('option', { value: v, selected: v === variant }, `${S.conditions[v]} (${of(v).length})`)));
-    $('filter').replaceChildren(...Object.entries(FILTER).map(([k, [name, test]]) => h('button', { type: 'button', 'aria-pressed': String(show === k), onclick: () => { show = k; stay.clear(); draw(); } }, name, ' ', h('b', { class: 'num' }, String(mine.filter(test).length)))));
+    $('filter').replaceChildren(...Object.entries(FILTER).filter(([k])=>k!=='uploads'||mine.some(d=>d.uploaded)).map(([k, [name, test]]) => h('button', { type: 'button', 'aria-pressed': String(show === k), onclick: () => { show = k; stay.clear(); draw(); } }, name, ' ', h('b', { class: 'num' }, String(mine.filter(test).length)))));
     const at = $('list').scrollTop; $('list').replaceChildren(...(list.length ? list.map(entry) : [h('li', { class: 'none soft' }, words.length ? 'No circular has these words.' : show === 'wrong' ? 'No wrong answer got through.' : 'Nothing is waiting for a person.')])); $('list').scrollTop = at;
     const on = $('list').querySelector('[aria-current]'); if (on) { const a = on.getBoundingClientRect(), b = $('list').getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) $('list').scrollTop += a.top - b.top; }
   }
@@ -507,12 +506,14 @@ function waiting(d, step) {
   return Object.values(S.labels).map((name, i) => h('div', { class: 'a' }, h('div', { class: 'p' }, h('p', { class: 'q' }, name), step ? h('div', { class: 'ghost', style: `width:${[55, 70, 35, 90, 60, 80, 40, 30][i % 8]}%` }) : h('p', { class: 'say-it nothing' }, 'Not read yet')), h('div', { class: 't' }, bead('wait')), h('div', { class: 'u' }, i ? null : h('p', { class: 'soft' }, step ? `Patram is ${step}. Undoc checks the answers when it has read all of it.` : 'Waiting for its turn.'))));
 }
 /* the page as Patram saw it */
+const uploadUrls=new Map();
+const pdfUrl=d=>uploadUrls.get(d.id)||'pdf/'+d.id.split('/')[1]+'.pdf';
 function look(d, busy) {
-  const paper = h('div', { class: 'paper' }), where = h('span', { class: 'num' }), pane = h('div', { class: 'look' }, h('div', { class: 'cap' }, h('h3', {}, 'The page'), d.pages > 1 ? [h('button', { type: 'button', 'aria-label': 'Page before', onclick: () => turn(place.page - 1) }, icon('back')), where, h('button', { type: 'button', 'aria-label': 'Next page', onclick: () => turn(place.page + 1) }, icon('on'))] : null, hasPdf(d) ? h('a', { href: `pdf/${d.id.split("/")[1]}.pdf`, target: '_blank', rel: 'noopener' }, 'PDF') : null), paper);
+  const paper = h('div', { class: 'paper' }), where = h('span', { class: 'num' }), pane = h('div', { class: 'look' }, h('div', { class: 'cap' }, h('h3', {}, 'The page'), d.pages > 1 ? [h('button', { type: 'button', 'aria-label': 'Page before', onclick: () => turn(place.page - 1) }, icon('back')), where, h('button', { type: 'button', 'aria-label': 'Next page', onclick: () => turn(place.page + 1) }, icon('on'))] : null, hasPdf(d) ? h('a', { href: `${pdfUrl(d)}`, target: '_blank', rel: 'noopener' }, 'PDF') : null), paper);
   const turn = n => {
-    if (n < 1 || n > d.pages) return; place.page = n; where.textContent = `${n} of ${d.pages}`; const link = pane.querySelector('.cap a'); if (link) link.href = `pdf/${d.id.split("/")[1]}.pdf#page=${n}`;
+    if (n < 1 || n > d.pages) return; place.page = n; where.textContent = `${n} of ${d.pages}`; const link = pane.querySelector('.cap a'); if (link) link.href = `${pdfUrl(d)}#page=${n}`;
     if (!hasPdf(d)) return paper.replaceChildren(h('p', { style: 'padding:1rem 0' }, 'This PDF is not here. Drop it in to see its pages.'));
-    if (!S.pictures) return paper.replaceChildren(h('iframe', { src: `pdf/${d.id.split("/")[1]}.pdf#page=${n}&toolbar=0&view=FitH`, title: 'The PDF' }));
+    if (d.uploaded || !S.pictures) return paper.replaceChildren(h('iframe', { class:'live-pdf', src: `${pdfUrl(d)}#page=${n}&toolbar=0&view=FitH`, title: 'The PDF' }));
     paper.classList.remove('near'); const img = h('img', { src: `pages/${d.id.replace("/","-")}-${n}.jpg`, alt: `Page ${n} of ${d.pages}, as Patram saw it`, title: 'Click to enlarge', onclick: e => { const b = img.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height, near = paper.classList.toggle('near'); if (near) paper.scrollTo(x * paper.scrollWidth - paper.clientWidth / 2, y * paper.scrollHeight - paper.clientHeight / 2); } });
     paper.replaceChildren(h('div', { class: 'sheet' }, img, busy ? h('div', { class: 'scan' }) : null));
   };
@@ -739,41 +740,12 @@ $('relax').onclick=()=>careful(false);
 $('download').onclick=download;
 $('which').onchange = e => { variant = e.target.value; const d = docs.get(current), t = d && twin(d, variant); if (t) go(t.id); else { current = ''; draw(); } }; $('search').oninput = e => { find = e.target.value; if (S) draw(); };
 
-const kaggleDialog = $('kaggle');
-function showKaggle() {
-  if(!kaggleDialog.open) kaggleDialog.showModal();
-}
-$('runKaggle').onclick = e => {e.preventDefault();showKaggle();};
-kaggleDialog.addEventListener('close',()=>{
-  $('openSession').reset();
-  $('sessionError').textContent='';
-  if(location.hash==='#/kaggle') history.replaceState(null,'',location.pathname+location.search+'#/results');
-});
-$('openSession').onsubmit = e => {
-  e.preventDefault();
-  const input=$('sessionUrl'),error=$('sessionError');
-  let url;
-  try {url=new URL(input.value.trim());}catch{}
-  input.value='';
-  if(url && url.searchParams.has('key')) {
-    error.textContent='This private model link goes into the local app. See the instructions below.';
-    $('modelInfo').open=true;
-    return;
-  }
-  if(!url || url.protocol!=='https:' || url.username || url.password || url.port || url.search || url.hash ||
-    !(/^[a-z0-9-]+\.trycloudflare\.com$/.test(url.hostname) && url.pathname==='/' ||
-      /^[a-z0-9-]+\.gradio\.live$/.test(url.hostname) && /^\/undoc\/?$/.test(url.pathname))) {
-    error.textContent='Use the Cloudflare or Gradio page link printed by undoc-page.ipynb in step 2.';
-    return;
-  }
-  error.textContent='';
-  window.open(url.href,'_blank','noopener,noreferrer');
-};
-function navigateDemo() {
-  if(location.hash==='#/kaggle') showKaggle();
-  else {if(kaggleDialog.open) kaggleDialog.close();route();}
+function navigateDemo(){
+  if(location.hash==='#/kaggle') { $('setup').open=true; $('address').focus({preventScroll:true}); }
+  else route();
 }
 addEventListener('hashchange',navigateDemo);navigateDemo();init().catch(failed);
 </script>
+<script src="model.js"></script>
 </body>
 </html>
