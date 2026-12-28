@@ -7,7 +7,10 @@
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   class ModelError extends Error {}
   function parseLink(text) {
-    const u=new URL(text.trim());
+    // Some messaging apps escape the colon or add invisible direction marks.
+    const clean=text.trim().replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'')
+      .replace(/^https\\:/i,'https:').replace(/\\([_?=-])/g,'$1');
+    const u=new URL(clean);
     const key=u.searchParams.get('key');
     const cloud=/^[a-z0-9-]+\.trycloudflare\.com$/.test(u.hostname) && u.pathname==='/';
     const gradio=/^[a-z0-9-]+\.gradio\.live$/.test(u.hostname) && /^\/undoc\/?$/.test(u.pathname);
@@ -18,6 +21,7 @@
   function status(title,message='',bad=false) {
     $('patram').textContent=title;
     $('patram').className=bad?'error':active?.ready?'ready':'';
+    linknote.classList.toggle('error',bad);
     linknote.textContent=message;
     const connected=!!active;
     $('connect').hidden=address.hidden=connected;
@@ -32,7 +36,7 @@
     if(old){old.abort.abort();old.jobs.length=0;old.key='';}
     address.value='';
     queue.hidden=true;
-    status('Patram is not connected',message,!!message);
+    status('New PDFs · Optional',message,!!message);
   }
   async function request(session,path,body) {
     if(active!==session) throw Error();
@@ -131,7 +135,12 @@
         if(session!==active)return;
         if(e instanceof ModelError) {cancel(e.message);return;}
         if(!session.verified) {
-          cancel('Cannot reach Patram. Use the browser-compatible undoc-model.ipynb under Get Kaggle link, then paste the full link from step 2.');
+          if(++misses<3) {
+            status('Retrying connection…','Keep the Kaggle cell running.');
+            await pause(1500);
+            continue;
+          }
+          cancel('Could not reach Patram. Check that step 2 is running and copy its latest link. If you used the desktop notebook, see the recovery option below. The saved demo still works.');
           $('setup').open=true;return;
         }
         session.ready=false;
@@ -151,7 +160,18 @@
     status('Connecting to Patram…');
     watch(active);
   };
-  $('disconnect').onclick=()=>cancel();
+  $('disconnect').onclick=()=>{
+    cancel();
+    linknote.textContent='Disconnected. Stop the session in Kaggle to end GPU usage.';
+  };
+  $('copyPatch').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText($('patchCode').textContent);
+      $('copyNote').textContent='Copied. Run in a new Kaggle cell.';
+    } catch {
+      $('copyNote').textContent='Select and copy the code above.';
+    }
+  };
   $('setupLink').onclick=e=>{e.preventDefault();$('setup').open=true;address.focus();};
   choose.onclick=()=>$('picker').click();
   function enqueue(files){

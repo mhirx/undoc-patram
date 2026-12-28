@@ -186,6 +186,17 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 @media(max-width:48rem){nav{overflow:auto;gap:0;justify-content:space-between;width:calc(100% + 1rem)}nav a{padding-inline:.35rem;font-size:clamp(.8rem,3.7vw,1rem)}.demo{font-size:.86rem}.demo span{flex-basis:100%}#top #download{display:inline-block;font-size:.88rem;padding:.25rem}#top{column-gap:.55rem}}
 
 
+#linker {background:#f7f8ff;border-block:1px solid var(--line)}
+#linker.said {background:var(--good-tint)}
+#linker .model-tools a{font-weight:600}
+#linker #patram {font-size:1rem;gap:.55rem; padding:0}
+#linker #patram.ready::before {background:var(--good)}
+#linker #patram.error::before {background:var(--bad)}
+#linker #linknote:not(.error){color:var(--soft)}
+#compat {border-top:1px solid #e9dbbc;margin-top:.65rem;padding-top:.55rem}
+#compat pre {font-size:.85rem;padding:.8rem;background:white;overflow:auto}
+#compat p {margin-block:.45rem}
+#compat button {margin-right:.65rem}
 #linker {padding:.75rem var(--edge);gap:.55rem .8rem}
 #linker label{font-weight:650}
 #linker input {flex:1 1 19rem;font:inherit;background:white;color:var(--ink);border:1.5px solid #9c9fba;border-radius:6px;padding:.46rem .65rem;min-width:0}
@@ -211,30 +222,50 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
   <button id="download" type="button" hidden>Download results</button>
   <a class="source" href="https://github.com/mhirx/undoc-patram" target="_blank" rel="noopener">GitHub ↗</a>
 </header>
+<div class="demo"><span><b>Explore 62 RBI circulars</b> · The saved demo works without a GPU. Connect your own Patram session only to read new PDFs.</span><a id="try" href="#/circulars">Review an answer →</a></div>
 <form id="linker" class="notice" autocomplete="off">
-  <label for="address" id="patram">Patram is not connected</label>
+  <label for="address" id="patram">New PDFs · Optional</label>
   <input type="password" id="address" aria-label="Add link from Kaggle" placeholder="Add link from Kaggle" autocomplete="off" spellcheck="false" autocapitalize="none" required>
   <button type="submit" class="main" id="connect">Connect</button>
   <button type="button" id="disconnect" hidden>Disconnect</button>
   <div class="model-tools">
-    <a href="#/kaggle" id="setupLink">Get Kaggle link</a>
+    <a href="./undoc-model.ipynb?browser=1" download="undoc-model-browser.ipynb" id="getModel">Download Kaggle notebook ↓</a>
+    <a href="#/kaggle" id="setupLink">Setup help</a>
     <button type="button" id="choose" disabled>Add circulars</button>
     <input type="file" id="picker" multiple accept=".pdf,application/pdf" hidden>
   </div>
   <p id="linknote" class="note" role="status"></p>
 </form>
 <details id="setup">
-  <summary>How to connect Patram on Kaggle</summary>
+  <summary>How to get your private Kaggle link</summary>
   <ol>
-    <li><a href="./undoc-model.ipynb?browser=1" download="undoc-model.ipynb">Download undoc-model.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use this version for browser connections. Older notebooks only support the desktop app.</li>
+    <li><a href="./undoc-model.ipynb?browser=1" download="undoc-model-browser.ipynb">Download undoc-model-browser.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use a fresh session. The notebook in the repository’s main branch is for the desktop app.</li>
     <li>Choose <b>GPU T4 ×2</b>, enable Internet and add <b>HF_TOKEN</b> in Kaggle Secrets with <a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer">Patram access ↗</a>. Click <b>Run All</b>.</li>
     <li>Copy the private link from step 2 into <b>Add link from Kaggle</b> above and click <b>Connect</b>. Keep the notebook running. Patram can take about eight minutes to load.</li>
     <li>Use <b>Add circulars</b> or drop PDFs here. Only files you add go to your connected model. Undoc checks the answers in this tab. Download results before reloading.</li>
   </ol>
-  <p>Keep the link private. Only use your own notebook. Disconnect here and stop your Kaggle session when finished.</p>
+  <p>Keep the link private. Only use your own notebook. Disconnect here and stop your GPU session in Kaggle when finished. Reloading clears your uploads and reviews.</p>
+  <details id="compat">
+    <summary>Already loaded Patram using the desktop notebook?</summary>
+    <p>If the model is ready but the link fails, the desktop reader may be blocking browser requests. To keep the loaded model, interrupt only the running step 2 cell. Leave your Kaggle session running.</p>
+    <p>Run the following in a new cell in that same notebook. It allows this site to contact the reader with your existing key. Paste the same private link above and select <b>Connect</b> again.</p>
+    <pre id="patchCode">from fastapi.middleware.cors import CORSMiddleware
+
+if not getattr(reader.page.state, "undoc_web", False):
+    reader.page.middleware_stack = CORSMiddleware(
+        reader.page.middleware_stack or reader.page.build_middleware_stack(),
+        allow_origins=["https://mhirx.github.io"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["X-Undoc-Key", "Content-Type"],
+    )
+    reader.page.state.undoc_web = True
+print("Browser access enabled. Reconnect with your step 2 link.")
+bridge.keep_running(reader)</pre>
+    <button type="button" id="copyPatch">Copy cell</button><span id="copyNote" role="status"></span>
+    <p>This option supports the original eight fields and rule changes. For follow-up questions and verbatim amendments, use the browser notebook above.</p>
+  </details>
 </details>
 <div id="queue" role="status" hidden></div>
-<div class="demo"><span><b>Interactive demo</b> · Explore saved Patram answers or connect your own model. Reloading clears your uploads and reviews.</span><a id="try" href="#/circulars">Review an answer →</a></div>
 <div id="notice" role="status">Opening the circulars…</div>
 <div id="strictly" class="notice said" role="status" hidden><p><b>Strict checks are on.</b> Who must follow a circular, which documents it changes or replaces, and every rule change always go to a person, also when the checks accept them.</p><button type="button" id="relax">Back to the normal checks</button></div>
 <main>
@@ -746,6 +777,6 @@ function navigateDemo(){
 }
 addEventListener('hashchange',navigateDemo);navigateDemo();init().catch(failed);
 </script>
-<script src="model.js"></script>
+<script src="model.js?v=2"></script>
 </body>
 </html>
