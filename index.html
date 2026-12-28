@@ -229,7 +229,7 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
   <button type="submit" class="main" id="connect">Connect</button>
   <button type="button" id="disconnect" hidden>Disconnect</button>
   <div class="model-tools">
-    <a href="./undoc-model.ipynb?browser=1" download="undoc-model-browser.ipynb" id="getModel">Download Kaggle notebook ↓</a>
+    <a href="./undoc-model.ipynb?v=827edd4f771b" download="undoc-model.ipynb" id="getModel">Download Kaggle notebook ↓</a>
     <a href="#/kaggle" id="setupLink">Setup help</a>
     <button type="button" id="choose" disabled>Add circulars</button>
     <input type="file" id="picker" multiple accept=".pdf,application/pdf" hidden>
@@ -239,15 +239,15 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 <details id="setup">
   <summary>How to get your private Kaggle link</summary>
   <ol>
-    <li><a href="./undoc-model.ipynb?browser=1" download="undoc-model-browser.ipynb">Download undoc-model-browser.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use a fresh session. The notebook in the repository’s main branch is for the desktop app.</li>
+    <li><a href="./undoc-model.ipynb?v=827edd4f771b" download="undoc-model.ipynb">Download undoc-model.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use a fresh session. The notebook in the repository’s main branch is for the desktop app.</li>
     <li>Choose <b>GPU T4 ×2</b>, enable Internet and add <b>HF_TOKEN</b> in Kaggle Secrets with <a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer">Patram access ↗</a>. Click <b>Run All</b>.</li>
     <li>Copy the private link from step 2 into <b>Add link from Kaggle</b> above and click <b>Connect</b>. Keep the notebook running. Patram can take about eight minutes to load.</li>
     <li>Use <b>Add circulars</b> or drop PDFs here. Only files you add go to your connected model. Undoc checks the answers in this tab. Download results before reloading.</li>
   </ol>
   <p>Keep the link private. Only use your own notebook. Disconnect here and stop your GPU session in Kaggle when finished. Reloading clears your uploads and reviews.</p>
   <details id="compat">
-    <summary>Already loaded Patram using the desktop notebook?</summary>
-    <p>If the model is ready but the link fails, the desktop reader may be blocking browser requests. To keep the loaded model, interrupt only the running step 2 cell. Leave your Kaggle session running.</p>
+    <summary>Already running an older notebook?</summary>
+    <p>If the model is ready but the link fails, an older reader may be blocking browser requests. To keep the loaded model, interrupt only the running step 2 cell. Leave your Kaggle session running.</p>
     <p>Run the following in a new cell in that same notebook. It allows this site to contact the reader with your existing key. Paste the same private link above and select <b>Connect</b> again.</p>
     <pre id="patchCode">from fastapi.middleware.cors import CORSMiddleware
 
@@ -777,6 +777,6 @@ function navigateDemo(){
 }
 addEventListener('hashchange',navigateDemo);navigateDemo();init().catch(failed);
 </script>
-<script src="model.js?v=2"></script>
+<script src="model.js?v=3"></script>
 </body>
 </html>

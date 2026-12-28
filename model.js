@@ -140,7 +140,7 @@
             await pause(1500);
             continue;
           }
-          cancel('Could not reach Patram. Check that step 2 is running and copy its latest link. If you used the desktop notebook, see the recovery option below. The saved demo still works.');
+          cancel('Could not reach Patram. Check that step 2 is running and copy its latest link. If you used an older notebook, see the recovery option below. The saved demo still works.');
           $('setup').open=true;return;
         }
         session.ready=false;
