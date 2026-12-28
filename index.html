@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undoc + Patram | RBI circulars demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 1a11 11 0 0 0 0 22z' fill='%238fa1f2'/%3E%3Cpath d='M13 1a11 11 0 0 1 0 22z' fill='%231f9d57'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
+<style>
+/* One idea on every screen: Patram is always on the left, on blue. Undoc is always on the right, on white. The dark thread between them carries the verdicts.
+   Blue ink is what Patram read. The circular's own words are always in Tiro. Green, amber and red are used for verdicts and for nothing else. */
+:root {
+  color-scheme: light;
+  --paper: #fff; --field: #d9e0ff; --field-soft: #eef1ff; --ink: #12163a; --soft: #525a80; --line: #dde1f2;
+  --blue: #2132ad; --said: #93a4f0;
+  --good: #1f9d57; --good-ink: #0d6636; --good-tint: #d9f2e3;
+  --ask: #f5a81c; --ask-ink: #7a4800; --ask-tint: #ffecc2;
+  --bad: #d92b41; --bad-ink: #a3152a; --bad-tint: #fcdfe3;
+  --none: #8f97b5; --none-ink: #525a80;
+  --person: #5cc48b; --mistake: #ee8d99;
+  --bar: 3.5rem; --thread: 16.5rem; --edge: max(1.5rem, calc(50vw - 46rem));
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--bar) + 4rem); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.45 "Anek Latin", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; } ol { padding: 0; list-style: none; }
+h1 { font-size: 2.6rem; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1.75rem; line-height: 1.15; font-weight: 650; letter-spacing: -.005em; }
+h3 { font-size: 1.15rem; line-height: 1.25; font-weight: 600; }
+a { color: var(--blue); } svg { display: block; }
+.soft { color: var(--soft); } .num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+button, .button { font: 600 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; padding: .55rem .95rem; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: var(--field-soft); } button:disabled { opacity: .5; cursor: default; }
+button.main, .button.main { background: var(--blue); border-color: var(--blue); color: #fff; } button.main:hover, .button.main:hover { background: #18268a; }
+button.plain { border-color: transparent; background: none; color: var(--blue); padding-inline: .5rem; } button.plain:hover { background: var(--field-soft); }
+input[type=text], input[type=date], input[type=search], select { font: 400 1rem/1.2 "Anek Latin", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #a9b1d3; border-radius: 6px; padding: .5rem .65rem; min-width: 0; }
+.tabs { display: inline-flex; flex-wrap: wrap; gap: .15rem; background: var(--field-soft); border-radius: 8px; padding: .2rem; } .tabs button { border: 0; background: none; border-radius: 6px; padding: .4rem .8rem; color: var(--soft); }
+.tabs button:hover { color: var(--ink); } .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; } .tabs b { font-weight: 600; opacity: .75; }
+
+/* ---------- top ---------- */
+#top { position: sticky; top: 0; z-index: 20; height: var(--bar); display: flex; align-items: center; gap: 1.75rem; padding: 0 1.5rem; background: var(--ink); color: #fff; }
+.logo { display: flex; align-items: center; gap: .55rem; color: #fff; text-decoration: none; font-size: 1.45rem; font-weight: 700; } .logo svg { width: 1.5rem; height: 1.5rem; }
+nav { display: flex; align-self: stretch; gap: .25rem; margin-right: auto; } nav a { display: flex; align-items: center; gap: .45rem; padding: 0 .85rem; color: #b9c2ea; text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+nav a:hover { color: #fff; } nav a[aria-current] { color: #fff; border-bottom-color: var(--said); } nav b { font-weight: 600; font-variant-numeric: tabular-nums; opacity: .7; }
+#top button { border-color: transparent; background: none; color: #fff; } #top button:hover { background: #262c5c; } #top #choose { background: var(--field); color: var(--ink); } #top #choose:hover { background: #fff; } #top :focus-visible { outline-color: #fff; }
+#patram { display: flex; align-items: center; gap: .55rem; padding-inline: .6rem; } #patram::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: var(--none); }
+#patram.ready::before { background: #3ecf81; } #patram.loading::before { background: var(--ask); } #patram.failed::before { background: #ff6478; }
+
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .85rem 1.5rem; background: var(--ask-tint); } .notice.bad { background: var(--bad-tint); } .notice.said { background: var(--field-soft); }
+.notice > p { flex: 1 1 20rem; } .notice input[type=text] { flex: 2 1 22rem; } .notice .note { flex-basis: 100%; }
+.note { color: var(--bad-ink); font-weight: 600; } .note:empty { display: none; }
+#live { background: var(--ink); color: #fff; padding: .7rem 1.5rem .8rem; border-top: 1px solid #333a6e; } #live .words { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.25rem; } #live .words p:first-child { font-weight: 600; } #live a { color: #fff; } #live button { margin-left: auto; color: #fff; background: none; border-color: transparent; padding: .25rem .5rem; } #live button:hover { background: #262c5c; } #live .words span { color: #b9c2ea; }
+progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; margin-top: .5rem; background: #333a6e; border-radius: 3px; overflow: hidden; }
+progress::-webkit-progress-bar { background: #333a6e; } progress::-webkit-progress-value { background: #3ecf81; border-radius: 3px; } progress::-moz-progress-bar { background: #3ecf81; }
+
+/* ---------- results: Patram | thread | Undoc ---------- */
+.where { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding: .8rem var(--edge); }
+.split { background: linear-gradient(90deg, var(--field) calc(50% - var(--thread) / 2), var(--ink) 0 calc(50% + var(--thread) / 2), var(--paper) 0); border-bottom: 1px solid var(--line); padding-bottom: 1.4rem; }
+.tri { display: grid; grid-template-columns: minmax(0, 1fr) var(--thread) minmax(0, 1fr); align-items: center; }
+.tri > .l { padding: 0 1rem 0 var(--edge); } .tri > .r { padding: 0 var(--edge) 0 1rem; } .tri > .b { color: #fff; }
+.heads { padding: 1.5rem 0 1.4rem; } .heads > .l, .heads > .r { display: flex; align-items: center; gap: 1.25rem; } .heads > .l { justify-content: flex-end; text-align: right; } .heads > .b { text-align: center; font-size: 1.45rem; font-weight: 650; line-height: 1.15; padding: 0 1.25rem; } .heads > .b small { display: block; margin-top: .4rem; font-size: 1rem; font-weight: 400; line-height: 1.3; color: #b9c2ea; }
+.heads h2 { font-size: 1.45rem; } .heads .say { max-width: 21rem; } .heads .say p { margin-top: .3rem; } .heads .first { color: var(--soft); font-size: .925rem; line-height: 1.35; } .modes { margin-top: .75rem; }
+.big { font-size: clamp(4.5rem, 9vw, 8rem); line-height: .8; font-weight: 800; font-stretch: 88%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .l .big { color: var(--bad); } .r .big { color: var(--ink); } .r .big.zero { color: var(--good); } .l .big.calm { color: var(--blue); }
+.line { min-height: 1.75rem; } .line > .b { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem; align-items: center; text-align: center; font-size: 1rem; line-height: 1.15; } .line .n { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: #ff9aa7; } .line .n.ok { color: #6d77ad; font-weight: 400; } .line .n.done { color: #5be39a; font-weight: 700; }
+.cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1.5rem); gap: var(--gap, 3px); height: 1.4rem; } .l .cells { justify-content: end; } .r .cells { justify-content: start; }
+.sky { height: auto; align-items: start; min-height: .55rem; } .sky > span { display: grid; gap: 2px; min-height: 1px; } .sky i { height: .5rem; }
+.changes { margin-top: .55rem; align-items: start; } .changes > .b { padding-top: 0; }
+.cells i { display: block; border-radius: 3px; cursor: pointer; min-width: 0; background: center/min(74%, 13px) no-repeat; } .sky i { border-radius: 2px; background-size: 0; }
+i.said { background-color: var(--said); } .cells i.pale, .legend i.pale { opacity: .36; }
+i.wrong { background-color: var(--bad); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E"); }
+i.accept { background-color: var(--good); } i.abstain { background-color: #fff; box-shadow: inset 0 0 0 2px #a5d9ba; }
+i.review { background-color: var(--ask); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23573300' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.4 5.6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2'/%3E%3C/svg%3E"); }
+i.person { background-color: var(--person); } i.mistake { background-color: var(--mistake); } i.wait { background-color: transparent; box-shadow: inset 0 0 0 1.5px #aab6ee; cursor: default; } .r i.wait { box-shadow: inset 0 0 0 1.5px #d5daee; } i.now { animation: beat 1.2s infinite alternate ease-in-out; }
+.cells i.on { outline: 2.5px solid var(--ink); outline-offset: 1.5px; z-index: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; font-size: .925rem; color: var(--ink); } .l .legend { justify-content: flex-end; } .legend span { display: inline-flex; align-items: center; gap: .4rem; } .legend i { width: .85rem; height: 1rem; border-radius: 3px; background-repeat: no-repeat; background-position: center; background-size: 74%; } .keys { margin-top: 1.1rem; align-items: start; }
+@keyframes beat { to { opacity: .35; } } @keyframes redden { from { background-color: var(--said); background-size: 0; } } @keyframes settle { from { background-color: #e8ebf7; background-size: 0; box-shadow: none; } }
+
+.block { padding: 3.25rem var(--edge); } .block > h2 { max-width: 60ch; } .block > h2 + p { margin-top: .4rem; max-width: 70ch; }
+.flow { display: flex; gap: 3px; height: 1.1rem; margin: 1.4rem 0 1.6rem; } .flow i { display: block; border-radius: 4px; min-width: 8px; } .flow .good { background: var(--good); } .flow .ask { background: var(--ask); } .flow .bad { background: var(--bad); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem; }
+.exact .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.6rem; margin-top: 1rem; font-size: 1.15rem; } .exact em { font-style: normal; font-weight: 650; min-width: 8rem; } .exact b { font-size: 1.9rem; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; margin-right: .1rem; } .exact b.bad { color: var(--bad); } .exact b.good { color: var(--good); }
+.fate { display: flex; flex-direction: column; } .fate .top { display: flex; align-items: baseline; gap: .6rem; font-size: 1.25rem; font-weight: 600; line-height: 1.2; } .fate .top b { font-size: 3.2rem; line-height: .9; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.fate > p { margin-top: .35rem; } .case-in-point { display: block; margin-top: 1rem; border-radius: 8px; overflow: hidden; border: 1.5px solid var(--line); color: inherit; text-decoration: none; } .case-in-point:hover { border-color: var(--blue); }
+.case-in-point > div { padding: .7rem .9rem .8rem; overflow-wrap: anywhere; } .case-in-point .from { background: var(--field); } .case-in-point small { display: block; font-size: .9rem; color: var(--soft); } .case-in-point .from b { color: var(--blue); font-weight: 600; } .case-in-point .to.review { --mark: var(--ask-tint); } .fate .at { margin-top: 1rem; font-weight: 600; } .fate .at + .case-in-point { margin-top: .35rem; } .case-in-point .to b { font-weight: 650; }
+.clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dark { background: var(--ink); color: #fff; } .dark .soft { color: #b9c2ea; } .dark :focus-visible { outline-color: #fff; }
+.copy { display: flex; flex-direction: column; } .copy .shot { height: 15rem; border-radius: 8px; overflow: hidden; background: #2a3068; } .copy .shot img { display: block; width: 100%; min-height: 100%; object-fit: cover; object-position: top; } .copy .shot a { display: block; height: 100%; } .copy .shot a:focus-visible { outline-offset: -4px; }
+.copy h3 { margin-top: 1rem; font-size: 1.35rem; } .versus { display: flex; align-items: center; gap: .9rem; margin-top: .4rem; } .versus b { font-size: 3.4rem; line-height: .95; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; } .versus svg { width: 1.8rem; height: 1.8rem; color: #8f9bd8; } .versus b:first-child { color: #ff8896; }
+.copy .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: auto; padding-top: .9rem; } .dark button { background: none; color: #fff; border-color: #7f8bcb; } .dark button:hover { background: #262c5c; } .dark button.main { background: var(--field); border-color: var(--field); color: var(--ink); } .dark button.main:hover { background: #fff; }
+details.numbers > summary { cursor: pointer; font-weight: 600; font-size: 1.15rem; color: var(--blue); } .scroll { overflow-x: auto; margin-top: 1rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: .5rem .8rem; border-bottom: 1px solid var(--line); font-weight: 400; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { color: var(--soft); vertical-align: bottom; } thead .up th { border: 0; padding-bottom: 0; color: var(--ink); font-weight: 600; text-align: left; } tfoot td { font-weight: 600; } td.bad { color: var(--bad-ink); font-weight: 700; } .start { padding-left: 2.2rem; } table.left th, table.left td { text-align: left; vertical-align: top; }
+
+/* ---------- one circular: the page | what Patram read | thread | what Undoc checked ---------- */
+.desk { display: grid; grid-template-columns: clamp(16rem, 20vw, 19.5rem) minmax(0, 1fr); align-items: start; }
+.shelf { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+.shelf .find { padding: .9rem 1rem .7rem; display: grid; gap: .55rem; border-bottom: 1px solid var(--line); } .shelf select, .shelf input { width: 100%; } .shelf .tabs { display: flex; flex-wrap: nowrap; } .shelf .tabs button { flex: 1 1 auto; padding: .4rem .3rem; font-size: .95rem; white-space: nowrap; }
+#list { overflow-y: auto; flex: 1; overscroll-behavior: contain; } #list a { display: block; padding: .75rem 1rem .8rem; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; } #list a:hover { background: var(--field-soft); } #list a[aria-current] { background: var(--field); border-left-color: var(--blue); }
+#list .head { display: flex; justify-content: space-between; gap: .75rem; align-items: baseline; } #list b { font-weight: 650; overflow-wrap: anywhere; } #list .head b { font-size: .98rem; } #list .name { font-size: .95rem; line-height: 1.3; -webkit-line-clamp: 2; color: var(--soft); } #list a[aria-current] .name { color: var(--ink); } #list small { font-size: .875rem; color: var(--soft); white-space: nowrap; }
+.strip { display: flex; align-items: center; gap: 3px; margin-top: .45rem; } .strip i { width: .8rem; height: .55rem; border-radius: 2px; background-image: none; } .strip span { margin-left: auto; font-size: .9rem; font-weight: 600; color: var(--ask-ink); } .strip span.bad { color: var(--bad-ink); } .strip span.ok { color: var(--good-ink); } .strip span.soft { color: var(--soft); font-weight: 400; }
+#list .none { padding: 1.25rem 1rem; }
+
+.title { padding: 1.35rem 1.75rem 1.2rem; display: flex; gap: 1.5rem; justify-content: space-between; align-items: start; } .title h1 { font-size: 1.95rem; } .title h1.file { font-size: 1.3rem; overflow-wrap: anywhere; } .title h1 + p { font-size: 1.15rem; line-height: 1.3; margin-top: .3rem; max-width: 60ch; } .title .soft { margin-top: .3rem; }
+.title .turn { display: flex; gap: .4rem; flex: none; } .title .turn button { padding: .5rem; border-color: #b9c1e0; } .title .turn svg { width: 1.2rem; height: 1.2rem; }
+.three { display: grid; grid-template-columns: minmax(18rem, 33%) minmax(0, 1fr); align-items: start; border-top: 1px solid var(--line); }
+.look { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); display: flex; flex-direction: column; background: #b9c5fa; }
+.cap { min-height: 3.6rem; padding: .55rem 1rem; display: flex; align-items: center; gap: .25rem .75rem; } .cap h3 { margin-right: auto; } .cap h3, .cap .num { white-space: nowrap; } .cap button { padding: .3rem; border-color: transparent; background: none; } .cap button svg { width: 1.15rem; height: 1.15rem; } .cap button:hover { background: #cfd8ff; } .cap .num { font-weight: 600; } .cap a { color: var(--ink); font-weight: 600; }
+.paper { flex: 1; overflow: auto; padding: 0 1rem 1rem; } .paper .sheet { position: relative; margin: 0 auto; width: min(100%, calc((100vh - var(--bar) - 4.6rem) / 1.415)); background: #fff; box-shadow: 0 1px 2px #12163a55, 0 14px 34px -10px #12163a66; } .paper img { display: block; width: 100%; cursor: zoom-in; } .paper.near .sheet { width: 200%; } .paper.near img { cursor: zoom-out; } .paper iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.paper .scan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .paper .scan::after { content: ""; position: absolute; left: 0; right: 0; height: 22%; background: linear-gradient(#2132ad00, #2132ad40); border-bottom: 3px solid var(--blue); animation: scan 2.6s linear infinite; } @keyframes scan { from { top: -22%; } to { top: 100%; } }
+
+.answers { --t: 3.25rem; --l: calc((100% - var(--t)) * .44); background: linear-gradient(90deg, var(--field-soft) var(--l), var(--ink) 0 calc(var(--l) + var(--t)), var(--paper) 0); min-height: calc(100vh - var(--bar)); }
+.a { display: grid; grid-template-columns: 44fr var(--t) 56fr; } .a { grid-template-columns: var(--l) var(--t) minmax(0, 1fr); }
+.a > .p, .a > .u { padding: .85rem 1.1rem .95rem; min-width: 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .a > .p { border-top-color: #d3daf8; } .a > .t { display: flex; justify-content: center; padding-top: .8rem; }
+.a[data-page] { cursor: pointer; } .a[data-page]:hover > .p { background: #e3e8ff; } .a[data-page]:hover > .u { background: #f8f9ff; } .a.seen > .p { background: var(--field); } .a.seen > .u { background: #f3f5ff; }
+.caps { position: sticky; top: var(--bar); z-index: 5; background: inherit; } .caps > .p, .caps > .u { border: 0; min-height: 3.6rem; padding-block: .55rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; } .caps > .p { background: var(--field); } .caps > .u { background: #fff; border-bottom: 1px solid var(--line); } .caps > .t { background: var(--ink); } .caps h3 { margin-right: auto; }
+.bead { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--none); flex: none; } .bead svg { width: 1.2rem; height: 1.2rem; }
+.bead.accept { background: var(--good); } .bead.review { background: var(--ask); color: #3d2400; } .bead.abstain { background: var(--ink); box-shadow: inset 0 0 0 2px #a5d9ba; color: #a5d9ba; } .bead.wrong { background: var(--bad); } .bead.person { background: #fff; color: var(--ink); } .bead.mistake { background: var(--mistake); color: var(--ink); } .bead.wait { background: none; box-shadow: inset 0 0 0 2px #4a528c; }
+.q { color: var(--soft); font-size: .95rem; line-height: 1.3; display: flex; justify-content: space-between; gap: .75rem; } .say-it { color: var(--blue); font-weight: 600; font-size: 1.08rem; line-height: 1.35; margin-top: .1rem; } .say-it.nothing { color: var(--soft); font-weight: 400; }
+.say-it.off { text-decoration: underline wavy var(--bad) 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; } .q .r, .q .w { font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: .25rem; } .q svg { width: .95rem; height: .95rem; } .q .r { color: var(--good-ink); } .q .w { color: var(--bad-ink); }
+.v { font-weight: 650; font-size: 1.08rem; line-height: 1.3; } .v.accept { color: var(--good-ink); } .v.review { color: var(--ask-ink); } .v.abstain { color: var(--none-ink); } .v.wrong, .v.mistake { color: var(--bad-ink); } .got { font-weight: 650; font-size: 1.08rem; line-height: 1.35; margin-top: .1rem; } .got small { font-weight: 400; font-size: .95rem; color: var(--soft); }
+.why { margin-top: .15rem; max-width: 62ch; } .short { max-width: 62ch; } .short .v { margin-right: .35rem; } .proof { margin-top: .4rem; max-width: 62ch; font: 400 1rem/1.6 "Tiro Devanagari Hindi", Georgia, serif; } .proof q { quotes: none; background: var(--mark, var(--good-tint)); padding: .12em .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 2px; }
+.u.review .proof { --mark: var(--ask-tint); } .u.wrong .proof { --mark: var(--bad-tint); }
+.tale { margin-top: .4rem; font-weight: 600; } .tale.good { color: var(--good-ink); } .tale.bad { color: var(--bad-ink); } .tale.calm { color: var(--soft); font-weight: 400; }
+.settle { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .7rem; } .settle button { padding: .45rem .85rem; } .settle input[type=text] { flex: 1 1 14rem; } .settle .undo { margin-left: -.5rem; }
+.sub > .p { padding-top: 1.7rem; } .sub > .p, .sub > .u { border-top-color: transparent; padding-bottom: .5rem; } .end > .u { padding-block: 1.4rem 3rem; } .end > .p { padding-block: 1.4rem 3rem; }
+.ghost { height: 1.1rem; border-radius: 4px; background: linear-gradient(90deg, #d5dcfa, #eef1ff, #d5dcfa) 0/200% 100%; margin-top: .35rem; animation: ghost 1.6s linear infinite; } @keyframes ghost { to { background-position: -200% 0; } }
+
+/* ---------- which version applies ---------- */
+.ask-day { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--edge) 1.4rem; } .ask-day label { font-weight: 600; } .ask-day input { margin-left: .4rem; font-weight: 600; }
+.rule { padding: 0 var(--edge) 3rem; } .rule + .rule { border-top: 1px solid var(--line); padding-top: 2rem; } .answer { display: flex; gap: 1rem; align-items: center; background: var(--field-soft); border-radius: 8px; padding: 1rem 1.25rem; } .answer .bead { width: 2.75rem; height: 2.75rem; } .answer .bead svg { width: 1.6rem; height: 1.6rem; } .answer h2 { font-size: 1.4rem; } .problem { color: var(--ask-ink); font-weight: 600; }
+.gantt { position: relative; margin-top: 1.25rem; --name: 17rem; } .gantt .g { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; } .gantt details { border-top: 1px solid var(--line); } .gantt details:last-of-type { border-bottom: 1px solid var(--line); } .gantt summary { list-style: none; cursor: pointer; } .gantt summary::-webkit-details-marker { display: none; } .gantt summary:hover { background: var(--field-soft); }
+.gantt .who { padding: .45rem .75rem .45rem 0; line-height: 1.25; } .gantt .who b { font-weight: 650; } .gantt .who small { display: block; font-size: .9rem; color: var(--soft); } .track { position: relative; height: 2.9rem; } .track i { position: absolute; top: 50%; } .track .issued { width: 9px; height: 9px; border-radius: 50%; margin: -4.5px 0 0 -4.5px; border: 2px solid var(--none); background: #fff; } .track .lead { height: 0; border-top: 2px dotted var(--none); margin-top: -1px; }
+.track .run { height: 1.35rem; margin-top: -.675rem; border-radius: 4px; display: flex; align-items: center; padding-left: .5rem; font: 600 .95rem/1 "Anek Latin", "Segoe UI", sans-serif; white-space: nowrap; overflow: visible; color: #fff; } .track .run.in_force { background: var(--good); } .track .run.later { background: #fff; box-shadow: inset 0 0 0 2px var(--good); color: var(--good-ink); } .track .run.replaced { background: #d5d9e8; color: var(--none-ink); } .track .run.check { background: var(--ask); color: #3d2400; } .track .run.not_issued { background: none; color: var(--none-ink); font-weight: 400; } .track .run.gone { background: repeating-linear-gradient(135deg, var(--ask-tint) 0 7px, #fff 7px 14px); box-shadow: inset 0 0 0 1.5px var(--ask); color: var(--ask-ink); }
+.months { height: 3.7rem; } .months .track { height: 100%; } .months span { position: absolute; bottom: .35rem; font-size: .9rem; color: var(--soft); border-left: 1px solid var(--line); padding-left: .35rem; line-height: 1; } .overlay { position: absolute; top: 0; bottom: 0; right: 0; left: var(--name); pointer-events: none; } .today { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2.5px solid var(--ink); } .today button { position: absolute; top: 0; left: 0; transform: translateX(-50%); pointer-events: auto; cursor: ew-resize; touch-action: none; background: var(--ink); color: #fff; border: 0; border-radius: 5px; padding: .3rem .6rem; font-size: .95rem; white-space: nowrap; }
+.wishes { padding: .5rem var(--edge) 4rem; } .wishes > p { margin-top: .4rem; max-width: 72ch; } .rule + .wishes { border-top: 1px solid var(--line); padding-top: 2.2rem; } .wishes ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .6rem; margin-top: 1.4rem; } .wishes li { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; background: var(--field-soft); border-radius: 8px; } .wishes li > div { margin-right: auto; } .wishes li div b, .wishes li div span { display: block; line-height: 1.25; } .wishes li a { font-weight: 600; white-space: nowrap; } .bead.gap { background: none; box-shadow: inset 0 0 0 2px var(--said); } .wishes .bead.wait { box-shadow: inset 0 0 0 2px var(--ask); }
+.more { position: relative; z-index: 1; background: var(--paper); padding: .2rem 0 1.1rem var(--name); max-width: calc(var(--name) + 70ch); } .more p + p { margin-top: .3rem; } .gone-by b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+/* the exact words of a rule: the circular's words on the left, where they come from on the right */
+.copied { margin-top: .3rem; max-width: 66ch; color: var(--blue); font: 400 1rem/1.6 "Tiro Devanagari Hindi", Georgia, serif; white-space: pre-line; } .copied.clip { -webkit-line-clamp: 6; } .copied + .more-words { margin-top: .2rem; }
+.more-words { font-size: .95rem; padding: .15rem 0; border: 0; background: none; color: var(--blue); font-weight: 600; } .more-words:hover { background: none; text-decoration: underline; }
+.copied del { color: var(--bad-ink); background: var(--bad-tint); text-decoration-thickness: 1.5px; } .copied ins { color: var(--good-ink); background: var(--good-tint); text-decoration: none; } .copied del, .copied ins { padding: .08em .2em; border-radius: 2px; }
+.says { min-height: 0; --l: 58%; margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; } .says .a:first-child > .p, .says .a:first-child > .u { border-top: 0; } .says h4 { margin: 0; font-size: 1.15rem; font-weight: 650; line-height: 1.3; } .says .a > .p, .says .a > .u { padding: 1rem 1.25rem 1.15rem; } .rule > h3 { margin-top: 2.25rem; } .rule > h3 + p { margin-top: .25rem; max-width: 72ch; }
+
+/* ---------- what must my bank do ---------- */
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; } .pick label { font-weight: 600; display: flex; align-items: center; gap: .5rem; } .pick select { font-weight: 600; } .pick .button { white-space: nowrap; }
+.tally { display: flex; flex-wrap: wrap; gap: .5rem 2.25rem; padding: 0 var(--edge) 1.5rem; } .tally span { display: inline-flex; align-items: baseline; gap: .5rem; font-size: 1.15rem; font-weight: 600; } .tally b { font-size: 2.6rem; line-height: 1; font-weight: 800; font-stretch: 88%; font-variant-numeric: tabular-nums; } .tally .accept b { color: var(--good); } .tally .review b { color: var(--ask-ink); } .tally .none b { color: var(--none); }
+.tasks { padding: 0 var(--edge) 2rem; } .tasks h2 { font-size: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); display: flex; align-items: baseline; gap: .6rem; } .tasks h2 small { font-size: 1.05rem; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; } .tasks > p { margin-top: .2rem; max-width: 70ch; }
+details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > summary::-webkit-details-marker { display: none; } details.tasks > summary h2::after { content: "Show"; margin-left: auto; font-size: 1rem; font-weight: 600; color: var(--blue); } details.tasks[open] > summary h2::after { content: "Hide"; } details.tasks > summary:hover h2 { color: var(--blue); }
+.tasks ol { margin-top: .6rem; } .task { display: grid; grid-template-columns: 9rem 2rem minmax(0, 1fr); gap: 0 1rem; align-items: start; padding: .95rem 0 1rem; border-top: 1px solid var(--line); } .task:first-child { border-top: 0; }
+.task .when { text-align: right; line-height: 1.2; padding-top: .2rem; } .task .when b { display: block; font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; } .task .when small { display: block; color: var(--soft); font-size: .9rem; }
+.task .what > a { font-weight: 650; font-size: 1.1rem; text-decoration: none; overflow-wrap: anywhere; } .task .what > a:hover { text-decoration: underline; } .task .what p { margin-top: .15rem; max-width: 72ch; } .task .name { font-size: 1.02rem; line-height: 1.3; } .task .proof { margin-top: .35rem; }
+.task.review .proof { --mark: var(--ask-tint); } .task.off .proof { --mark: #eceef6; } .task.off .what > a, .task.off .name { color: var(--soft); } .bead.off { background: none; box-shadow: inset 0 0 0 2px var(--none); color: var(--none-ink); }
+
+/* ---------- nothing here yet ---------- */
+#empty { min-height: calc(100vh - var(--bar)); display: grid; grid-template-columns: 1fr 1fr; } #empty > div { padding: clamp(2rem, 6vw, 5rem) var(--edge); display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; } #empty .say { background: var(--field); padding-right: 3rem; } #empty .say h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; font-weight: 750; } #empty .say p { font-size: 1.2rem; max-width: 34ch; } #empty .put { padding-left: 3rem; } .drop { border: 2.5px dashed var(--said); border-radius: 14px; padding: clamp(2rem, 7vh, 4.5rem) 2rem; text-align: center; display: grid; gap: .9rem; justify-items: center; } .drop h2 { font-size: 2rem; }
+#over { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: #12163acc; color: #fff; font-size: 2.4rem; font-weight: 700; pointer-events: none; } body.over #over { display: grid; }
+.blank { padding: 4rem var(--edge); max-width: 60rem; } .blank p { margin-top: .5rem; max-width: 60ch; font-size: 1.1rem; }
+
+#tip { position: fixed; z-index: 30; width: 21rem; max-width: calc(100vw - 1rem); background: #fff; border-radius: 8px; box-shadow: 0 0 0 1.5px var(--ink), 0 16px 40px -12px #12163a80; pointer-events: none; overflow: hidden; } #tip > * { padding: .6rem .85rem; overflow-wrap: anywhere; } #tip .top { background: var(--ink); color: #fff; font-weight: 600; } #tip .top small { display: block; font-weight: 400; font-size: .9rem; color: #b9c2ea; } #tip .from { background: var(--field); } #tip small { font-size: .9rem; color: var(--soft); } #tip .from b { color: var(--blue); } #tip b { font-weight: 650; }
+
+@media (max-width: 80rem) { :root { --thread: 14.5rem; } .line > .b { grid-template-columns: 2.1rem minmax(0, 1fr) 2.1rem; font-size: .96rem; } .three { grid-template-columns: minmax(15rem, 32%) minmax(0, 1fr); } .title { padding-inline: 1.25rem; } .l .say { max-width: 15rem; } }
+@media (max-width: 64rem) { .three { grid-template-columns: minmax(0, 1fr); } .look { position: static; height: auto; max-height: 70vh; } .paper .sheet { width: min(100%, 34rem); } .trio { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } .gantt { --name: 11rem; } #download { display: none; } #top { gap: 1rem; } #top button { white-space: nowrap; } #patram { font-size: 0; gap: 0; } nav a { white-space: nowrap; } }
+@media (max-width: 48rem) {
+  :root { --edge: 1rem; --thread: 0rem; } :root { --bar: 0rem; } #top { position: static; height: auto; flex-wrap: wrap; gap: .25rem .75rem; padding: .5rem 1rem 0; } .logo { margin-right: auto; } nav { order: 5; width: 100%; height: 2.6rem; margin: 0 -.5rem; } nav a { padding-inline: .5rem; } .where .tabs button { padding: .4rem .5rem; }
+  .split { background: linear-gradient(90deg, var(--field) 50%, var(--paper) 0); } .tri { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tri > .b { grid-column: 1 / -1; grid-row: 1; background: var(--ink); padding: .15rem 0; margin-top: .5rem; } .tri > .l { padding: .35rem .5rem .35rem 1rem; } .tri > .r { padding: .35rem 1rem .35rem .5rem; } .heads > .l, .heads > .r { flex-direction: column-reverse; align-items: flex-end; gap: .6rem; align-self: start; } .heads > .r { flex-direction: column; align-items: flex-start; } .heads { padding: 0 0 .5rem; } .heads h2 { font-size: 1.2rem; } .heads > .b { margin: 0 0 .6rem; padding: .4rem; } .cells { gap: 1px; } .keys > .b { display: none; }
+  .desk { grid-template-columns: minmax(0, 1fr); } .shelf { position: static; height: auto; } .shelf #list { max-height: 60vh; } .desk.open .shelf { display: none; } .desk:not(.open) .case { display: none; } .answers { --t: 2.6rem; background: linear-gradient(90deg, var(--ink) var(--t), var(--paper) 0); } .a { grid-template-columns: var(--t) minmax(0, 1fr); } .a > .p { grid-column: 2; background: var(--field-soft); } .a > .t { grid-column: 1; grid-row: 1 / span 2; } .a > .u { grid-column: 2; border-top: 0; } .caps { position: static; } #empty { grid-template-columns: minmax(0, 1fr); } #empty > div { padding: 2rem 1rem; } .gantt { --name: 7.5rem; } .more { padding-left: 0; } .months span:nth-child(even) { display: none; }
+  .task { grid-template-columns: 2rem minmax(0, 1fr); } .task .when { grid-column: 2; grid-row: 1; text-align: left; } .task .bead { grid-column: 1; grid-row: 1 / span 2; } .task .what { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 48.01rem) { .back { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .intro .l i.wrong { animation: redden .5s calc(.35s + var(--c) * 22ms) both; } .intro .r i { animation: settle .45s calc(.9s + var(--c) * 22ms) both; }
+  .fresh { animation: fresh 1.4s; } @keyframes fresh { from { background: var(--ask-tint); } } progress::-webkit-progress-value { transition: inline-size .6s; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }
+
+.demo {background:#eef1ff; color:#252f65; font-size:.95rem; line-height:1.4; padding:.55rem var(--edge); display:flex; align-items:center; flex-wrap:wrap; gap:.35rem 1rem;}
+.demo a {font-weight:650; color:#233ea6;}
+.demo span {flex:1 1 24rem;}
+#notice {position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:50;color:white;background:#12163a;padding:.75rem 1.15rem;border-radius:.5rem;max-width:95%;width:max-content;box-shadow:0 4px 18px #12163a33}
+#top .source {color:white;text-decoration:none;font-weight:600;white-space:nowrap}
+#top .source:hover {text-decoration:underline}
+@media(max-width:48rem){nav{overflow:auto;gap:0;justify-content:space-between;width:calc(100% + 1rem)}nav a{padding-inline:.35rem;font-size:clamp(.8rem,3.7vw,1rem)}.demo{font-size:.86rem}.demo span{flex-basis:100%}#top #download{display:inline-block;font-size:.88rem;padding:.25rem}#top{column-gap:.55rem}}
+</style>
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="#/results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1a11 11 0 0 0 0 22z" fill="#93a4f0"/><path d="M13 1a11 11 0 0 1 0 22z" fill="#2fb86a"/></svg>Undoc</a>
+  <nav aria-label="Views"><a href="#/results">Results</a><a href="#/circulars">Circulars <b id="count"></b></a><a href="#/timeline">Rule timeline</a><a href="#/bank">My bank</a></nav>
+  <button id="download" type="button" hidden>Download results</button>
+  <a class="source" href="https://github.com/mhirx/undoc-patram" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+<div class="demo"><span><b>Interactive demo</b> · Explore saved Patram 1.5 answers on Reserve Bank of India circulars. Reload to reset your reviews.</span><a id="try" href="#/circulars">Review an answer →</a><a href="https://github.com/mhirx/undoc-patram#-try-it" target="_blank" rel="noopener">Run with your PDFs ↗</a></div>
+<div id="notice" role="status">Opening the circulars…</div>
+<div id="strictly" class="notice said" role="status" hidden><p><b>Strict checks are on.</b> Who must follow a circular, which documents it changes or replaces, and every rule change always go to a person, also when the checks accept them.</p><button type="button" id="relax">Back to the normal checks</button></div>
+<main>
+  <section id="results" hidden></section>
+  <section id="circulars" class="desk" hidden>
+    <aside class="shelf" aria-label="All circulars"><div class="find"><select id="which" aria-label="How the page looked"></select><input type="search" id="search" placeholder="Find a number or a title" aria-label="Find a circular"><div class="tabs" id="filter" role="group" aria-label="Show"></div></div><ol id="list"></ol></aside>
+    <article class="case" id="case"></article>
+  </section>
+  <section id="timeline" hidden></section>
+  <section id="bank" hidden></section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== false && v !== null) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'class' ? e.className = v : e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false)); return e;
+};
+const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- words and icons ---------- */
+const ICON = {
+  accept: 'M3 8.5l3.2 3.2L13 5', review: 'M5.4 6a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.1.8-1.1 1.6M8 12.6v.2', abstain: 'M3.5 8h9', wrong: 'M4 4l8 8M12 4l-8 8',
+  person: 'M8 7.6a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM2.9 14c.5-2.7 2.6-4.3 5.1-4.3s4.6 1.6 5.1 4.3', back: 'M10 3L5 8l5 5', on: 'M6 3l5 5-5 5', arrow: 'M2.5 8h11M9.5 4l4 4-4 4' };
+ICON.mistake = ICON.person;
+const icon = k => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`; return s.firstChild; };
+const bead = k => h('span', { class: 'bead ' + k }, ICON[k] ? icon(k) : null);
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const nice = v => /^\d{4}-\d\d-\d\d$/.test(v) ? `${+v.slice(8)} ${MONTH[+v.slice(5, 7) - 1]} ${v.slice(0, 4)}` : v;
+const dates = s => s.replace(/\d{4}-\d\d-\d\d/g, nice);
+const told = v => v === '' ? 'Not stated' : v.split(' / ').every(w => w === 'immediate' || /^\d{4}-\d\d-\d\d$/.test(w)) ? v.split(' / ').map(w => w === 'immediate' ? 'Immediately' : nice(w)).join(' or ') : v;
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, TODAY = iso(new Date());
+/* what happened to one answer: Undoc's verdict, "wrong" if a wrong answer was accepted, "person" or "mistake" once somebody has decided */
+const kind = x => x.person ? (x.person.ok === false ? 'mistake' : 'person') : x.ok === false && x.status !== 'review' ? 'wrong' : x.status;
+const pending = x => x.status === 'review' && !x.person, slipped = x => kind(x) === 'wrong';
+const items = d => d.result ? [...d.result.fields, ...d.result.changes] : [], lost = d => d.result && d.result.lost ? d.result.lost.length : 0;   // lost: rule changes that are not in the list at all
+const strictly = x => S.strict && x.status === 'review' && /^(in strict mode|not stated$)/.test(x.reason);              // the checks accept it, and only the strict switch sends it to a person
+const worded = (d, what) => d.result ? d.result.changes.flatMap(c => (c.wordings || []).filter(w => wordy(c, w) === what)).length : 0;     // new wordings (version 3)
+
+/* ---------- state ---------- */
+let S = null, docs = new Map(), rev = 0, boot = '', zip = null, busy = false, uploads = 0, asked = 0, latest = 0;
+let view = 'results', current = '', variant = 'clean', group = 'all', show = 'all', find = '', day = TODAY, target = '', drawn = {}, hidden = false, played = false;
+
+let engine, serial=0, pendingCalls=new Map(), timer, calendarLink;
+function notice(msg) { $('notice').hidden=!msg; $('notice').textContent=msg; }
+function failed() { clearTimeout(timer); notice("Could not run the checks. Reload the page to retry."); }
+function call(q) {
+  if (!engine) {
+    engine=new Worker("worker.js");
+    engine.onmessage=({data:{id,error,result}})=>{
+      const cb=pendingCalls.get(id);
+      pendingCalls.delete(id);
+      if (!pendingCalls.size) {clearTimeout(timer);notice("");}
+      if (error) {failed();cb.reject(Error("Check failed"));} else cb.resolve(result);
+    };
+    engine.onerror=()=>{for(const cb of pendingCalls.values())cb.reject(Error("Worker failed"));pendingCalls.clear();failed();};
+  }
+  return new Promise((resolve,reject)=>{
+    const id=++serial;
+    if(!pendingCalls.size)timer=setTimeout(()=>notice("Running Undoc checks in your browser…"),250);
+    pendingCalls.set(id,{resolve,reject});
+    engine.postMessage({id,q:{...q,since:rev}});
+  });
+}
+function update(s) {
+  S={...S,...s}; rev=s.rev;
+  for (const d of s.docs) docs.set(d.id,d);
+  draw();
+}
+async function init() {
+  const response=await fetch("state.json");
+  if(!response.ok)throw Error("Missing circulars");
+  const s=await response.json();
+  notice("");
+  update(s);
+  $('try').onclick=e=>{
+    e.preventDefault();
+    const d=of('clean').find(d=>items(d).some(x=>pending(x)&&x.offers.length))||of('clean').find(d=>items(d).some(pending));
+    if(!d){notice("No reviews left on clean PDFs.");setTimeout(()=>notice(""),2500);return;}
+    find=''; $('search').value='';show='all';go(d.id,firstOpen(d));
+  };
+  if (!engine) call({action:'warm'}).catch(failed);
+}
+async function download() {
+  const bytes=await call({action:"export"});
+  const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+  const a=h("a",{href:url,download:"undoc-results.zip"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+const sorted = () => [...docs.values()].sort((a, b) => a.order - b.order), of = v => sorted().filter(d => d.variant === v);
+const twin = (d, v) => docs.get(v + d.id.slice(d.variant.length)), hasPdf = d => d.pdf || !!(twin(d, 'clean') || {}).pdf;
+/* what we call a circular: its number, or for a bad copy the number of the clean one, or its name in the capital rule, or the file */
+const known = d => d.result || (twin(d, 'clean') || {}).result, nameOf = d => { const r = known(d), c = !(r && r.number) && CAPITAL.find(c => c[2].toLowerCase() === d.id.split('/')[1]); return r && r.number || (c ? `Capital rule, ${c[0]}` : d.file); };
+const fresh = (what, ...sign) => { const s = JSON.stringify(sign); if (drawn[what] === s) return false; drawn[what] = s; return true; };
+
+/* ---------- which view ---------- */
+function route() {
+  const [, v, id] = location.hash.match(/^#\/(results|circulars|timeline|bank)(?:\/(.+))?$/) || [, 'results']; const moved = v !== view; view = v;
+  if (id) { current = decodeURIComponent(id); variant = current.split('/')[0]; }              // photo/abc is the phone photo of clean/abc
+  const aim = target; if (S) draw(); if (moved && !aim) scrollTo(0, 0);
+}
+const go = (id, key = '') => { target = key; location.hash = `#/circulars/${encodeURIComponent(id)}`; route(); };
+/* the circulars of one page condition, all of them in the list, with one of them open */
+const showCopies = (v, id) => { show = 'all'; find = ''; $('search').value = ''; stay.clear(); const d = docs.get(id) || of(v).find(d => d.result) || of(v)[0]; if (d) go(d.id); };
+
+function draw() {
+  const all = sorted(), done = all.filter(d => d.status === 'done'), open = S.waiting + (S.now ? 1 : 0), here = S.far ? ' on Kaggle' : '', slow = S.patram === 'loading' && S.loading > 12;          // it usually takes 8 minutes
+  $('strictly').hidden = !S.strict || !done.length;
+  $('count').textContent = all.length ? new Set(all.map(d => d.file)).size : ''; $('download').hidden = !done.length;
+
+  for (const v of ['results', 'circulars', 'timeline', 'bank']) { $(v).hidden = !all.length || view !== v; document.querySelector(`nav a[href="#/${v}"]`).toggleAttribute('aria-current', view === v); }
+
+  if (!of(variant).length) variant = all[0].variant;
+  if (view === 'results') drawResults(all); else if (view === 'circulars') drawDesk(all); else if (view === 'timeline') drawTimeline(); else drawBank();
+}
+
+/* ---------- results ---------- */
+/* the same counting as evaluate.py, and as new_circulars.py for the rule changes */
+function score(list) {
+  const t = { circulars: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, fixed: 0, caught: 0, through: 0, spared: 0, settled: 0, badly: 0, fields: {}, c: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 }, w: { total: 0, right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, missed: 0 } };
+  for (const f of Object.keys(S.labels)) t.fields[f] = { right: 0, wrong: 0, aRight: 0, aWrong: 0, review: 0, settled: 0, badly: 0 };
+  for (const { result: r } of list) {
+    if (!r || !r.scored) continue; t.circulars++;
+    for (const x of r.fields) {
+      if (x.alone_ok === null) continue; const f = t.fields[x.field], add = k => { t[k]++; f[k]++; }, asks = x.status === 'review';
+      add(x.alone_ok ? 'aRight' : 'aWrong'); add(asks ? 'review' : x.ok ? 'right' : 'wrong'); if (x.person) add(x.person.ok === false ? 'badly' : 'settled');
+      if (!x.alone_ok) t[asks ? 'caught' : x.ok ? 'fixed' : 'through']++; else if (asks) t.spared++;
+    }
+    for (const [k, from] of [['total', 'total'], ['right', 'right'], ['wrong', 'wrong'], ['aRight', 'alone_right'], ['aWrong', 'alone_wrong'], ['review', 'review'], ['missed', 'missed']]) t.w[k] += (r.wording_score || {})[from] || 0;
+    const c = r.change_score; if (!c) continue; t.c.total += c.total; t.c.right += c.right; t.c.wrong += c.wrong; t.c.aRight += c.alone_right; t.c.aWrong += c.alone_wrong; t.c.review += c.review;
+    for (const x of r.changes) if (x.person) t.c[x.person.ok === false ? 'badly' : 'settled']++;
+  }
+  t.answers = t.aRight + t.aWrong; t.alone = t.aWrong + t.c.aWrong; t.silent = t.wrong + t.c.wrong; t.sent = t.review + t.c.review; t.decided = t.settled + t.badly + t.c.settled + t.c.badly; return t;
+}
+const GROUP = { test: 'Test circulars', practice: 'Practice', timeline: 'New circulars', '': 'No answer key' };
+const split = (a, b) => and([a ? many(a, 'answer') : '', b ? many(b, 'rule change') : ''].filter(Boolean));
+function drawResults(all) {
+  const mine = of(variant), groups = [...new Set(mine.filter(d => d.result).map(d => d.result.group))]; if (group !== 'all' && !groups.includes(group)) group = 'all';
+  if (!fresh('results', variant, group, S.now && S.now.id, S.first, S.fair, S.strict, all.map(d => [d.id, d.status, d.rev]))) return;
+  const list = mine.filter(d => group === 'all' || d.result && d.result.group === group), t = score(list), box = $('results'), conditions = Object.keys(S.conditions).filter(v => of(v).length), intro = !played && list.some(d => d.result); if (intro) played = true;
+  const pick = (names, now, set, label) => h('div', { class: 'tabs', role: 'group', 'aria-label': label }, names.map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(k === now), onclick: () => { set(k); draw(); } }, name)));
+  box.replaceChildren(
+    h('div', { class: 'where' }, h('p', {}, t.circulars ? [h('b', {}, many(t.circulars, 'circular')), `, ${t.answers} answers${t.c.total ? ` and ${many(t.c.total, 'rule change')}` : ''}, checked against the answer key`] : [h('b', {}, many(list.length, 'circular')), list.some(d => d.result) ? ', not in the answer key' : ', not read yet']),
+      groups.length > 1 ? pick([['all', 'All'], ...groups.map(g => [g, GROUP[g]])], group, k => { group = k; }, 'Which circulars') : null,
+      conditions.length > 1 ? pick(conditions.map(v => [v, S.conditions[v]]), variant, k => { variant = k; }, 'How the page looked') : null),
+    ...[wall(list, t, intro), story(list, t), exact(t), stress(all), numbers(list, t), fiveMore(list)].filter(Boolean));
+}
+async function careful(on) { if(on!==S.strict) update(await call({action:"strict",on})); }
+const modes = () => h('div', { class: 'tabs modes', role: 'group', 'aria-label': 'How careful the checks are' }, [[false, 'Normal checks'], [true, 'Strict checks']].map(([on, name]) => h('button', { type: 'button', 'aria-pressed': String(on === S.strict), onclick: () => careful(on) }, name)));
+/* the score on this page is from the checks of today. They were written after the fair tests, so the results of those stand next to it */
+function fairly() {
+  const F = group !== 'timeline' && group !== 'practice' ? (S.first || {})[variant] : null, N = group === 'all' || group === 'timeline' ? (S.fair || {})[variant] : null, errors = e => e.total.wrong + e.changes.wrong, sent = e => e.total.review + e.changes.review;
+  return F && N ? `Our fair tests: ${many(errors(F), 'silent error')} on the ${F.circulars} test circulars, with version 1 of the checks, and ${errors(N)} on the ${N.circulars} new circulars, with version 2. The checks of today were written after them, so the score above is not a fair test.`
+    : F ? `First run on the ${F.circulars} test circulars, with version 1 of the checks: ${many(errors(F), 'silent error')}, ${sent(F)} to a person. ${S.strict ? 'Version 2 and the strict checks were' : 'Version 2 was'} written after it, so ${S.strict ? 'this score is' : 'its score on them is'} not a fair test.`
+    : N ? `The fair test of these ${N.circulars === 1 ? 'circulars' : N.circulars + ' circulars'}, with version 2 of the checks: ${many(errors(N), 'silent error')}, ${sent(N)} to a person. ${S.strict ? 'Version 2.1 and the strict checks were' : 'Version 2.1, which also looks for changes that are not in the list, was'} written after we had seen most of them.` : null;
+}
+function exact({ w }) {
+  if (!w.total) return null; const bit = (n, name, cls) => h('span', {}, h('b', { class: cls }, String(n)), ` ${name}`);
+  return h('section', { class: 'block exact' }, h('h2', {}, 'Version 3: the exact new wording of a rule'), h('p', { class: 'soft' }, `${many(w.total, 'changed place')} in these circulars. A wording is right only when every letter and number is the same as on RBI’s website. Patram alone is asked for the new text itself. With Undoc, Patram copies the whole page twice, and the rules cut out the new text.`),
+    h('p', { class: 'sum' }, h('em', {}, 'Patram alone'), bit(w.aRight, 'right'), bit(w.aWrong, 'wrong, nobody is told', w.aWrong ? 'bad' : ''), w.missed ? bit(w.missed, 'not found') : null),
+    h('p', { class: 'sum' }, h('em', {}, 'With Undoc'), bit(w.right, 'right'), bit(w.review, 'to a person'), bit(w.wrong, 'wrong, nobody is told', w.wrong ? 'bad' : 'good'), w.missed ? bit(w.missed, 'not found') : null));
+}
+const cell = (cls, d, key, c) => h('i', { class: cls, 'data-d': d.result ? d.id : null, 'data-k': key, style: `--c:${c}` });
+function wall(list, t, intro) {
+  const gap = list.length > 60 ? '--gap:1px' : list.length > 40 ? '--gap:2px' : '', keyed = t.circulars > 0;
+  const tri = (cls, l, b, r) => h('div', { class: 'tri ' + cls }, h('div', { class: 'l' }, l), h('div', { class: 'b' }, b), h('div', { class: 'r' }, r));
+  const wait = d => d.status === 'reading' ? 'wait now' : 'wait', field = (d, f) => d.result.fields.find(x => x.field === f), n = v => h('span', { class: 'n' + (v ? '' : ' ok') }, String(v));
+  const pale = x => keyed && x.alone_ok == null ? ' pale' : '', loose = d => keyed && !d.result.change_score ? ' pale' : '';
+  const lines = Object.entries(S.labels).map(([f, name]) => { const c = t.fields[f];
+    return tri('line', h('div', { class: 'cells', style: gap, role: 'img', 'aria-label': `${name}, Patram alone: ${c.aRight} right, ${c.aWrong} wrong` }, list.map((d, i) => { if (!d.result) return cell(wait(d), d, f, i); const x = field(d, f); return cell(x.alone_ok === false ? 'wrong' : 'said' + pale(x), d, f, i); })),
+      keyed ? [n(c.aWrong), h('span', {}, name), h('span', { class: 'n' + (c.wrong ? '' : c.aWrong ? ' done' : ' ok') }, String(c.wrong))] : [h('span'), h('span', {}, name), h('span')],
+      h('div', { class: 'cells', style: gap, role: 'img', 'aria-label': `${name}, with Undoc: ${c.right} right, ${c.review} sent to a person, ${c.wrong} wrong` }, list.map((d, i) => { if (!d.result) return cell(wait(d), d, f, i); const x = field(d, f); return cell(kind(x) + pale(x), d, f, i); }))); });
+  const has = list.some(d => d.result && (d.result.changes.length || d.result.change_score && d.result.change_score.alone_wrong)), C = t.c;
+  const tails = has ? tri('line changes', h('div', { class: 'cells sky', style: gap, role: 'img', 'aria-label': `Rule changes, Patram alone: ${C.aRight} right, ${C.aWrong} wrong` }, list.map((d, i) => { const s = d.result && d.result.change_score, r = s ? s.alone_right : d.result ? d.result.changes.length : 0; return h('span', {}, Array.from({ length: r + (s ? s.alone_wrong : 0) }, (_, j) => cell(j < r ? 'said' + loose(d) : 'wrong', d, 'change', i))); })),
+    [keyed ? n(C.aWrong) : h('span'), h('span', {}, 'Rule changes'), keyed ? h('span', { class: 'n' + (C.wrong ? '' : C.aWrong ? ' done' : ' ok') }, String(C.wrong)) : h('span')],
+    h('div', { class: 'cells sky', style: gap, role: 'img', 'aria-label': `Rule changes, with Undoc: ${C.right} right, ${C.review} sent to a person, ${C.wrong} wrong` }, list.map((d, i) => h('span', {}, d.result ? [d.result.changes.map(c => cell(kind(c) + loose(d), d, 'change', i)), Array.from({ length: lost(d) }, () => cell('wrong', d, 'missed', i))] : null)))) : null;
+  const every = list.filter(d => d.result).flatMap(items), count = k => every.filter(x => kind(x) === k).length, key = (cls, name) => h('span', {}, h('i', { class: cls }), name);
+  const left = keyed ? [h('h2', {}, 'Patram alone'), h('p', {}, t.alone ? `${split(t.aWrong, C.aWrong)} ${t.alone === 1 ? 'is' : 'are'} wrong. Nothing tells you which.` : 'No wrong answers here.')] : [h('h2', {}, 'Patram alone'), h('p', {}, 'Patram gives every answer in the same way. Nothing tells you which ones are wrong.')];
+  const open = t.sent - t.decided, right = keyed ? [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${t.silent ? `${split(t.wrong, C.wrong)} ${t.silent === 1 ? 'is' : 'are'} still wrong${list.some(lost) ? ' or missing' : ''}. ` : 'No wrong answer got through. '}${t.sent ? `${t.sent} ${t.sent === 1 ? 'goes' : 'go'} to a person, with the reason.` : ''}${!t.decided ? '' : open ? ` ${t.decided} of them ${t.decided === 1 ? 'is' : 'are'} checked, ${open} to go.` : ' All of them are checked.'}`),
+      fairly() ? h('p', { class: 'first' }, fairly()) : null, modes()]
+    : [h('h2', {}, 'Patram with Undoc'), h('p', {}, `${many(count('accept'), 'answer has', 'answers have')} proof. ${many(every.filter(pending).length, 'goes', 'go')} to a person, with the reason. There is no answer key for these circulars, so there is no score.`), modes()];
+  return h('div', { class: 'split' + (intro ? ' intro' : '') },
+    !every.length ? tri('heads', h('div', { class: 'say' }, h('h2', {}, 'Patram alone'), h('p', {}, 'Its answers appear here, circular by circular.')), ['Reading', h('small', {}, `0 of ${many(list.length, 'circular')} done`)], h('div', { class: 'say' }, h('h2', {}, 'Patram with Undoc'), h('p', {}, 'Undoc checks a circular as soon as Patram has read all of it.')))
+    : tri('heads', [h('div', { class: 'say' }, left), h('p', { class: 'big' + (keyed ? '' : ' calm') }, String(keyed ? t.alone : every.length))], keyed ? ['Silent errors', h('small', {}, 'wrong answers that nobody is warned about')] : ['Answers', h('small', {}, 'left: all of them, right: with proof')], [h('p', { class: 'big' + (keyed && !t.silent ? ' zero' : '') }, String(keyed ? t.silent : count('accept'))), h('div', { class: 'say' }, right)]),
+    lines, tails, tri('keys', h('div', { class: 'legend' }, key('said', 'Answer from Patram'), keyed && t.alone ? key('wrong', 'Wrong') : null, keyed && list.some(d => d.result && (d.result.fields.some(x => x.alone_ok == null) || !d.result.change_score && d.result.changes.length)) ? key('said pale', 'Pale: no answer in the key, not counted') : null, list.some(d => !d.result) ? key('wait', 'Not read yet') : null), null,
+      h('div', { class: 'legend' }, key('accept', 'Accept'), key('review', 'Review'), key('abstain', 'Abstain: not in the circular'), count('wrong') || list.some(lost) ? key('wrong', 'Wrong, no warning') : null, count('person') ? key('person', 'Checked by a person') : null, count('mistake') ? key('mistake', 'Wrong, checked by a person') : null)));
+}
+function story(list, t) {
+  if (!t.aWrong) return null;
+  const seek = (...tests) => { for (const test of tests) for (const d of list) if (d.result && d.result.scored) for (const x of d.result.fields) if (x.alone_ok === false && test(x)) return [d, x]; return null; };
+  const example = hit => { if (!hit) return null; const [d, x] = hit, k = kind(x), same = alike(x);
+    return [h('p', { class: 'at' }, `${S.labels[x.field]}, in ${d.result.number}`), h('a', { class: 'case-in-point', href: `#/circulars/${encodeURIComponent(d.id)}`, onclick: e => { e.preventDefault(); go(d.id, x.field); } }, h('div', { class: 'from' }, h('small', {}, 'Patram said'), h('b', { class: 'clip' }, x.alone || 'Nothing')),
+      h('div', { class: 'to ' + k }, h('small', {}, x.person ? 'A person decided' : k === 'review' ? 'Undoc asks a person' : k === 'wrong' ? 'Undoc accepted it' : 'Undoc found'), !same ? h('b', { class: 'clip' }, x.status === 'abstain' ? 'Not stated in the circular' : told(x.value)) : null, k === 'wrong' ? h('p', {}, 'It does not match the answer key.') : x.status !== 'accept' ? h('p', {}, cap(dates(x.reason)) + '.') : null, x.quote && k !== 'wrong' ? h('p', { class: 'proof clip' }, h('q', {}, x.quote)) : null))]; };
+  const fate = (cls, n, name, text, hit) => h('div', { class: 'fate' }, h('p', { class: 'top' }, h('b', {}, String(n)), name), h('p', { class: 'soft' }, text), n ? example(hit) : null);
+  const spoiled = t.wrong - t.through;
+  return h('section', { class: 'block' }, h('h2', {}, `What Undoc did with Patram’s ${t.aWrong === 1 ? 'wrong answer' : t.aWrong + ' wrong answers'}`),
+    h('div', { class: 'flow', role: 'img', 'aria-label': `${t.fixed} corrected, ${t.caught} sent to a person, ${t.through} got through` }, [['good', t.fixed], ['ask', t.caught], ['bad', t.through]].filter(p => p[1]).map(([c, n]) => h('i', { class: c, style: `flex:${n} 1 0` }))),
+    h('div', { class: 'trio' }, fate('good', t.fixed, 'corrected', 'Undoc found the right answer with proof, or did not pass on a guess.', seek(x => x.status === 'accept' && x.ok && x.quote, x => x.status !== 'review' && x.ok)),
+      fate('ask', t.caught, 'sent to a person', t.spared ? `${many(t.spared, 'right answer')} also went to a person. That costs a minute each.` : 'Every answer that went to a person was really wrong.', seek(x => x.status === 'review' && x.quote, x => x.status === 'review')),
+      fate('bad', t.through, 'got through', t.through ? `Undoc accepted ${t.through === 1 ? 'it' : 'them'}, and nobody was warned.` : `No wrong answer from Patram got through.${spoiled ? ` But Undoc made ${many(spoiled, 'right answer')} wrong.` : ''}`, seek(slipped))));
+}
+function stress(all) {
+  const clean = all.filter(d => d.variant === 'clean' && d.status === 'done'), pdfs = clean.filter(d => d.pdf), bad = Object.keys(S.conditions).filter(v => v !== 'clean'), left = v => pdfs.filter(d => d.dropped && !twin(d, v)).length;
+  if (!clean.length || !bad.some(v => of(v).length || left(v))) return null; const model = S.pictures && (pdfs.find(d => bad.every(v => twin(d, v))) || pdfs[0]), TEXT = { photo: 'At an angle, with a shadow, slightly blurred.', fax: 'Copied many times: crooked, with specks, only black and white.', stamp: 'A round stamp and a pen line across the text.' };
+  return h('section', { class: 'block dark' }, h('h2', {}, 'Stress test: the same circulars as bad copies'), h('p', { class: 'soft' }, 'Undoc makes the damage, and Patram reads every page again.'),
+    h('div', { class: 'trio', style: 'margin-top:1.6rem' }, bad.map(v => { const set = of(v), done = set.filter(d => d.result), t = score(done), more = 0, F = (S.first || {})[v], waiting = set.length - done.length, mine = model && docs.get(v + model.id.slice(5)), open = (mine && mine.result ? mine : done[0] || {}).id;
+      const pic = model && h('img', { src: `pages/${v}-${model.id.split("/")[1]}-1.jpg`, alt: `A page as ${S.conditions[v].toLowerCase()}`, loading: 'lazy' });
+      return h('div', { class: 'copy' }, model ? h('div', { class: 'shot' }, open ? h('a', { href: `#/circulars/${encodeURIComponent(open)}`, 'aria-label': `Show the answers on the ${S.conditions[v].toLowerCase()} copies`, onclick: e => { e.preventDefault(); showCopies(v, open); } }, pic) : pic) : null, h('h3', {}, S.conditions[v]), h('p', { class: 'soft' }, TEXT[v]),
+        t.circulars ? [h('p', { class: 'versus', 'aria-label': `Silent errors: Patram alone ${t.alone}, with Undoc ${t.silent}` }, h('b', {}, String(t.alone)), icon('arrow'), h('b', {}, String(t.silent))), h('p', {}, `silent errors on ${many(t.circulars, 'circular')}`), F ? h('p', { class: 'soft' }, `First run, version 1 of the checks: ${F.total.wrong + F.changes.wrong}`) : null] : null,
+        h('div', { class: 'row' }, done.length ? h('button', { type: 'button', onclick: () => showCopies(v, open) }, 'Show these answers') : null, waiting ? h('p', { class: 'soft' }, `${waiting} waiting`) : null)); })));
+}
+function numbers(list, t) {
+  if (!t.circulars) return null; const after = t.decided > 0;
+  const cells = x => [h('td', { class: 'start' }, String(x.aRight)), h('td', { class: x.aWrong ? 'bad' : '' }, String(x.aWrong)), h('td', { class: 'start' }, String(x.right)), h('td', {}, String(x.review)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong)), after ? [h('td', { class: 'start' }, String(x.settled)), h('td', { class: x.badly ? 'bad' : '' }, String(x.badly)), h('td', {}, String(x.review - x.settled - x.badly))] : null];
+  return h('section', { class: 'block' }, h('details', { class: 'numbers' }, h('summary', {}, 'All numbers in a table'), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', { class: 'up' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc'), after ? h('th', { colspan: 3, class: 'start' }, 'Checked by a person') : null),
+    h('tr', {}, h('th', {}, 'Question'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'To a person'), h('th', {}, 'Wrong'), after ? [h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', {}, 'Open')] : null)),
+    h('tbody', {}, Object.entries(t.fields).map(([f, x]) => h('tr', {}, h('td', {}, S.labels[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All questions'), cells(t)), t.c.total || t.c.aWrong ? h('tr', {}, h('td', {}, `Rule changes (${t.c.total} in the key)`), cells(t.c)) : null)))));
+}
+
+/* version 4: the five more answers of the circulars in view, against their own answer key */
+function fiveMore(list) {
+  const all = list.filter(d => d.variant === 'clean' && d.result && d.result.more && d.result.more.some(x => x.ok !== null)); if (!all.length) return null;
+  const n = {}; for (const d of all) for (const x of d.result.more) { const c = n[x.field] = n[x.field] || { aRight: 0, aWrong: 0, right: 0, review: 0, wrong: 0 }; if (x.ok === null) continue; c[x.alone_ok ? 'aRight' : 'aWrong']++; c[x.status === 'review' ? 'review' : x.ok ? 'right' : 'wrong']++; }
+  const sum = k => Object.values(n).reduce((a, c) => a + c[k], 0), cells = x => [h('td', { class: 'start' }, String(x.aRight)), h('td', { class: x.aWrong ? 'bad' : '' }, String(x.aWrong)), h('td', { class: 'start' }, String(x.right)), h('td', {}, String(x.review)), h('td', { class: x.wrong ? 'bad' : '' }, String(x.wrong))];
+  return h('section', { class: 'block' }, h('details', { class: 'numbers' }, h('summary', {}, `Five more answers, version 4: ${many(all.length, 'circular')}`), h('p', { class: 'soft' }, 'Department, Act, deadline, who does not have to follow it, and a number that changes. Written after all other tests. The rules and the key were locked before anyone opened Patram\u2019s answers about the test circulars.'),
+    h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', { class: 'up' }, h('th'), h('th', { colspan: 2, class: 'start' }, 'Patram alone'), h('th', { colspan: 3, class: 'start' }, 'With Undoc')), h('tr', {}, h('th', {}, 'Question'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'Wrong'), h('th', { class: 'start' }, 'Right'), h('th', {}, 'To a person'), h('th', {}, 'Wrong'))),
+      h('tbody', {}, Object.entries(n).map(([f, x]) => h('tr', {}, h('td', {}, S.labels4[f]), cells(x)))), h('tfoot', {}, h('tr', {}, h('td', {}, 'All five'), cells({ aRight: sum('aRight'), aWrong: sum('aWrong'), right: sum('right'), review: sum('review'), wrong: sum('wrong') })))))));
+}
+
+/* ---------- one circular ---------- */
+const FILTER = { all: ['All', () => true], review: ['Review', d => d.status === 'failed' || items(d).some(pending) || worded(d, 'review') > 0], wrong: ['Wrong', d => items(d).some(slipped) || worded(d, 'wrong') + lost(d) > 0] };
+let stay = new Set(), place = { id: '', page: 1 };
+function drawDesk(all) {
+  const mine = of(variant), words = find.toLowerCase().split(/\s+/).filter(Boolean), fits = d => !words.length || words.every(w => `${d.file} ${nameOf(d)} ${known(d) ? known(d).title : ''}`.toLowerCase().includes(w));
+  const list = mine.filter(d => fits(d) && (FILTER[show][1](d) || show === 'review' && stay.has(d.id)));
+  if (!docs.has(current) || docs.get(current).variant !== variant) current = (list[0] || mine[0]).id;
+  if (fresh('list', variant, show, find, current, all.map(d => [d.id, d.status, d.rev]))) {
+    $('which').replaceChildren(...Object.keys(S.conditions).filter(v => of(v).length).map(v => h('option', { value: v, selected: v === variant }, `${S.conditions[v]} (${of(v).length})`)));
+    $('filter').replaceChildren(...Object.entries(FILTER).map(([k, [name, test]]) => h('button', { type: 'button', 'aria-pressed': String(show === k), onclick: () => { show = k; stay.clear(); draw(); } }, name, ' ', h('b', { class: 'num' }, String(mine.filter(test).length)))));
+    const at = $('list').scrollTop; $('list').replaceChildren(...(list.length ? list.map(entry) : [h('li', { class: 'none soft' }, words.length ? 'No circular has these words.' : show === 'wrong' ? 'No wrong answer got through.' : 'Nothing is waiting for a person.')])); $('list').scrollTop = at;
+    const on = $('list').querySelector('[aria-current]'); if (on) { const a = on.getBoundingClientRect(), b = $('list').getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) $('list').scrollTop += a.top - b.top; }
+  }
+  $('circulars').classList.toggle('open', /^#\/circulars\/./.test(location.hash)); drawCase(docs.get(current), list);
+}
+function entry(d) {
+  const r = d.result, n = items(d).filter(pending).length, w = items(d).filter(slipped).length + worded(d, 'wrong') + lost(d), u = worded(d, 'review');
+  return h('li', {}, h('a', { href: `#/circulars/${encodeURIComponent(d.id)}`, 'aria-current': d.id === current ? 'true' : null }, h('span', { class: 'head' }, h('b', {}, nameOf(d)), h('small', {}, r ? nice(r.date).replace(/^(\d+ \w{3})\w*/, '$1') : many(d.pages, 'page'))), known(d) ? h('span', { class: 'name clip' }, known(d).title) : null,
+    h('span', { class: 'strip' }, r ? r.fields.map(x => h('i', { class: kind(x) })) : null, w ? h('span', { class: 'bad' }, many(w, 'silent error')) : n ? h('span', {}, `${n} to review`) : u ? h('span', {}, `${many(u, 'wording')} to check`) : r ? h('span', { class: 'ok' }, 'Done') : h('span', { class: d.status === 'failed' ? 'bad' : 'soft' }, d.status === 'failed' ? 'Failed' : d.status === 'reading' ? 'Patram is reading' : 'Waiting'))));
+}
+function drawCase(d, list) {
+  const step = S.now && S.now.id === d.id ? S.now.step : ''; if (!fresh('case', d.id, d.rev, step, list.map(x => x.id))) return focusRow(d);
+  const box = $('case'), r = d.result, at = scrollY, same = place.id === d.id, i = list.indexOf(d), turn = (n, name, k) => h('button', { type: 'button', 'aria-label': name, title: name, disabled: !list[n], onclick: () => go(list[n].id) }, icon(k));
+  if (!same) place = { id: d.id, page: 1 }; if (step) place.page = +(step.match(/page (\d+)/) || [, place.page])[1];
+  const count = k => items(d).filter(x => kind(x) === k).length, words = [[count('accept'), 'accept'], [count('review'), 'review'], [count('abstain'), 'abstain'], [count('person') + count('mistake'), 'by a person'], [count('wrong') + worded(d, 'wrong') + lost(d), 'wrong'], [worded(d, 'review'), worded(d, 'review') === 1 ? 'wording to check' : 'wordings to check']].filter(p => p[0]).map(p => p.join(' ')).join(', ');
+  const right = r ? r.fields.filter(x => x.alone_ok).length : 0, wrong = r ? r.fields.filter(x => x.alone_ok === false).length : 0;
+  const old = box.querySelector('.look'), pane = same && old && !step ? old : look(d, !!step);
+  box.replaceChildren(h('div', { class: 'title' }, h('div', {}, h('a', { class: 'back', href: '#/circulars' }, 'All circulars'), h('h1', { class: nameOf(d) === d.file ? 'file' : '' }, nameOf(d)), known(d) ? h('p', {}, known(d).title) : null, h('p', { class: 'soft' }, [d.variant === 'clean' ? '' : S.conditions[d.variant], r && r.date ? nice(r.date) : '', many(d.pages, 'page'), r && d.seconds ? `read by Patram in ${d.seconds} seconds` : ''].filter(Boolean).join(', '))), h('div', { class: 'turn' }, turn(i - 1, 'Circular before this one', 'back'), turn(i + 1, 'Next circular', 'on'))),
+    h('div', { class: 'three' }, pane, h('div', { class: 'answers' }, h('div', { class: 'a caps' }, h('div', { class: 'p' }, h('h3', {}, 'Patram read'), r && r.scored ? h('span', {}, `${right} right`, wrong ? [', ', h('b', { class: 'note' }, `${wrong} wrong`)] : null) : null), h('div', { class: 't' }), h('div', { class: 'u' }, h('h3', {}, 'Undoc checked'), r ? h('span', {}, words) : null)), r ? [r.fields.map(x => answer(d, x)), changes(d), more(d), after(d, list)] : waiting(d, step))));
+  if (same) scrollTo(0, at); else if (!target) scrollTo(0, 0);
+  focusRow(d);
+}
+function waiting(d, step) {
+  if (d.status === 'failed') return h('div', { class: 'a' }, h('div', { class: 'p' }, h('p', {}, 'This circular was not read.')), h('div', { class: 't' }, bead('wrong')), h('div', { class: 'u' }, h('p', { class: 'note' }, d.error), h('p', { class: 'why' }, 'Drop the file again to retry.')));
+  return Object.values(S.labels).map((name, i) => h('div', { class: 'a' }, h('div', { class: 'p' }, h('p', { class: 'q' }, name), step ? h('div', { class: 'ghost', style: `width:${[55, 70, 35, 90, 60, 80, 40, 30][i % 8]}%` }) : h('p', { class: 'say-it nothing' }, 'Not read yet')), h('div', { class: 't' }, bead('wait')), h('div', { class: 'u' }, i ? null : h('p', { class: 'soft' }, step ? `Patram is ${step}. Undoc checks the answers when it has read all of it.` : 'Waiting for its turn.'))));
+}
+/* the page as Patram saw it */
+function look(d, busy) {
+  const paper = h('div', { class: 'paper' }), where = h('span', { class: 'num' }), pane = h('div', { class: 'look' }, h('div', { class: 'cap' }, h('h3', {}, 'The page'), d.pages > 1 ? [h('button', { type: 'button', 'aria-label': 'Page before', onclick: () => turn(place.page - 1) }, icon('back')), where, h('button', { type: 'button', 'aria-label': 'Next page', onclick: () => turn(place.page + 1) }, icon('on'))] : null, hasPdf(d) ? h('a', { href: `pdf/${d.id.split("/")[1]}.pdf`, target: '_blank', rel: 'noopener' }, 'PDF') : null), paper);
+  const turn = n => {
+    if (n < 1 || n > d.pages) return; place.page = n; where.textContent = `${n} of ${d.pages}`; const link = pane.querySelector('.cap a'); if (link) link.href = `pdf/${d.id.split("/")[1]}.pdf#page=${n}`;
+    if (!hasPdf(d)) return paper.replaceChildren(h('p', { style: 'padding:1rem 0' }, 'This PDF is not here. Drop it in to see its pages.'));
+    if (!S.pictures) return paper.replaceChildren(h('iframe', { src: `pdf/${d.id.split("/")[1]}.pdf#page=${n}&toolbar=0&view=FitH`, title: 'The PDF' }));
+    paper.classList.remove('near'); const img = h('img', { src: `pages/${d.id.replace("/","-")}-${n}.jpg`, alt: `Page ${n} of ${d.pages}, as Patram saw it`, title: 'Click to enlarge', onclick: e => { const b = img.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height, near = paper.classList.toggle('near'); if (near) paper.scrollTo(x * paper.scrollWidth - paper.clientWidth / 2, y * paper.scrollHeight - paper.clientHeight / 2); } });
+    paper.replaceChildren(h('div', { class: 'sheet' }, img, busy ? h('div', { class: 'scan' }) : null));
+  };
+  pane.turn = turn; turn(Math.min(place.page, d.pages)); return pane;
+}
+function see(row) {
+  const n = +row.dataset.page, pane = $('case').querySelector('.look'); for (const e of $('case').querySelectorAll('.a.seen')) e.classList.remove('seen'); row.classList.add('seen');
+  if (n && pane && place.page !== n) pane.turn(n);
+}
+function focusRow(d) {
+  if (!target) return; const row = $('case').querySelector(`.a[data-k="${CSS.escape(target)}"]`); target = ''; if (!row) return;
+  row.scrollIntoView({ block: 'center' }); see(row); row.classList.add('fresh');
+}
+const alike = x => { const a = x.alone.trim(), v = x.value.trim(), t = new Date(a); return a === v || !!a && x.field === 'start_date' && !isNaN(t) && iso(t) === v; };
+/* what Undoc looked at before it accepted an answer without a quoted sentence */
+function checked(d, f) {
+  const ok = k => d.result.fields.find(x => x.field === k).status === 'accept';
+  return { rbi_number: 'Two readings of the page agree' + (ok('issue_date') ? ', and the year fits the date.' : '.'), reference_number: 'Two readings of the page agree.', issue_date: 'Two readings of the page agree' + (ok('rbi_number') ? ', and it fits the RBI number.' : '.'),
+    subject: 'Copied from page 1. There is no second check for a title.', applies_to: 'It is a kind of bank or company, and it does not clash with the title.' }[f];
+}
+const firm = s => String(s).split(/(?<=\/)/).flatMap((w, i) => i ? [h('wbr'), w] : [w]);                             // a long number breaks after a slash
+const row = (d, key, page, k, left, right) => h('div', { class: 'a', 'data-k': key, 'data-page': page ? page[0] : null, onclick: e => { if (!e.target.closest('button, input, select, a')) see(e.currentTarget); }, onfocusin: e => see(e.currentTarget) }, h('div', { class: 'p' }, left), h('div', { class: 't' }, bead(k)), h('div', { class: 'u ' + k }, right));
+const mark = ok => ok === true ? h('span', { class: 'r' }, icon('accept'), 'Right') : ok === false ? h('span', { class: 'w' }, icon('wrong'), 'Wrong') : null;
+const say = (label, ok, value, at) => [h('p', { class: 'q' }, h('span', {}, label, at ? `, page ${at}` : ''), mark(ok)), h('p', { class: 'say-it' + (value ? '' : ' nothing') + (ok === false && value && value.length < 45 ? ' off' : '') }, value ? firm(value) : 'Nothing found')];
+const proof = q => q ? h('p', { class: 'proof' }, h('q', {}, `“${q}”`)) : null;
+const HOW = { confirmed: 'Confirmed by a person', corrected: 'Corrected by a person', removed: 'Taken out by a person' };
+const off = p => p.ok === false ? h('p', { class: 'tale bad' }, 'This does not match the answer key.') : null;
+function answer(d, x) {
+  const k = kind(x), p = x.person, other = x.status !== 'abstain' && !alike(x), at = d.pages > 1 && x.page ? x.page[0] : 0, caught = x.alone_ok === false;
+  const left = say(S.labels[x.field], x.alone_ok, x.alone, other ? 0 : at);                  // the page is where Undoc's answer comes from: it is Patram's page only when both say the same
+  if (p) return row(d, x.field, x.page, k, left, [h('p', { class: 'v ' + k }, HOW[p.kind]), h('p', { class: 'got' }, told(p.answer)), p.kind === 'confirmed' ? proof(x.quote) : x.value ? h('p', { class: 'why soft' }, `Undoc had “${told(x.value)}”.`) : null, off(p), undo(d, x)]);
+  const tale = strictly(x) && x.ok === false ? ['good', 'This is wrong, and the normal checks accept it. The strict checks ask a person.'] : strictly(x) && caught ? ['good', 'Patram was wrong. Undoc\u2019s answer is right, so a person only has to confirm it.'] : strictly(x) && x.alone_ok ? ['calm', 'Patram was right here.'] : k === 'wrong' ? ['bad', caught ? 'This does not match the answer key, and nobody was warned.' : 'Patram was right here. Undoc made it wrong, and nobody was warned.'] : !caught ? (x.status === 'review' && x.alone_ok ? ['calm', 'Patram was right here. Undoc asks because nothing proves it.'] : null) : x.status === 'review' ? ['good', 'Patram was wrong, and Undoc caught it.'] : x.value ? ['good', 'Patram was wrong. Undoc found the right answer.'] : ['good', 'Patram was wrong. Undoc did not pass it on.'];
+  const word = { accept: 'Accept', review: 'Review', abstain: 'Abstain' }[x.status], why = x.status === 'abstain' ? (x.reason === 'not stated' ? 'The circular does not say.' : cap(x.reason) + '.') : strictly(x) && x.reason === 'not stated' ? 'Patram found nothing. In strict mode a person always checks this.' : later(x) ? 'Page 1 does not say it. Patram found its answer on a later page, so a person must check it.' : x.reason ? cap(dates(x.reason)) + '.' : checked(d, x.field);
+  return row(d, x.field, x.page, k, left, [other || x.quote ? [h('p', { class: 'v ' + x.status }, word), other ? h('p', { class: 'got' }, x.value ? told(x.value) : 'Nothing found', x.value && at ? h('small', {}, `, page ${at}`) : null) : null, proof(x.quote), h('p', { class: 'why soft' }, why)] : h('p', { class: 'short' }, h('b', { class: 'v ' + x.status }, word), h('span', { class: 'soft' }, why)), tale ? h('p', { class: 'tale ' + tale[0] }, tale[1]) : null, x.status === 'review' ? controls(d, x) : null]);
+}
+const real = s => s && !/^not stated$/i.test(s);
+const later = x => x.status === 'review' && /^every circular has one/.test(x.reason) && real(x.alone);          // Undoc only trusts page 1 for this answer, but Patram has one from another page
+/* version 3: the exact new wording of a changed rule. Patram copies the whole page twice, and Undoc cuts out the new text. It only counts when both copies are the same.
+   On the left stands what Patram answers when it is asked for the new text itself */
+function copied(text, pieces) {
+  const p = h('p', { class: 'copied clip' }, pieces ? pieces.map(([k, w], i) => [i ? ' ' : '', k === 'same' ? w : h(k === 'old' ? 'del' : 'ins', {}, w)]) : text), more = h('button', { type: 'button', class: 'more-words', hidden: true, onclick: e => { e.stopPropagation(); more.textContent = p.classList.toggle('clip') ? 'Show all of it' : 'Show less'; } }, 'Show all of it');
+  requestAnimationFrame(() => more.hidden = p.scrollHeight <= p.clientHeight + 2); return [p, more];
+}
+const wordy = (c, w) => c.status !== 'accept' && !c.person ? 'review' : w.ok === false && w.status === 'accept' ? 'wrong' : w.status;
+const bare = s => s.toLowerCase().replace(/[^\p{L}\p{N}%₹<>]/gu, '');
+const length = s => { const n = s.split(/\s+/).filter(Boolean).length; return many(n, 'word'); };
+const leftOut = w => {                                                       // '“13B”', or '84 words, from “Explanation: The breaches (including draw down …” on'
+  const m = (w.against || []).filter(x => x[0] === 'new').map(x => x[1].trim()), all = m.join(' ').split(/\s+/).filter(Boolean); return !all.length ? '' : all.length > 8 ? `${many(all.length, 'word')}, from \u201c${m[0].split(/\s+/).slice(0, 6).join(' ')} \u2026\u201d on` : `\u201c${m.join(' \u2026 ').replace(/[.:;,]+$/, '')}\u201d`;
+};
+function wording(d, c, w, key) {
+  const k = wordy(c, w), why = c.status !== 'accept' && !c.person ? 'The change itself needs a person first.' : w.reason ? cap(w.reason) + '.' : `Patram copied the whole page twice, from two different pictures. The new text is the same in both copies, letter by letter: ${length(w.text)}.`, other = w.status === 'accept' && k !== 'review' && bare(w.alone) !== bare(w.text);
+  return row(d, key, w.page ? [w.page] : null, k, [h('p', { class: 'q' }, h('span', {}, 'The new wording', d.pages > 1 && w.page ? `, page ${w.page}` : ''), mark(w.alone_ok)), w.alone ? copied(w.alone) : h('p', { class: 'say-it nothing' }, 'Nothing found')],
+    [h('p', { class: 'v ' + (k === 'wrong' ? 'wrong' : k) }, { accept: 'Accept', review: 'Review', wrong: 'Accept' }[k]), h('p', { class: 'why soft' }, why), other ? copied(w.text, w.against) : null, k === 'wrong' ? h('p', { class: 'tale bad' }, 'This is not the text on RBI\u2019s website, and nobody was warned.') : k === 'accept' && w.ok && w.alone_ok === false ? h('p', { class: 'tale good' }, leftOut(w) ? `Patram\u2019s own answer left out ${leftOut(w)}. This text is right.` : 'Patram\u2019s own answer was not right. This text is.') : k === 'review' && w.alone_ok === false ? h('p', { class: 'tale good' }, 'Patram\u2019s own answer was not right, and Undoc caught it.') : k === 'review' && w.page ? h('p', { class: 'why soft' }, `Compare it with page ${w.page}.`) : null]);
+}
+function changes(d) {
+  const r = d.result, s = r.change_score; if (!r.changes.length && !(s && s.missed.length)) return null;
+  const sub = h('div', { class: 'a sub' }, h('div', { class: 'p' }, h('h3', {}, many(r.changes.length, 'rule change'))), h('div', { class: 't' }), h('div', { class: 'u' }));
+  const one = (c, i) => {
+    const k = kind(c), p = c.person, a = p && p.answer, missing = !c.where && !c.action, spot = real(c.where) ? c.where : 'No paragraph given', left = [h('p', { class: 'q' }, h('span', {}, cap(c.action) || 'Change', d.pages > 1 && c.page ? `, page ${c.page[0]}` : '')), h('p', { class: 'say-it' + (missing ? ' nothing' : '') }, missing ? 'The list may not be complete' : spot)];
+    if (p) return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + k }, missing && p.kind === 'removed' ? 'Checked by a person' : HOW[p.kind]), h('p', { class: 'got' }, a ? `${a.where}, ${a.action}` : missing ? 'No change is missing' : 'This is not a rule change'), p.kind === 'confirmed' ? proof(real(c.quote) ? c.quote : '') : null, off(p), undo(d, c)]);
+    return row(d, i ? 'change' + i : 'change', c.page, k, left, [h('p', { class: 'v ' + c.status }, { accept: 'Accept', review: 'Review' }[c.status]), proof(real(c.quote) ? c.quote : ''), h('p', { class: 'why soft' }, c.reason ? cap(c.reason) + '.' : 'This sentence orders the change.'), slipped(c) ? h('p', { class: 'tale bad' }, 'This is not in the answer key, and nobody was warned.') : c.status === 'review' && c.ok === false ? h('p', { class: 'tale good' }, strictly(c) ? 'This is wrong, and the normal checks accept it. The strict checks ask a person.' : c.extra ? 'The answer key has no change like this. A person can take the line out.' : 'Patram was wrong, and Undoc caught it.') : null, c.status === 'review' ? controls(d, c) : null]);
+  };
+  return [sub, r.changes.map((c, i) => [one(c, i), (c.wordings || []).map((w, j) => wording(d, c, w, `words${i}-${j}`))]), s && s.missed.length ? row(d, 'missed', null, 'wrong', [h('p', { class: 'q' }, h('span', {}, 'Not in this list')), h('p', { class: 'say-it nothing' }, s.missed.join(', '))], [h('p', { class: 'v wrong' }, 'Missed'), h('p', { class: 'why soft' }, `The answer key has this change, but it is not in the list above.${lost(d) ? ' Nobody was warned.' : ''}`)]) : null];
+}
+/* version 4: five more answers. Patram answered one more question about every page, and plain rules decided. A person checks a review in the PDF next to it */
+function more(d) {
+  const m = d.result.more; if (!m || !m.length) return null;
+  const sub = h('div', { class: 'a sub' }, h('div', { class: 'p' }, h('h3', {}, 'Five more answers')), h('div', { class: 't' }), h('div', { class: 'u' }));
+  return [sub, m.map(x => {
+    const k = x.ok === false && x.status !== 'review' ? 'wrong' : x.status, word = { accept: 'Accept', review: 'Review', abstain: 'Abstain' }[x.status];
+    const why = x.status === 'abstain' && x.reason === 'not stated' ? 'The circular does not say.' : cap(x.reason) + '.';
+    return row(d, 'more-' + x.field, x.page, k, say(S.labels4[x.field], x.alone_ok, x.alone, d.pages > 1 && x.page ? x.page[0] : 0),
+      [h('p', { class: 'v ' + x.status }, word), x.value && x.status !== 'abstain' ? h('p', { class: 'got' }, firm(x.value.replace(/\b20\d\d-\d\d-\d\d\b/g, nice))) : null, proof(x.quote), h('p', { class: 'why soft' }, why),
+       k === 'wrong' ? h('p', { class: 'tale bad' }, 'This does not match the answer key, and nobody was warned.') : x.status === 'review' ? h('p', { class: 'tale calm' }, 'A person checks this in the PDF next to it.') : x.alone_ok === false && x.ok ? h('p', { class: 'tale good' }, 'Patram\u2019s own answer was not right. Undoc\u2019s answer is.') : null]);
+  })];
+}
+const firstOpen = d => { const r = d.result, x = r.fields.find(pending), i = r.changes.findIndex(pending); return x ? x.field : i > 0 ? 'change' + i : 'change'; };
+function after(d, list) {
+  const open = items(d).filter(pending).length, unsure = worded(d, 'review'), next = list.find((x, i) => i > list.indexOf(d) && items(x).some(pending)) || list.find(x => x !== d && items(x).some(pending));
+  return h('div', { class: 'a end' }, h('div', { class: 'p' }), h('div', { class: 't' }), h('div', { class: 'u' }, open ? h('p', { class: 'soft' }, `${many(open, 'answer')} on this circular ${open === 1 ? 'waits' : 'wait'} for a person.`) : h('p', { class: 'soft' }, unsure ? `${many(unsure, 'new wording was', 'new wordings were')} not accepted. A person copies ${unsure === 1 ? 'it' : 'them'} from the page.` : 'Nothing on this circular waits for a person.'), next ? h('div', { class: 'settle' }, h('button', { type: 'button', onclick: () => go(next.id, firstOpen(next)) }, `Next to review: ${next.result.number}`)) : null));
+}
+
+/* ---------- a person settles what Undoc sent to review ---------- */
+let recent = new Map();
+const once = f => e => { if (!(e.detail > 1)) f(); };                                       // the second click of a double click does nothing
+async function decide(d, x, body, out) {
+  const k = JSON.stringify([d.id, x.field || 'change', x.shown]); if (body.undo && Date.now() - (recent.get(k) || 0) < 500) return; recent.set(k, Date.now());   // nor may it undo what the first click did
+  out.textContent = ''; const row = out.closest('.a'), key = row.dataset.k, top = row.getBoundingClientRect().top; let a;      // where this answer stands on the screen now
+  try { a=await call({action:'review',id:d.id,item:x.field||'change',shown:x.shown,...body}); }
+  catch {out.textContent='Could not save the review in this tab.';return;}
+  if(a.message){out.textContent=a.message;return;}
+  stay.add(d.id);update(a);
+  const rows = [...$('case').querySelectorAll('.a[data-k]')], here = rows.findIndex(e => e.dataset.k === key), next = !body.undo && [...rows.slice(here + 1), ...rows].map(e => e.querySelector('.todo button')).find(Boolean) || rows[here] && rows[here].querySelector('button');
+  if (rows[here]) { scrollBy(0, rows[here].getBoundingClientRect().top - top); rows[here].classList.add('fresh'); }      // the settled answer stays where it was on the screen
+  if (next) next.focus({ preventScroll: true });                                                                         // the next review is ready for the keyboard, but the page does not move
+}
+function controls(d, x) {
+  const area = h('div', { class: 'todo' }), out = h('p', { class: 'note', role: 'status' }), send = body => decide(d, x, body, out), put = (...kids) => area.replaceChildren(...kids, out);
+  const none = !x.value && { applies_to: 'It does not say', amends: 'It changes no document', replaces: 'It replaces no document' }[x.field];                          // nothing was found, and that can be right
+  const change = !x.field, missing = change && !x.where && !x.action, named = o => x.offers.length > 1 || x.field === 'start_date' ? `Confirm ${told(o)}` : 'Confirm';
+  const buttons = () => put(h('div', { class: 'settle' }, x.offers.map(o => h('button', { type: 'button', onclick: once(() => send({ answer: o })) }, change ? 'Confirm' : named(o))), none ? h('button', { type: 'button', onclick: once(() => send({ answer: '' })) }, none) : null, later(x) ? h('button', { type: 'button', onclick: once(() => send({ answer: x.alone })) }, 'Take Patram\u2019s answer') : null,
+    h('button', { type: 'button', onclick: () => { put(form(d, x, send, buttons)); area.querySelector('input, select').focus({ preventScroll: true }); } }, missing ? 'Add the missing change' : 'Correct'),
+    change ? h('button', { type: 'button', onclick: once(() => send({ answer: null })) }, missing ? 'Nothing is missing' : 'Not a change') : null));
+  buttons(); return area;
+}
+function form(d, x, send, back) {
+  const f = x.field, list = f === 'amends' || f === 'replaces', submit = get => e => { e.preventDefault(); send({ answer: get() }); }, esc = e => { if (e.key === 'Escape') back(); };
+  const keep = h('button', { class: 'main' }, 'Save'), cancel = h('button', { type: 'button', class: 'plain', onclick: back }, 'Cancel');
+  if (!f) {
+    const where = h('input', { type: 'text', value: x.where, placeholder: 'For example: Paragraph 12(3)', 'aria-label': 'Where the change is' }), what = h('select', { 'aria-label': 'Kind of change' }, ['inserted', 'replaced', 'deleted'].map(a => h('option', { value: a, selected: a === x.action }, cap(a))));
+    return h('form', { class: 'settle', onsubmit: submit(() => ({ where: where.value, action: what.value })), onkeydown: esc }, where, what, keep, cancel);
+  }
+  if (f === 'start_date' || f === 'issue_date') {
+    const when = h('input', { type: 'date', required: true, 'aria-label': S.labels[f], value: f === 'issue_date' ? d.result.date : x.offers.find(o => /^\d{4}-\d\d-\d\d$/.test(o)) });
+    return h('form', { class: 'settle', onsubmit: submit(() => when.value), onkeydown: esc }, when, keep, f === 'start_date' ? [h('button', { type: 'button', onclick: once(() => send({ answer: 'immediate' })) }, 'Immediately'), h('button', { type: 'button', onclick: once(() => send({ answer: '' })) }, 'Not stated')] : null, cancel);
+  }
+  const box = h('input', { type: 'text', value: x.value, 'aria-label': S.labels[f], placeholder: list ? 'The name of the document. Put ; between two names.' : '' });
+  return h('form', { class: 'settle', onsubmit: submit(() => box.value), onkeydown: esc }, box, keep, list ? h('button', { type: 'button', onclick: once(() => send({ answer: '' })) }, f === 'amends' ? 'It changes no document' : 'It replaces no document') : null, cancel);
+}
+const undo = (d, x) => { const out = h('p', { class: 'note', role: 'status' }); return h('div', { class: 'settle' }, h('button', { type: 'button', class: 'plain undo', onclick: once(() => decide(d, x, { undo: true }, out)) }, 'Undo'), out); };
+
+/* ---------- which version applies on a given day ---------- */
+const ORDINAL = 'First Second Third Fourth Fifth Sixth Seventh Eighth Ninth Tenth Eleventh Twelfth'.split(' '), BAR = { in_force: 'In force', later: 'Later', replaced: 'Replaced', check: 'Review', not_issued: 'Not issued yet' };
+const ms = d => Date.parse(d + 'T00:00:00Z'), dayOf = t => new Date(t).toISOString().slice(0, 10);
+let opened = new Set(), asking = 0;
+/* RBI changed the capital rule for commercial banks 13 times in 2026. RBI's site only gives these files to a person in a browser, so each one is a normal link. */
+const CAPITAL = [['First Amendment', '2026-01-09', 'NT189F6DD440E5A6548BE9687EE60591F8B40'], ['Second Amendment', '2026-02-13', 'NT21151C3A31987574488AE831689D695EB26'], ['Third Amendment', '2026-03-10', 'NT2380F4C03D444554106809C8BA8756A3F3B'], ['Second Amendment (Revised)', '2026-03-30', 'NT256237C65319A514EED99F9587E2676FC90'], ['Fourth Amendment', '2026-04-27', '11PNCA_270420267F340810E22549159505F6EF8C17748A'],
+  ['Fifth Amendment', '2026-05-08', 'NT799FE6755C8A644D72931699FE567462DF'], ['Sixth Amendment', '2026-05-18', 'NOTI90470E837E915C4182AE0C9D8C5718A66B'], ['Eighth Amendment', '2026-06-10', 'NT111B28BD500C4CA4A6E87ADAA3A22B98B67'], ['Ninth Amendment', '2026-06-16', 'NT1320BC17589FFD542D19ECE251222A0B6EB'], ['Tenth Amendment', '2026-06-24', 'NOTI1555A841E4CAEF34C9D9E350C82D2E550E2'], ['Seventh Amendment', '2026-07-30', 'NT2043855583C178849C8B1D76ED91C4F6229'], ['Twelfth Amendment', '2026-10-07', 'NT2868A1091DB85D94644B6D9959F166A25F4'], ['Eleventh Amendment', '2026-10-23', '297NTF24A93A6BC7943F2A35FACCE28E4ABC3']];
+const pdfAt = f => `https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/${f}.PDF`;
+function wishes(some) {
+  const at = f => docs.get('clean/' + f.toLowerCase()), here = CAPITAL.filter(c => at(c[2])).length; if (here === CAPITAL.length) return null;
+  return h('section', { class: 'wishes' }, h('h2', {}, some ? `The other ${CAPITAL.length - here} circulars of the capital rule` : 'Try it: RBI changed one rule 13 times in 2026'), h('p', { class: 'soft' }, some ? 'Open the RBI links to see the other circulars.' : 'This is the capital rule for commercial banks. Open each link, save the PDF, and drop them all anywhere on this page. Undoc then shows which change is in force on any day, and which one is missing.'),
+    h('ol', {}, CAPITAL.map(([name, date, f]) => { const d = at(f), words = d && { done: 'Read', reading: 'Patram is reading it', waiting: 'Waiting', failed: 'Failed. Drop it again.' }[d.status]; return h('li', { class: d ? 'here' : '' }, d ? bead(d.status === 'done' ? 'accept' : d.status === 'failed' ? 'wrong' : 'wait') : h('span', { class: 'bead gap' }), h('div', {}, h('b', {}, name), h('span', { class: 'soft' }, `Issued ${nice(date)}`)),
+      d ? h('span', { class: 'soft' }, words) : h('a', { href: pdfAt(f), target: '_blank', rel: 'noopener noreferrer' }, 'Get the PDF')); })));
+}
+async function drawTimeline(force) {
+  if (!fresh('timeline', day, of('clean').map(d => [d.id, d.rev, d.status])) && !force) return;
+  const mine = ++asking; let T; try { T=await call({action:"timeline",day}); } catch {drawn.timeline="";return;} if (mine !== asking) return;
+  const set = v => { if (v && v !== day) { day = v; drawTimeline(); } };
+  $('timeline').replaceChildren(h('div', { class: 'ask-day' }, h('div', {}, h('h1', {}, 'Which version applies?'), h('p', { class: 'soft' }, 'Undoc only knows the circulars on this page. RBI may have issued others.')), T.length || day !== TODAY ? h('div', {}, h('label', {}, 'On', h('input', { type: 'date', id: 'day', value: day, onchange: e => set(e.target.value) })), day !== TODAY ? h('button', { type: 'button', class: 'plain', onclick: () => set(TODAY) }, 'Back to today') : null) : null),
+    ...T.map(t => ruleOf(t, set)), !T.length && day !== TODAY ? h('p', { class: 'blank' }, 'No change had been issued by this day.') : '', wishes(T.length > 0) || '');
+}
+/* the rule on that day, word for word: every changed paragraph, with the circular that changed it */
+function says(p, v, later) {
+  const W = v.wordings || [], open = W.some(w => w.status !== 'accept'), k = p.check || open ? 'review' : 'accept', gone = v.action === 'deleted';
+  const left = gone ? h('p', { class: 'say-it nothing' }, later ? 'This place is deleted from then on.' : 'This place was deleted.') : !W.length ? h('p', { class: 'say-it nothing' }, v.copied ? 'Undoc has no new text for this change. Read it in the PDF.' : 'Patram has not copied the new wording yet.') : W.map(w => [W.length > 1 ? h('p', { class: 'q', style: 'margin-top:.6rem' }, w.order.replace(/^\W*[\divx.]+\)?\W*\s/i, '').slice(0, 110)) : null,
+    w.old ? h('p', { class: 'q' }, 'In this place, some words are exchanged:') : null, w.status !== 'accept' ? h('p', { class: 'say-it nothing' }, `Not shown, because ${w.reason}. A person must look at ${w.page ? `page ${w.page}` : 'the PDF'}.`) : w.old ? copied('', [['old', w.old], ['new', w.text]]) : copied(w.text, w.changed && w.changed.some(x => x[0] !== 'same') ? w.changed : null)]);
+  const was = W.find(w => w.status === 'accept' && w.changed), at = W.find(w => w.page);
+  return h('div', { class: 'a' }, h('div', { class: 'p' }, h('h4', {}, p.place), left), h('div', { class: 't' }, bead(k)), h('div', { class: 'u ' + k }, h('p', { class: 'v ' + k }, k === 'accept' ? 'Accept' : 'Review'), h('p', { class: 'got' }, `${cap(v.action)} by the ${v.name}`), h('p', { class: 'soft' }, `${later ? 'Starts on' : 'In force from'} ${nice(v.start)}.`), p.check ? h('p', { class: 'problem' }, 'A person must check first: another circular may change this place too.') : null,
+    was ? h('p', { class: 'why soft' }, was.changed.some(x => x[0] !== 'same') ? `The marked words are different from the ${was.before}.` : `Word for word the same as in the ${was.before}.`) : null, W.length && !open ? h('p', { class: 'why soft' }, 'Two copies agree, letter by letter.') : null, h('p', { class: 'why' }, h('a', { href: `#/circulars/${encodeURIComponent(v.id)}` }, `Open ${v.number}${at ? `, page ${at.page}` : ''}`))));
+}
+const wish = (t, name) => { const c = /Commercial Banks.*Capital Adequacy/.test(t.document) && CAPITAL.find(c => `${c[0]}, 2026` === name); return c ? h('a', { href: pdfAt(c[2]), target: '_blank', rel: 'noopener noreferrer' }, 'Get the PDF from RBI') : null; };
+function ruleOf(t, set) {
+  const c = t.counts, n = (k, one, more) => c[k] ? many(c[k], one, more) : '', parts = [n('in_force', 'change is in force', 'changes are in force'), n('later', 'starts later', 'start later'), n('replaced', 'was replaced', 'were replaced'), n('check', 'needs a person', 'need a person')].filter(Boolean);
+  const list = [...t.circulars].sort((a, b) => (a.no || 99) - (b.no || 99) || (a.issued < b.issued ? -1 : 1)), year = e => (e.title.match(/\b20\d\d\b/g) || ['']).at(-1), have = {}, here = {}; for (const e of list) if (e.no) { (here[year(e)] ??= new Set()).add(e.no); if (e.status !== 'not_issued') (have[year(e)] ??= new Set()).add(e.no); }
+  for (const [y, s] of Object.entries(have)) for (let i = 1; i < Math.max(...here[y]); i++) if (!here[y].has(i) && (i < Math.max(...s) || s.has(i - 1))) { const before = list.findIndex(e => e.no > i && year(e) === y); list.splice(before, 0, { gone: true, no: i, name: `${ORDINAL[i - 1]} Amendment, ${y}` }); }
+  const known = t.circulars.flatMap(e => [e.issued, e.start]).filter(Boolean), DAY = 864e5, lo = Math.min(...known.map(ms), ms(day)) - 12 * DAY, hi = Math.max(...known.map(ms), ms(day), ms(TODAY)) + 115 * DAY, x = d => 100 * (ms(d) - lo) / (hi - lo), months = [];
+  for (let m = new Date(lo), y = m.getUTCFullYear(), k = m.getUTCMonth() + 1; ; k++) { const at = Date.UTC(y, k, 1); if (at > hi) break; months.push([dayOf(at), new Date(at).getUTCMonth()]); } const thin = months.length > 16 ? 3 : months.length > 9 ? 2 : 1;
+  const track = e => { if (e.gone) return [h('i', { class: 'run gone', style: 'left:0;right:0' }, 'This circular is outside the demo set.')]; const from = e.start || e.issued, until = (e.note.match(/issued (\d{4}-\d\d-\d\d)/) || [])[1];
+    return [h('i', { class: 'lead', style: `left:${Math.min(x(e.issued), x(from))}%;width:${Math.abs(x(from) - x(e.issued))}%` }), h('i', { class: 'run ' + e.status, style: `left:${x(from)}%;${e.status === 'not_issued' ? '' : e.status === 'replaced' && until ? `width:${Math.max(1, x(until) - x(from))}%` : 'right:0'}` }, e.status === 'in_force' ? `In force from ${nice(e.start)}` : e.status === 'later' ? `Starts on ${nice(e.start)}` : BAR[e.status]), h('i', { class: 'issued', style: `left:${x(e.issued)}%`, title: `Issued ${nice(e.issued)}` })]; };
+  const more = e => h('div', { class: 'more' }, h('p', {}, e.gone ? ['The amendments are numbered, and this number is not here. ', wish(t, e.name)] : [`Issued ${nice(e.issued)}. `, e.start ? `Starts on ${nice(e.start)}${e.person ? ' (a person checked this)' : ''}.` : 'No start date.']), e.proof ? proof(e.proof) : null, e.note ? h('p', { class: e.status === 'check' ? 'problem' : '' }, dates(e.note) + '.') : null,
+    e.changes && e.changes.some(c => c.status === 'accept') ? h('p', { class: 'soft' }, 'Changes: ' + e.changes.filter(c => c.status === 'accept').map(c => c.where.replace(/^(the )?para(graph)?s?\.? /i, '') + ' ' + c.action).join('; ') + '.') : null, e.id ? h('p', {}, h('a', { href: `#/circulars/${encodeURIComponent(e.id)}` }, `Open ${e.number}`)) : null);
+  const lines = list.map(e => { const key = t.document + e.name, el = h('details', { ontoggle: () => el.open ? opened.add(key) : opened.delete(key) }, h('summary', { class: 'g' }, h('div', { class: 'who' + (e.status === 'replaced' ? ' gone-by' : '') }, h('b', {}, e.name), h('small', {}, e.gone ? 'Missing' : e.number)), h('div', { class: 'track' }, track(e))), more(e)); el.open = opened.has(key); return el; });
+  const handle = h('button', { type: 'button', title: 'Drag to another day', 'aria-label': `${nice(day)}. Use the arrow keys to move the day.` }, day === TODAY ? 'Today' : nice(day)), line = h('div', { class: 'today', style: `left:${x(day)}%` }, handle), overlay = h('div', { class: 'overlay' }, line);
+  const at = e => { const b = overlay.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); return dayOf(lo + f * (hi - lo)); };
+  handle.onpointerdown = e => { handle.setPointerCapture(e.pointerId); handle.onpointermove = m => { const v = at(m); line.style.left = x(v) + '%'; handle.textContent = v === TODAY ? 'Today' : nice(v); }; handle.onpointerup = m => { handle.onpointermove = handle.onpointerup = null; set(at(m)); }; };
+  handle.onkeydown = e => { const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30 }[e.key]; if (step) { e.preventDefault(); set(dayOf(ms(day) + step * DAY)); } };
+  return h('section', { class: 'rule' }, h('div', { class: 'answer' }, bead(t.trusted ? 'accept' : 'review'), h('div', {}, h('h2', {}, t.document.replace(/^Reserve Bank of India /, '').replace(/^\((.*?)\)/, '$1')), h('p', {}, `On ${nice(day)}, ${and(parts) || 'no change was issued yet'}.`), t.problems.map(p => h('p', { class: 'problem' }, p + (/^These are missing/.test(p) ? '. Drop them in to complete this answer.' : /missing/.test(p) ? '. Drop it in to complete this answer.' : '.'))))),
+    h('div', { class: 'gantt' }, h('div', { class: 'g months' }, h('div'), h('div', { class: 'track' }, months.filter((_, i) => i % thin === 0).map(([d, m]) => h('span', { style: `left:${x(d)}%` }, MONTH[m].slice(0, 3) + (m === 0 || d === months[0][0] ? ' ' + d.slice(0, 4) : ''))))), lines, overlay),
+    t.paragraphs.some(p => p.now) ? [h('h3', {}, `What the rule says on ${nice(day)}, word for word`), h('p', { class: 'soft' }, 'Only the places that a circular on this page has changed. Everything else is the original text.'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_now.map(v => says(p, v, false))))] : null,
+    t.paragraphs.some(p => p.next) ? [h('h3', {}, 'Already decided, but it starts later'), h('div', { class: 'answers says' }, t.paragraphs.flatMap(p => p.all_next.map(v => says(p, v, true))))] : null,
+    t.paragraphs.some(p => p.check && !p.now && !p.next) ? h('p', { class: 'problem', style: 'margin-top:1.5rem' }, 'A person must check first: ' + t.paragraphs.filter(p => p.check && !p.now && !p.next).map(p => p.place).join(', ') + '.') : null);
+}
+
+/* ---------- what must my bank do? The rules are in my_bank.py: a circular is only left out when an answer that Undoc accepted proves it ---------- */
+const GROUPS = { coming: ['Coming up', 'The next date first.'], limits: ['Time limits to keep', 'Each one starts when something happens, so it has no fixed date.'], in_force: ['Also for your bank', ''],
+  maybe: ['Maybe for your bank: Undoc is not sure', 'A person decides these. Each one says why Undoc is not sure.'], no: ['Not for your bank', 'Each one says why. Open a circular to check it.'] };
+let bank = 'commercial', banking = 0, notMine = false;
+try { bank = localStorage.getItem('undoc-bank') || bank; } catch {}
+function task(r) {
+  const off = r.verdict === 'no', open = r.check || r.start_check || r.deadlines.some(d => d.check), k = off ? 'off' : r.verdict === 'maybe' || open ? 'review' : 'accept';
+  const limit = r.deadlines.find(d => d.words), dated = r.deadlines.filter(d => d.date), starts = r.start > TODAY;
+  const when = off ? null : r.next ? [h('b', {}, nice(r.next)), h('small', {}, r.next === r.start ? 'Starts' : 'Deadline')] : limit ? [h('b', {}, cap(limit.words.replace(/^within\s+/i, ''))), h('small', {}, 'Time limit')] : r.start ? [h('b', {}, nice(r.start)), h('small', {}, starts ? 'Starts' : 'In force since')] : [h('small', {}, 'No start date given')];
+  const notes = off ? [] : [r.start && r.next !== r.start && (r.next || limit) ? `${starts ? 'Starts on' : 'In force since'} ${nice(r.start)}.` : '', r.start_check ? 'A person must check the start date.' : '',
+    ...dated.filter(d => d.date !== r.next).map(d => `Deadline: ${nice(d.date)}.`), ...r.deadlines.filter(d => d.words && d !== limit).map(d => `Time limit: ${d.words}.`), r.deadlines.some(d => d.check) ? 'A person must check the deadline.' : ''].filter(Boolean);
+  const said = off ? r.proof : r.proof || (r.deadlines.length ? r.deadline_proof : r.start_proof);
+  return h('li', { class: 'task ' + k }, h('div', { class: 'when' }, when), k === 'off' ? h('span', { class: 'bead off' }, icon('abstain')) : bead(k),
+    h('div', { class: 'what' }, h('a', { href: `#/circulars/${encodeURIComponent(r.id)}` }, firm(r.number)), r.title ? h('p', { class: 'name' }, r.title) : null, notes.map(t => h('p', { class: 'soft' }, t)), proof(said),
+      h('p', { class: r.verdict === 'maybe' ? 'problem' : 'soft' }, cap(dates(r.why)) + '.')));
+}
+async function drawBank(force) {
+  if (!fresh('bank', bank, TODAY, of('clean').map(d => [d.id, d.rev, d.status])) && !force) return;
+  const mine = ++banking; let B; try { B=await call({action:"bank",kind:bank,day:TODAY}); } catch {drawn.bank="";return;} if (mine !== banking || !B.groups) return;
+  if(calendarLink) URL.revokeObjectURL(calendarLink);
+  calendarLink=URL.createObjectURL(new Blob([B.ics],{type:"text/calendar"}));
+  const pick = v => { bank = v; try { localStorage.setItem('undoc-bank', v); } catch {} drawBank(true); }, c = B.counts, yes = c.coming + c.limits + c.in_force;
+  const part = g => {
+    const [title, say] = GROUPS[g], list = B.groups[g]; if (!list.length) return null; const head = h('h2', {}, title, h('small', {}, String(list.length))), body = [say ? h('p', { class: 'soft' }, say) : null, h('ol', {}, list.map(task))];
+    if (g !== 'no') return h('section', { class: 'tasks' }, head, body);
+    const box = h('details', { class: 'tasks', ontoggle: () => { notMine = box.open; } }, h('summary', {}, head), body); box.open = notMine; return box;
+  };
+  $('bank').replaceChildren(...[h('div', { class: 'ask-day' }, h('div', {}, h('h1', {}, 'What must my bank do?'), h('p', { class: 'soft' }, `From the ${many(B.circulars, 'circular')} on this page. A circular is only left out when an answer that Undoc accepted proves it. RBI may have issued others.`)),
+      h('div', { class: 'pick' }, h('label', {}, 'List for', h('select', { id: 'kind', onchange: e => pick(e.target.value) }, B.kinds.map(([k, name]) => h('option', { value: k, selected: k === bank }, name)))),
+        B.events ? h('a', { class: 'button main', href: calendarLink, download: `rbi-dates-${bank}.ics` }, `Add ${many(B.events, 'date')} to my calendar`) : h('span', { class: 'soft' }, 'No date ahead for the calendar'))),
+    h('div', { class: 'tally' }, h('span', { class: 'accept' }, h('b', {}, String(yes)), yes === 1 ? 'applies' : 'apply'), h('span', { class: 'review' }, h('b', {}, String(c.maybe)), 'maybe'), h('span', { class: 'none' }, h('b', {}, String(c.no)), 'not for your bank')),
+    B.unasked ? h('p', { class: 'problem', style: 'padding:0 var(--edge) 1rem' }, `For ${many(B.unasked, 'circular')}, Patram has not answered the five more questions yet. Their deadlines and who does not have to follow them are missing.`) : null,
+    ...['coming', 'limits', 'in_force', 'maybe', 'no'].map(part)].filter(Boolean));
+}
+
+/* ---------- pointing at one answer on the wall ---------- */
+const tip = $('tip');
+function point(e) {
+  const c = e.target.closest?.('#results .cells i[data-d]'); for (const x of document.querySelectorAll('.cells i.on')) x.classList.remove('on'); if (!c) return tip.hidden = true;
+  const d = docs.get(c.dataset.d), r = d && d.result; if (!r) return tip.hidden = true; const f = c.dataset.k, x = r.fields.find(x => x.field === f), W = { accept: 'Accept', review: 'Review', abstain: 'Abstain', wrong: 'Accepted, but wrong', person: 'Checked by a person', mistake: 'Checked by a person, but wrong' };
+  for (const x of document.querySelectorAll(`.cells i[data-d="${CSS.escape(d.id)}"][data-k="${f}"]`)) x.classList.add('on');
+  tip.replaceChildren(h('div', { class: 'top' }, r.number, h('small', { class: 'clip', style: '-webkit-line-clamp:2' }, r.title)), ...(x ? [h('div', { class: 'from' }, h('small', {}, `${S.labels[f]}, from Patram${x.alone_ok === false ? ': wrong' : ''}`), h('br'), h('b', { class: 'clip' }, x.alone || 'Nothing found')), h('div', {}, h('b', {}, W[kind(x)]), !x.person && x.status !== 'abstain' && !alike(x) ? `: ${told(x.value)}` : '', x.reason && !x.person ? h('small', { style: 'display:block' }, cap(dates(x.reason)) + '.') : null)]
+    : [h('div', {}, h('b', {}, many(r.changes.length, 'rule change')), h('small', { style: 'display:block' }, r.changes.slice(0, 4).map(c => `${c.where || 'No place'} ${c.action}: ${W[kind(c)].toLowerCase()}`).join('. ') + (r.changes.length > 4 ? ` and ${r.changes.length - 4} more` : '') + '.' + (lost(d) ? ` Not in the list, and nobody was warned: ${r.lost.join(', ')}.` : '')))]));
+  const b = c.getBoundingClientRect(); tip.hidden = false; const w = tip.offsetWidth, t = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px'; tip.style.top = (b.bottom + t + 12 < innerHeight ? b.bottom + 9 : Math.max(8, b.top - t - 9)) + 'px';
+}
+addEventListener('mouseover', point); addEventListener('scroll', () => tip.hidden = true, { passive: true });
+$('results').addEventListener('click', e => { const c = e.target.closest('.cells i[data-d]'); if (c) { tip.hidden = true; go(c.dataset.d, c.dataset.k); } });
+
+$('relax').onclick=()=>careful(false);
+$('download').onclick=download;
+$('which').onchange = e => { variant = e.target.value; const d = docs.get(current), t = d && twin(d, variant); if (t) go(t.id); else { current = ''; draw(); } }; $('search').oninput = e => { find = e.target.value; if (S) draw(); };
+addEventListener('hashchange',route);route();init().catch(failed);
+</script>
+</body>
+</html>
