@@ -38,13 +38,15 @@
     hideProgress();
     status('New PDFs · Optional',message,!!message);
   }
-  async function request(session,path,body) {
+  async function request(session,path,body,task) {
     if(active!==session) throw Error();
+    if(task?.signal.aborted)throw Error();
     const c=new AbortController(),stop=()=>c.abort();
     session.abort.signal.addEventListener('abort',stop,{once:true});
-    const timeout=setTimeout(stop,body?300000:20000);
+    task?.signal.addEventListener('abort',stop,{once:true});
+    const timeout=setTimeout(stop,body instanceof Blob?300000:20000);
     try {
-      const r=await fetch(session.base+path,{method:body?'POST':'GET',body,
+      const r=await fetch(session.base+path,{method:body!=null?'POST':'GET',body,
         headers:{'X-Undoc-Key':session.key,...(body?{'Content-Type':'application/octet-stream'}:{})},
         referrerPolicy:'no-referrer',credentials:'omit',redirect:'error',cache:'no-store',signal:c.signal});
       if(r.status===403) throw new ModelError('Kaggle rejected the key. Copy the newest private link from step 2.');
@@ -52,10 +54,12 @@
       if(!r.ok) throw Error();
       return await r.json();
     } finally {
+      task?.signal.removeEventListener('abort',stop);
       session.abort.signal.removeEventListener('abort',stop);clearTimeout(timeout);
     }
   }
   const bar=$('progress'), track=$('qtrack'), action=$('qaction'), resultLink=$('qresult');
+  const cancelPDF=$('qcancel');
   let clock;
   if (window.ResizeObserver) new ResizeObserver(() => {
     document.documentElement.style.setProperty('--queue-height',queue.offsetHeight+'px');
@@ -79,11 +83,14 @@
   }
   function counts(session) {
     const queued=session.jobs.length, finished=session.done+session.errors;
-    const parts=[session.done+' of '+(finished+queued)+' checked'];
+    const parts=finished+queued?[session.done+' of '+(finished+queued)+' checked']:[];
+    if(session.skipped)parts.push(session.skipped+' cancelled');
     if(session.errors)parts.push(session.errors+' failed');
     if(queued>1)parts.push((queued-1)+' queued');
     $('qcount').textContent=parts.join(' · ');
-    action.hidden=queued===1 && session.running;
+    cancelPDF.hidden=!queued || !!session.current?.checking;
+    cancelPDF.disabled=!!session.current?.signal.aborted;
+    action.hidden=queued===1;
     action.textContent=!queued?'Dismiss':session.running?'Stop after this one':'Clear queue';
   }
   // Only consecutive passes report a meaningful page count. Copies can skip or repeat pages.
@@ -125,6 +132,34 @@
     bar.setAttribute('aria-valuetext',label);
     elapsed(session);
   }
+  function cancelRemote(session,task) {
+    if(!task.sent)return;
+    const warn=message=>{if(active===session)linknote.textContent=message;};
+    if(!task.uploadId) {
+      warn('Cancelled in this tab. The older Kaggle notebook may continue reading. Download the latest notebook to stop future jobs on Kaggle.');
+      return;
+    }
+    request(session,'docs/'+task.uploadId+'/cancel','').then(reply=>{
+      if(!['cancelled','done','failed'].includes(reply.status))throw Error();
+    }).catch(()=>warn('Cancelled in this tab. Kaggle did not confirm the stop and may continue reading.'));
+  }
+  cancelPDF.onclick=()=>{
+    const session=active;
+    if(!session?.jobs.length)return;
+    const task=session.current;
+    if(task) {
+      if(task.checking||task.signal.aborted)return;
+      cancelPDF.disabled=true;
+      task.controller.abort();
+      cancelRemote(session,task);
+      progress(session,'Cancelling PDF…');
+    } else {
+      session.lastFile=session.jobs.shift().name;
+      session.skipped++;
+      if(session.jobs.length)progress(session,'Waiting for Patram to load…');
+      else progress(session,'PDF cancelled.','cancelled');
+    }
+  };
   action.onclick=()=>{
     if(!active||!active.jobs.length){hideProgress();return;}
     if(active.running) {
@@ -141,18 +176,29 @@
     while(docs.has('clean/'+name)) name=base+'-upload-'+i++;
     return name+'.pdf';
   }
-  async function read(session,file) {
+  async function read(session,file,task) {
     const name=fileName(file), id='clean/'+name.slice(0,-4);
     if(file.size>60000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0,1024).text()).trimStart().startsWith('%PDF'))
       throw new ModelError('Choose a PDF up to 60 MB.');
+    if(session!==active||task.signal.aborted)return;
     progress(session,'Uploading PDF to Patram…');
-    const job=await request(session,'docs?variant=clean&browser=true&name='+encodeURIComponent(name.slice(0,-4)),file);
+    let path='docs?variant=clean&browser=true&name='+encodeURIComponent(name.slice(0,-4));
+    if(session.canCancel) {
+      // Know which request to stop even before the upload response arrives.
+      const bytes=crypto.getRandomValues(new Uint8Array(12));
+      task.uploadId=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      path+='&upload_id='+task.uploadId;
+    }
+    task.sent=true;
+    const job=await request(session,path,file,task);
     if(!/^[a-f0-9]{24}$/.test(job.id)) throw new ModelError('Unexpected reply from the notebook.');
-    while(session===active) {
-      const result=await request(session,'docs/'+job.id);
-      if(session!==active) return;
+    while(session===active && !task.signal.aborted) {
+      const result=await request(session,'docs/'+job.id,undefined,task);
+      if(session!==active||task.signal.aborted)return;
+      if(result.status==='cancelled'){task.controller.abort();return;}
       if(result.status==='failed'||result.status==='unknown') throw new ModelError('Patram could not finish this file. Check the notebook and try again.');
       if(result.status==='done'){
+        task.checking=true;
         progress(session,'Undoc is checking the answers…');
         const response=await call({action:'ingest',file:name,raw:result.raw});
         const url=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));
@@ -168,7 +214,11 @@
       }
       if(!['reading','waiting'].includes(result.status)) throw new ModelError('Unexpected job status.');
       progress(session,result.status==='waiting'?'Waiting for Patram…':result.step||'Reading the circular…');
-      await pause(2000);
+      await new Promise(resolve=>{
+        const finish=()=>{clearTimeout(timer);task.signal.removeEventListener('abort',finish);resolve();};
+        const timer=setTimeout(finish,2000);
+        task.signal.addEventListener('abort',finish,{once:true});
+      });
     }
   }
   async function run(session) {
@@ -177,25 +227,33 @@
     try{
       while(session===active && session.jobs.length && session.ready) {
         const file=session.jobs[0];
+        const controller=new AbortController();
+        const task=session.current={controller,signal:controller.signal};
         session.lastFile=file.name;
         progress(session,'Opening PDF…');
         try {
-          await read(session,file);
+          await read(session,file,task);
           if(active!==session)return;
-          session.done++;
+          if(!task.signal.aborted)session.done++;
         } catch(err) {
           if(session!==active)return;
-          session.errors++;
-          const note=err instanceof ModelError?err.message:'Check the notebook connection and try again.';
-          session.error=file.name+' · '+note;
-          linknote.textContent=session.error;
-          linknote.classList.add('error');
+          if(!task.signal.aborted) {
+            session.errors++;
+            const note=err instanceof ModelError?err.message:'Check the notebook connection and try again.';
+            session.error=file.name+' · '+note;
+            linknote.textContent=session.error;
+            linknote.classList.add('error');
+          }
         }
+        if(task.signal.aborted)session.skipped++;
+        session.lastCancelled=task.signal.aborted;
+        session.current=null;
         session.jobs.shift();
       }
       if(session!==active)return;
       if(session.jobs.length)progress(session,'Waiting for Patram…');
       else if(session.errors)progress(session,session.error,'error');
+      else if(session.lastCancelled)progress(session,'PDF cancelled.','cancelled');
       else progress(session,'Undoc finished checking.','done');
     } finally {session.running=false;}
   }
@@ -208,6 +266,7 @@
         if(!Object.entries(expected).every(([k,v])=>hello.prints?.[k]===v))
           throw new ModelError('Different reading rules. Import the model notebook from this page and run it again.');
         if(!['ready','loading'].includes(hello.patram)) throw new ModelError('Patram failed to load. Check the Kaggle cell and restart the notebook.');
+        session.canCancel=hello.cancel_upload===true;
         const ready=hello.patram==='ready';
         if(!session.verified || session.ready!==ready || misses) {
           session.verified=true;session.ready=ready;
@@ -264,7 +323,7 @@
     if(!files.length)return;
     if(!active.jobs.length) {
       clearInterval(clock);
-      Object.assign(active,{opened:false,done:0,errors:0,lastId:null,started:Date.now(),estimate:null,pass:null});
+      Object.assign(active,{opened:false,done:0,errors:0,skipped:0,lastCancelled:false,lastId:null,started:Date.now(),estimate:null,pass:null});
       const session=active;
       clock=setInterval(()=>elapsed(session),1000);
       if(linknote.classList.contains('error')){linknote.textContent='';linknote.classList.remove('error');}

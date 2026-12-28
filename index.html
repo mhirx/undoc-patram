@@ -223,7 +223,9 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 @media(prefers-reduced-motion:no-preference){#queue[data-state="busy"] #qtrack::after {animation:working 1.6s linear infinite}}
 @keyframes working {from{background-position:210% 0}to{background-position:0 0}}
 #queue[data-state="error"] #doing {color:#ffcf97}
-#queue[data-state="error"] #qtrack {display:none}
+#queue #qcancel {border-color:#ffb9bb;color:#ffd6d7}
+#queue #qcancel:hover {background:#80293e;color:white}
+#queue[data-state="cancelled"] #qtrack,#queue[data-state="error"] #qtrack {display:none}
 #queue:not([hidden]) ~ main {--bar:calc(3.5rem + var(--queue-height,6rem))}
 @media(max-width:48rem){
   #queue {padding:.55rem 1rem}
@@ -254,7 +256,7 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
   <button type="submit" class="main" id="connect">Connect</button>
   <button type="button" id="disconnect" hidden>Disconnect</button>
   <div class="model-tools">
-    <a href="./undoc-model.ipynb?v=827edd4f771b" download="undoc-model.ipynb" id="getModel">Download Kaggle notebook ↓</a>
+    <a href="./undoc-model.ipynb?v=aba2a3ff61ad" download="undoc-model.ipynb" id="getModel">Download Kaggle notebook ↓</a>
     <a href="#/kaggle" id="setupLink">Setup help</a>
     <button type="button" id="choose" disabled>Add circulars</button>
     <input type="file" id="picker" multiple accept=".pdf,application/pdf" hidden>
@@ -264,11 +266,12 @@ details.tasks > summary { list-style: none; cursor: pointer; } details.tasks > s
 <details id="setup">
   <summary>How to get your private Kaggle link</summary>
   <ol>
-    <li><a href="./undoc-model.ipynb?v=827edd4f771b" download="undoc-model.ipynb">Download undoc-model.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use a fresh session. The notebook in the repository’s main branch is for the desktop app.</li>
+    <li><a href="./undoc-model.ipynb?v=aba2a3ff61ad" download="undoc-model.ipynb">Download undoc-model.ipynb ↓</a> and import it in the <a href="https://www.kaggle.com/code/new" target="_blank" rel="noopener noreferrer">Kaggle editor ↗</a>. Use a fresh session. The same notebook works with the web demo and the local app.</li>
     <li>Choose <b>GPU T4 ×2</b>, enable Internet and add <b>HF_TOKEN</b> in Kaggle Secrets with <a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer">Patram access ↗</a>. Click <b>Run All</b>.</li>
     <li>Copy the private link from step 2 into <b>Add link from Kaggle</b> above and click <b>Connect</b>. Keep the notebook running. Patram can take about eight minutes to load.</li>
     <li>Use <b>Add circulars</b> or drop PDFs here. Only files you add go to your connected model. Undoc checks the answers in this tab. Download results before reloading.</li>
   </ol>
+  <p><b>Cancel PDF</b> skips the current file and continues with the next one. The latest notebook stops after the current model call. With an older notebook, cancellation only stops the browser from collecting answers.</p>
   <p>Keep the link private. Only use your own notebook. Disconnect here and stop your GPU session in Kaggle when finished. Reloading clears your uploads and reviews.</p>
   <details id="compat">
     <summary>Already running an older notebook?</summary>
@@ -295,6 +298,7 @@ bridge.keep_running(reader)</pre>
     <div id="qstatus" role="status" aria-atomic="true"><span id="qfile"></span><span id="doing"></span></div>
     <span id="qcount"></span><span id="qtime"></span>
     <a id="qresult" hidden>See answers →</a>
+    <button id="qcancel" type="button" hidden>Cancel PDF</button>
     <button id="qaction" type="button" hidden>Dismiss</button>
   </div>
   <div id="qtrack"><progress id="progress" max="1" aria-label="Current reading pass"></progress></div>
@@ -810,6 +814,6 @@ function navigateDemo(){
 }
 addEventListener('hashchange',navigateDemo);navigateDemo();init().catch(failed);
 </script>
-<script src="model.js?v=4"></script>
+<script src="model.js?v=5"></script>
 </body>
 </html>
