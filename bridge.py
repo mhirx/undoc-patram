@@ -1,6 +1,7 @@
-"""The link between the page and Patram: Patram runs on Kaggle, the page runs on your own computer.
+"""The link between the page and Patram: Patram runs on Kaggle. Undoc runs in the browser or on your computer.
 
 On Kaggle (kaggle/undoc-model.ipynb), Reader reads one PDF after the other and keeps the answers until the page has fetched them.
+The hosted browser client requests the follow-up answers in the same job.
 On your computer, Far sends a PDF and asks every 2 seconds how far it is. No request takes long, so a short break in the connection does no harm.
 The page can also send one picture with one question (Far.ask). Version 3 uses that to copy the exact new wording of a rule.
 The link holds a secret key. Without it, nobody can use Patram.
@@ -11,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import requests, uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from damage import DAMAGE
 from read_circular import pdf_pages, read_circular
@@ -37,12 +39,12 @@ class Reader:
     def __init__(self):
         self.key, self.docs, self.lock, self.ask, self.patram, self.note = secrets.token_urlsafe(16), {}, threading.Lock(), None, "loading", ""
         self.folder = Path(tempfile.mkdtemp(prefix="undoc-")); threading.Thread(target=self._work, daemon=True).start()
-    def add(self, name, variant, data):
+    def add(self, name, variant, data, browser=False):
         """The same PDF sent twice is read once, so the page can send it again when it got no reply."""
-        id = hashlib.sha256(f"{name}|{variant}|".encode() + data).hexdigest()[:24]
+        id = hashlib.sha256(f"{name}|{variant}|{browser}|".encode() + data).hexdigest()[:24]
         with self.lock:
             if id not in self.docs or self.docs[id]["status"] == "failed":
-                (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name=name, variant=variant, status="waiting", step="waiting", raw=None, error="")
+                (self.folder / f"{id}.pdf").write_bytes(data); self.docs[id] = dict(id=id, name=name, variant=variant, browser=browser, status="waiting", step="waiting", raw=None, error="")
         return id
     def question(self, prompt, limit, data):
         """One question about one picture. The same question sent twice is asked once."""
@@ -58,6 +60,8 @@ class Reader:
             d["status"] = "reading"; path = self.folder / f"{d['id']}.pdf"
             try:
                 if d.get("question"): d["raw"] = self.ask(Image.open(io.BytesIO(path.read_bytes())).convert("RGB"), *d["question"])
+                elif d.get("browser") and d["variant"] == "clean":
+                    d["raw"] = browser_read(path, self.ask, lambda m: d.update(step=m))
                 else: d["raw"] = read_pdf(path, d["name"], d["variant"], self.ask, lambda m: d.update(step=m))
                 d["status"] = "done"
             except Exception as e: d.update(status="failed", error=f"{type(e).__name__}: {e}"[:300])
@@ -65,19 +69,21 @@ class Reader:
 
 def make_reader_app(reader):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(CORSMiddleware, allow_origins=["https://mhirx.github.io"],
+                       allow_methods=["GET", "POST"], allow_headers=["X-Undoc-Key", "Content-Type"])
     def check(request):
         if not secrets.compare_digest(request.headers.get("X-Undoc-Key", "").encode(), reader.key.encode()): raise HTTPException(403)
     @app.get("/", response_class=PlainTextResponse)
-    def hint(): return "This is Patram for Undoc. Do not open this link: copy all of it and paste it into the Undoc page on your computer."
+    def hint(): return "This is Patram for Undoc. Do not open this link: copy all of it and paste it into the Undoc browser or desktop app."
     @app.get("/state")
     def state(): return dict(ok=True)                                                  # link.py asks this to see whether the address works
     @app.get("/hello")
     def hello(request: Request): check(request); return dict(patram=reader.patram, note=reader.note, prints=prints(), asks=True)
     @app.post("/docs")
-    async def add(request: Request, name: str, variant: str):
+    async def add(request: Request, name: str, variant: str, browser: bool = False):
         check(request); data = await request.body()
         if len(data) > LIMIT_MB * 1e6 or not data[:1024].lstrip().startswith(b"%PDF") or variant not in {"clean", *DAMAGE}: raise HTTPException(400)
-        return dict(id=reader.add(name[:200], variant, data))
+        return dict(id=reader.add(name[:200], variant, data, browser))
     @app.post("/ask")
     async def question(request: Request):
         check(request); body = await request.body()
@@ -151,3 +157,21 @@ class Far:
         """Asks Patram one question about one picture: the same as patram.ask, but over the link."""
         b = io.BytesIO(); picture.save(b, "PNG"); body = json.dumps(dict(prompt=prompt, limit=limit, picture=base64.b64encode(b.getvalue()).decode())).encode()
         return self._fetch(lambda: self._send("POST", "ask", 90, data=body), lambda m: None)
+
+def browser_read(path, ask, say):
+    # Select additional Patram prompts for a browser client. Return raw model responses only.
+    from more_fields import read_more
+    from wording import orders_of, read_wording
+    from quoted_names import read_on
+    from undoc_check import check_changes, read_json
+    pages = pdf_pages(path)
+    raw = read_circular(pages, ask, say)
+    def answers(prompt):
+        return [read_json(a["answer"]) for a in raw if a["prompt"] == prompt]
+    changes = [dict(status=s, where=w, action=a, quote=q)
+               for s, w, a, _, q in check_changes(answers("changes"), answers("changes_across"))]
+    orders = orders_of(raw, changes)
+    extra = read_more(pages, ask, say)
+    words = read_wording(pages, orders, ask, say) if orders else []
+    if words: words.extend(read_on(pages, orders, ask, words, say))
+    return dict(primary=raw, more=extra, words=words)

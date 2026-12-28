@@ -5,8 +5,8 @@ python kaggle/pack.py
 import base64, io, json, re, textwrap, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; NOTEBOOKS = {
-    # Patram on Kaggle, the page on your own computer
-    "undoc-model.ipynb": "bridge.py link.py prompts.py patram.py read_circular.py undoc_check.py damage.py",
+    # Patram on Kaggle for both the hosted browser page and the local Python app
+    "undoc-model.ipynb": "bridge.py link.py prompts.py patram.py read_circular.py undoc_check.py damage.py more_fields.py wording.py undoc_check3.py quoted_names.py line_ends.py",
     # Patram and the page on Kaggle
     "undoc-page.ipynb": "app.py bridge.py link.py page.html prompts.py patram.py read_circular.py review.py undoc_check.py undoc_check_v1.py evaluate.py timeline.py damage.py wording.py undoc_check3.py line_ends.py quoted_names.py wording_score.py newest.py new_circulars.py every_change.py strict.py more_fields.py undoc_check4.py more_score.py my_bank.py my_bank_list.py archive.csv rbi-circulars-answer-key.csv rbi-changes-answer-key.csv rbi-wording-answer-key.csv newest-circulars-answer-key.csv newest-changes-answer-key.csv newest-wording-answer-key.csv more-answer-key.csv"}
 

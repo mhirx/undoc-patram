@@ -197,16 +197,14 @@ The PDFs of all 62 circulars are in [`circulars/`](circulars/), from RBI's websi
 
 ### Read new circulars with Patram
 
-**The page on your computer, Patram on Kaggle (free):**
+The [web demo](https://mhirx.github.io/undoc-patram/) works without a GPU for all 62 saved circulars. To read a new PDF, use the same model notebook with either the demo or the local app.
 
-1. Start the page: double-click `start.cmd` on Windows, or run `python app.py --open`.
-2. On Kaggle, import `kaggle/undoc-model.ipynb`, choose GPU T4 x2, turn Internet on, add your Hugging Face token as the secret `HF_TOKEN`, and run it.
-3. The notebook shows a link. Paste it into the page and drop in your PDFs. Patram needs about 8 minutes to load.
+1. Open the web demo or start the local app with `python app.py --open` or `start.cmd` on Windows.
+2. [Download the model notebook](https://github.com/mhirx/undoc-patram/raw/refs/heads/main/kaggle/undoc-model.ipynb) and import it into a fresh Kaggle session. Choose GPU T4 x2, enable Internet and add your Hugging Face token as the secret `HF_TOKEN`. The account must have [Patram access](https://huggingface.co/bharatgenai/Patram1.5-7B).
+3. In the Kaggle editor, click **Run All**. Copy the full private link from step 2 into Undoc and click **Connect**. Keep Kaggle open while Patram loads, which can take about 8 minutes.
+4. Drop public RBI PDFs onto the page. Patram reads them on Kaggle. Undoc checks the returned answers in your browser or local app.
 
-> [!TIP]
-> Open the notebook with **Edit** and run the cells yourself. A background run with **Save Version** may wait in Kaggle's queue for a long time.
-
-After each circular, Patram also answers the five more questions, about 20 seconds per page, and copies the pages with new texts. Every finished circular is saved on your computer, in `undoc-session/`. If Kaggle stops, run the notebook again and paste its new link: the page goes on where it was. The link holds a secret key, so do not share it.
+The web demo keeps your uploads and reviews in the current tab. **Download results** before reloading. The local app saves completed circulars in `undoc-session/`. If Kaggle stops, run the notebook again and paste the new link. Keep the link private, clear cell outputs before sharing, and stop the Kaggle GPU session when finished.
 
 <details>
 <summary>Everything on Kaggle, your own GPU, and the stress test</summary>

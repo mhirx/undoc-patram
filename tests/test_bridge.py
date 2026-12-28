@@ -25,6 +25,20 @@ def test_only_the_right_link():
     for path in ("hello", "docs/abc"): assert requests.get(f"http://127.0.0.1:{PORT}/{path}", timeout=5).status_code == 403          # nothing without the key
     assert requests.post(f"http://127.0.0.1:{PORT}/docs?name=a&variant=clean", data=b"%PDF", timeout=5).status_code == 403
 
+def test_browser_permissions():
+    origin = "https://mhirx.github.io"
+    url = f"http://127.0.0.1:{PORT}"
+    for path, method in (("/hello", "GET"), ("/docs", "POST")):
+        headers = {"Origin": origin, "Access-Control-Request-Method": method,
+                   "Access-Control-Request-Headers": "content-type,x-undoc-key"}
+        response = requests.options(url + path, headers=headers, timeout=5)
+        assert response.status_code == 200 and response.headers["access-control-allow-origin"] == origin
+        headers["Origin"] = "https://example.org"
+        assert requests.options(url + path, headers=headers, timeout=5).status_code == 400
+    assert requests.get(url + "/hello", headers={"Origin": origin}, timeout=5).status_code == 403
+    response = requests.get(url + "/hello", headers={"Origin": origin, "X-Undoc-Key": reader.key}, timeout=5)
+    assert response.status_code == 200 and response.headers["access-control-allow-origin"] == origin
+
 def test_loading_then_ready():
     assert far.hello() == ("loading", ""); reader.ask, reader.patram = ask, "ready"; assert far.hello() == ("ready", "")
 
@@ -43,6 +57,14 @@ def test_same_answers_as_without_the_link():
 
 def test_sent_twice_read_once():
     n = len(asked); far.read(PDFS[1], PDFS[1].stem.lower(), "clean", lambda m: None); assert len(asked) == n
+
+def test_browser_followups():
+    # Use the same PDF as the desktop test. The browser needs a separate job with the extra answers.
+    path = PDFS[1]
+    job = far._send("POST", "docs", 0, params=dict(name=path.stem.lower(), variant="clean", browser="true"), data=path.read_bytes())
+    raw = far._fetch(lambda: job, lambda step: None)
+    assert raw["primary"] and raw["more"] and isinstance(raw["words"], list)
+    assert any(a["prompt"] == "more" for a in raw["more"])
 
 def test_a_break_does_no_harm():
     """Every second request fails. The answers still arrive, and nothing is read twice."""
